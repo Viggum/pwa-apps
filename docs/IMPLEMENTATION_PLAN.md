@@ -280,7 +280,7 @@ Arkkitehtuurissa pilvi liitetään samaan kohtaan kuin paikallinen tunnistus (B3
 
 Seuraavat oletukset ovat voimassa, kunnes ne vahvistetaan tai testiaineisto osoittaa toisin:
 
-- Koko ostoksen alennus jaetaan tuoterivien hintojen suhteessa pantteineen (vahvistettu 2.12.2026); pullonpalautus ei saa osuutta alennuksesta.
+- Koko ostoksen alennus jaetaan tuoterivien hintojen suhteessa pantteineen (vahvistettu 2.12.2026); hinta on tuotekohtaisen alennuksen jälkeen (vahvistettu 3.12.2026); pullonpalautus ei saa osuutta alennuksesta.
 - Tuotteeseen liitetty pantti seuraa tuotteen jakovalintaa.
 - Mittauksissa tuotenimi on oikein, kun se vastaa kuittiin tulostettua nimeä kirjainkoosta ja välilyönneistä riippumatta.
 - Merkintöjen kattavuuden raja 90 % on ehdotus.

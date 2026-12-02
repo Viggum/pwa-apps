@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code (V0)
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V0 hyväksytty, V1 käynnissä |
-| **Seuraava vaihe** | **V1 Laskentaydin** (käynnissä) |
+| Ohjelmointi | 🔄 V1 hyväksytty, V2 odottaa testikuitteja |
+| **Seuraava vaihe** | **V2 Testiaineisto ja mittaustyökalu** – käyttäjä kerää kuitit kansioon `testdata/receipts/` |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -21,7 +21,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | Vaihe | Nimi | Tila | Hyväksytty |
 | --- | --- | --- | --- |
 | V0 | Pohja ja PWA-eristäminen | ✅ | 3.12.2026 |
-| V1 | Laskentaydin | 🔄 | – |
+| V1 | Laskentaydin | ✅ | 3.12.2026 |
 | V2 | Testiaineisto ja mittaustyökalu | ⏳ | – |
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ⏳ | – |
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ⏳ | – |
@@ -73,13 +73,23 @@ Katselmoinnin havainnot ja käsittely:
 
 ### V1 Laskentaydin
 
-- [ ] A5:n säännöt puhtaina funktioina kokonaisluvuilla
-- [ ] Esimerkkitestit (A5:n taulukko)
-- [ ] Ominaisuustestit: summa = T, F − 1 < kaveri ≤ F, kaikki Poista = 0, kaikki Kokonaan = T
-- [ ] Negatiiviset summat ja koko ostoksen alennus (jakoperuste pantteineen)
-- [ ] **Hyväksymiskriteeri (T):** kaikki testit läpi
-- [ ] code-reviewer-katselmointi
-- [ ] Käyttäjän hyväksyntä
+- [x] A5:n säännöt puhtaina funktioina kokonaisluvuilla: `shared/receipt-core/calc/split.ts` (BigInt, tarkka murtoluku, yksi pyöristys kohti −∞) — **T**
+- [x] Esimerkkitestit: A5:n viisi esimerkkiä + kaksi käsin laskettua alennus- ja puolitustapausta (`split.test.ts`) — **T**
+- [x] Ominaisuustestit (fast-check 4.11.0, siemen 20261203, 500 ajoa/testi): summa = T, F − 1 < kaveri ≤ F, kaikki Poista = 0, kaikki Kokonaan = T, riippumaton vertailulaskenta, komplementtiominaisuus (`split.property.test.ts`) — **T**
+- [x] Negatiiviset summat ja koko ostoksen alennus (jakoperuste bᵢ = aᵢ eli hinta tuotealennuksen jälkeen pantteineen, käyttäjän tarkennus 3.12.2026) — **T**
+- [x] **Hyväksymiskriteeri (T):** kaikki testit läpi — `npm test` 99/99 (laskenta 52), `npm run typecheck` ja `npm run build` onnistuvat 3.12.2026
+- [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
+- [x] Käyttäjän hyväksyntä 3.12.2026
+
+V1:llä ei ole käyttöliittymää, joten iPhonella ei ole testattavaa; laskentaydin otetaan sovellukseen myöhemmin.
+
+Mutaatiokoe: pyöristys kohti nollaa (6 testiä kaatui) ja Poista-painon muutos (9 kaatui) havaittiin.
+
+Toteutuksen ja katselmoinnin havainnot:
+
+- Test-engineerin testit paljastivat virheen pääagentin toteutuksessa (|D| > B -tarkistus laukesi myös ilman alennusta). **Korjattu.**
+- Virhesyötteet (RangeError): ei-turvallinen kokonaisluku, tuntematon jakovalinta tai rivin laji, positiivinen pullonpalautus, D > 0, D ≠ 0 kun B ≤ 0, |D| > B, tuloksen ylivuoto. Perustelut: päätös 0002.
+- Katselmointi: laskennasta ei virheitä (esimerkki 5 ja oma tapaus laskettu käsin). Vertailulaskenta oli sama kaava kuin toteutus → tehty riippumattomaksi riveittäisin murtoluvuin ja lisätty komplementtiominaisuus. **Korjattu.** Puuttuvat käsin lasketut alennus- ja puolitusesimerkit, tuntemattoman jakovalinnan ja lajin testit sekä positiivisen pullonpalautuksen käsittely. **Korjattu.** Dokumentaatio ja siistimiset. **Korjattu.**
 
 ### V2 Testiaineisto ja mittaustyökalu
 
@@ -166,12 +176,16 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 2.12.2026 | Aliagentit: ocr-specialist, test-engineer, code-reviewer; PWA-työ pääagentissa | CLAUDE.md |
 | 3.12.2026 | Repositorio `Viggum/pwa-apps`, polku `/pwa-apps/` | REQUIREMENTS A8 |
 | 3.12.2026 | Repositorion rakenne, PWA-eristäminen, CSP ja julkaisu (hyväksytty V0:n mukana) | docs/decisions/0001 |
+| 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
+| 3.12.2026 | Laskentaytimen toteutus BigIntillä ja virhesyötteiden säännöt (hyväksytty V1:n mukana) | docs/decisions/0002 |
 
 ## Muutosloki
 
 | Päivä | Muutos |
 | --- | --- |
 | 2.12.2026 | Suunnittelu valmis: vaatimukset, toteutussuunnitelma, CLAUDE.md ja aliagentit luotu |
+| 3.12.2026 | V1 hyväksytty; paikallinen kansio `testdata/receipts/` luotu testikuiteille |
+| 3.12.2026 | V1 toteutettu ja testattu tietokoneella: laskentaydin, 52 laskentatestiä, päätös 0002, katselmointi käsitelty |
 | 3.12.2026 | V0 hyväksytty; V1 aloitettu |
 | 3.12.2026 | V0 testattu iPhonella: asennus, tietojen ja päivitysten eristys kunnossa |
 | 3.12.2026 | V0 toteutettu ja testattu tietokoneella: pohja, portaali, receipt-lab ja counter, service workerit, CSP, testit, julkaisutyönkulku, README, päätös 0001; katselmointi käsitelty |

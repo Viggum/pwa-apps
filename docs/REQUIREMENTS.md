@@ -88,7 +88,7 @@ Kaverin osuus lasketaan ensin tarkkana murtolukuna ja pyöristetään vasta lopu
 
 ### Koko ostoksen alennus
 
-Koko ostosta koskeva alennus *D* (negatiivinen) jaetaan alennuskelpoisille riveille niiden hintojen suhteessa. Rivin osuus on dᵢ = D × bᵢ / B, jossa bᵢ on rivin hinta pantteineen (esim. 0,95 € + 0,15 € pantti = 1,10 €) ja B näiden summa kaikilla alennuskelpoisilla riveillä. Pullonpalautus ei ole alennuskelpoinen.
+Koko ostosta koskeva alennus *D* (negatiivinen) jaetaan alennuskelpoisille riveille niiden hintojen suhteessa. Rivin osuus on dᵢ = D × bᵢ / B, jossa bᵢ on rivin hinta tuotekohtaisine alennuksineen ja pantteineen eli sama kuin rivin summa aᵢ (esim. 0,95 € + 0,15 € pantti = 1,10 €) ja B näiden summa kaikilla alennuskelpoisilla riveillä. Pullonpalautus ei ole alennuskelpoinen.
 
 ### Kaverin osuus
 
@@ -221,3 +221,4 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 2.12.2026 | Vaatimukset hyväksytty haastattelukierroksilla | Käyttäjä |
 | 2.12.2026 | A5: koko ostoksen alennuksen jakoperuste on rivin hinta pantteineen | Käyttäjä |
 | 3.12.2026 | A8: repositorion nimi `apps` → `pwa-apps`, osoite `https://viggum.github.io/pwa-apps/` (pienet kirjaimet, koska scope ja id erottavat kirjainkoon) | Käyttäjä |
+| 3.12.2026 | A5: koko ostoksen alennuksen jakoperuste bᵢ on rivin hinta tuotekohtaisen alennuksen jälkeen (= aᵢ) | Käyttäjä |
