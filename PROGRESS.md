@@ -41,7 +41,7 @@ Yksityiskohdat: `docs/IMPLEMENTATION_PLAN.md`, kohta B6.
 - [x] Vite-monisivukoonti, `base` = `/pwa-apps/` — **T** (koonti, `vite preview`: kaikki polut 200 oikeilla sisältötyypeillä)
 - [x] Portaali (`/pwa-apps/`) ja asennusohje (PR-01, PR-05) — **T** (koonti; ei manifestia eikä service workeria, testattu)
 - [x] `receipt-lab` ja `counter`: manifest, kuvakkeet, service worker, CSP (PR-02, PR-03, TS-01) — **T** yksikkötesteillä ja koonnilla; selaimessa ajamatta
-- [ ] GitHub Actions -julkaisu GitHub Pagesiin — toteutettu (`.github/workflows/deploy.yml`, actionit lukittu commit-tunnisteisiin), **ei ajettu**: repositorio puuttuu
+- [ ] GitHub Actions -julkaisu GitHub Pagesiin — toteutettu (`.github/workflows/deploy.yml`, actionit lukittu commit-tunnisteisiin), repositorio [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps) luotu 3.12.2026; ensimmäisessä ajossa `npm ci`, `npm test` ja `npm run build` onnistuivat GitHubissa, julkaisu pysähtyi, koska Pages-lähdettä ei ole vielä asetettu (käyttäjä)
 - [x] README: kehitys, testaus, julkaisu, päivitys, uuden sovelluksen lisäys (A11, PR-07)
 - [x] GitHub Pagesin koko- ja tiedostorajat tarkistettu ja kirjattu (päätös 0001)
 - [x] PWA/iOS-tarkistuslista käyty läpi koodin tasolla (code-reviewer); iPhone-kohdat avoinna
@@ -144,7 +144,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 ## Avoimet kysymykset
 
 - [x] GitHub-käyttäjänimi ja repositorion nimi: `Viggum`, `pwa-apps` → `https://viggum.github.io/pwa-apps/` (3.12.2026; A8 päivitetty)
-- [ ] Ensimmäinen commit ja push: odottaa käyttäjän lupaa (CLAUDE.md, sääntö 10)
+- [x] Ensimmäinen commit ja push (käyttäjän lupa 3.12.2026)
+- [ ] GitHub-asetukset (käyttäjä): Pages-lähde "GitHub Actions", Dependabot alerts
 - [ ] Ensimmäiset 12–16 testikuittia, myös PDF-kuitteja, jos saatavilla
 - [ ] Merkintöjen kattavuuden raja 90 % on ehdotus (vahvistetaan viimeistään V2:ssa)
 

@@ -6,7 +6,7 @@
 'use strict';
 
 const APP_ID = 'counter';
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 const SHELL_PREFIX = `${APP_ID}-shell-`;
 const SHELL_CACHE = `${SHELL_PREFIX}${VERSION}`;
