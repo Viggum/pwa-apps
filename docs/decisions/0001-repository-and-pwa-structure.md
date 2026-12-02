@@ -1,7 +1,7 @@
 # 0001 Repositorion rakenne, PWA-eristäminen ja julkaisu
 
 - Päivä: 2026-12-03
-- Tila: Ehdotettu (hyväksytään V0:n hyväksynnän yhteydessä)
+- Tila: Hyväksytty 2026-12-03 (V0:n hyväksynnän yhteydessä)
 - Vaihe: V0
 - Vaatimukset: PR-01–PR-07, TS-01, TS-03, TS-04, TS-07, A10, A11
 

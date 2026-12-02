@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code (V0)
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V0 toteutettu, odottaa julkaisua ja iPhone-testiä |
-| **Seuraava vaihe** | **V0:n viimeistely:** GitHub-repositorio, julkaisu ja iPhone-testit (käyttäjä) |
+| Ohjelmointi | 🔄 V0 hyväksytty, V1 käynnissä |
+| **Seuraava vaihe** | **V1 Laskentaydin** (käynnissä) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -20,8 +20,8 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 
 | Vaihe | Nimi | Tila | Hyväksytty |
 | --- | --- | --- | --- |
-| V0 | Pohja ja PWA-eristäminen | 🟡 | – |
-| V1 | Laskentaydin | ⏳ | – |
+| V0 | Pohja ja PWA-eristäminen | ✅ | 3.12.2026 |
+| V1 | Laskentaydin | 🔄 | – |
 | V2 | Testiaineisto ja mittaustyökalu | ⏳ | – |
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ⏳ | – |
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ⏳ | – |
@@ -41,14 +41,21 @@ Yksityiskohdat: `docs/IMPLEMENTATION_PLAN.md`, kohta B6.
 - [x] Vite-monisivukoonti, `base` = `/pwa-apps/` — **T** (koonti, `vite preview`: kaikki polut 200 oikeilla sisältötyypeillä)
 - [x] Portaali (`/pwa-apps/`) ja asennusohje (PR-01, PR-05) — **T** (koonti; ei manifestia eikä service workeria, testattu)
 - [x] `receipt-lab` ja `counter`: manifest, kuvakkeet, service worker, CSP (PR-02, PR-03, TS-01) — **T** yksikkötesteillä ja koonnilla; selaimessa ajamatta
-- [ ] GitHub Actions -julkaisu GitHub Pagesiin — toteutettu (`.github/workflows/deploy.yml`, actionit lukittu commit-tunnisteisiin), repositorio [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps) luotu 3.12.2026; ensimmäisessä ajossa `npm ci`, `npm test` ja `npm run build` onnistuivat GitHubissa, julkaisu pysähtyi, koska Pages-lähdettä ei ole vielä asetettu (käyttäjä)
+- [x] GitHub Actions -julkaisu GitHub Pagesiin — toimii: https://viggum.github.io/pwa-apps/ (julkaisut 9bc4ca3 ja d4fe4be onnistuivat). Historia: toteutettu (`.github/workflows/deploy.yml`, actionit lukittu commit-tunnisteisiin), repositorio [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps) luotu 3.12.2026; ensimmäisessä ajossa `npm ci`, `npm test` ja `npm run build` onnistuivat GitHubissa, julkaisu pysähtyi, koska Pages-lähdettä ei ole vielä asetettu (käyttäjä)
 - [x] README: kehitys, testaus, julkaisu, päivitys, uuden sovelluksen lisäys (A11, PR-07)
 - [x] GitHub Pagesin koko- ja tiedostorajat tarkistettu ja kirjattu (päätös 0001)
 - [x] PWA/iOS-tarkistuslista käyty läpi koodin tasolla (code-reviewer); iPhone-kohdat avoinna
-- [ ] **Hyväksymiskriteeri (i):** molemmat sovellukset asentuvat iPhonen kotinäytölle erikseen
-- [ ] **Hyväksymiskriteeri (i):** toisen sovelluksen päivitys ei muuta toista (menettely: README, "V0:n eristystesti")
+- [x] **Hyväksymiskriteeri (i):** molemmat sovellukset asentuvat iPhonen kotinäytölle erikseen — **i** 3.12.2026
+- [x] **Hyväksymiskriteeri (i):** toisen sovelluksen päivitys ei muuta toista — **i** 3.12.2026 (menettely: README, "V0:n eristystesti")
 - [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
-- [ ] Käyttäjän hyväksyntä
+- [x] Käyttäjän hyväksyntä 3.12.2026
+
+iPhone-testi 3.12.2026 (**i**, iPhone 11 Pro Max, kotinäytön PWA:t, käyttäjän raportoima):
+
+- Molemmat sovellukset asentuivat kotinäytölle erikseen omilla kuvakkeillaan.
+- Tietojen eristys: Kuittitestin tallennustilassa ei näkynyt Laskurin tietoja ("Ei tallennettuja tietoja.").
+- Päivitysten eristys: Laskuri 0.1.0 → 0.1.1 julkaistiin yksinään. Laskuri tarjosi päivitystä, versio nousi 0.1.1:een, lukema säilyi ja vanha välimuisti `counter-shell-0.1.0` poistui. Kuittitesti pysyi versiossa 0.1.0 ilman päivitysilmoitusta.
+- Ei vielä testattu iPhonella: toiminta ilman verkkoyhteyttä, WebAssemblyn CSP-asetukset (V3–V6).
 
 Testit 3.12.2026 (**T**): `npm test` 50/50 läpi, `npm run typecheck` ja `npm run build` onnistuvat. Service workerin välimuistisäännöt ja manifestin tunnisteet todennettu myös mutaatiokokeella (testi kaatuu virheelliseen koodiin). Sivuja ei ole vielä ajettu oikeassa selaimessa (service workerin rekisteröinti, päivitysilmoitus).
 
@@ -145,7 +152,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 - [x] GitHub-käyttäjänimi ja repositorion nimi: `Viggum`, `pwa-apps` → `https://viggum.github.io/pwa-apps/` (3.12.2026; A8 päivitetty)
 - [x] Ensimmäinen commit ja push (käyttäjän lupa 3.12.2026)
-- [ ] GitHub-asetukset (käyttäjä): Pages-lähde "GitHub Actions", Dependabot alerts
+- [x] GitHub Pages -lähde "GitHub Actions" asetettu (julkaisu toimii)
+- [x] Dependabot alerts päällä (käyttäjä vahvistanut 3.12.2026)
 - [ ] Ensimmäiset 12–16 testikuittia, myös PDF-kuitteja, jos saatavilla
 - [ ] Merkintöjen kattavuuden raja 90 % on ehdotus (vahvistetaan viimeistään V2:ssa)
 
@@ -157,11 +165,13 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 2.12.2026 | Koko ostoksen alennus jaetaan rivien hintojen suhteessa pantteineen | REQUIREMENTS A5 |
 | 2.12.2026 | Aliagentit: ocr-specialist, test-engineer, code-reviewer; PWA-työ pääagentissa | CLAUDE.md |
 | 3.12.2026 | Repositorio `Viggum/pwa-apps`, polku `/pwa-apps/` | REQUIREMENTS A8 |
-| 3.12.2026 | Repositorion rakenne, PWA-eristäminen, CSP ja julkaisu (ehdotettu, hyväksytään V0:n mukana) | docs/decisions/0001 |
+| 3.12.2026 | Repositorion rakenne, PWA-eristäminen, CSP ja julkaisu (hyväksytty V0:n mukana) | docs/decisions/0001 |
 
 ## Muutosloki
 
 | Päivä | Muutos |
 | --- | --- |
 | 2.12.2026 | Suunnittelu valmis: vaatimukset, toteutussuunnitelma, CLAUDE.md ja aliagentit luotu |
+| 3.12.2026 | V0 hyväksytty; V1 aloitettu |
+| 3.12.2026 | V0 testattu iPhonella: asennus, tietojen ja päivitysten eristys kunnossa |
 | 3.12.2026 | V0 toteutettu ja testattu tietokoneella: pohja, portaali, receipt-lab ja counter, service workerit, CSP, testit, julkaisutyönkulku, README, päätös 0001; katselmointi käsitelty |
