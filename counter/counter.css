@@ -1,0 +1,26 @@
+@import '../shared/ui/base.css';
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+}
+
+.counter output {
+  font-size: 4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter .buttons {
+  display: flex;
+  gap: 16px;
+}
+
+.counter .buttons button {
+  width: 72px;
+  height: 56px;
+  font-size: 1.75rem;
+}

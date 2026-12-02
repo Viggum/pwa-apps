@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="Laskuri" />
+    <link rel="manifest" href="/counter/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/counter/icons/icon-180.png" />
+    <title>Laskuri</title>
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Laskuri</h1>
+      <p class="muted">Testisovellus PWA-eristämisen todentamiseen. Asenna: Jaa → Lisää Koti-valikkoon.</p>
+
+      <div class="card counter">
+        <output id="count" aria-live="polite">0</output>
+        <div class="buttons">
+          <button id="decrement" type="button" aria-label="Vähennä">−</button>
+          <button id="increment" type="button" aria-label="Lisää">+</button>
+        </div>
+        <button id="reset" type="button" class="secondary">Nollaa</button>
+      </div>
+
+      <h2>Versio</h2>
+      <div class="card">
+        <p id="sw-status" class="muted">Tarkistetaan…</p>
+        <button id="update" type="button" hidden>Uusi versio saatavilla – päivitä</button>
+      </div>
+
+      <h2>Tallennustila tällä sivulla</h2>
+      <div class="card">
+        <ul id="storage" class="plain"></ul>
+      </div>
+
+      <p class="muted"><a href="../">Sovellusportaali</a></p>
+    </main>
+  </body>
+</html>

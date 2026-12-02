@@ -1,0 +1,17 @@
+# Oikeat kuitit ja vastaukset: ei koskaan versionhallintaan (TS-06)
+testdata/
+
+# Riippuvuudet ja koontitulokset
+node_modules/
+dist/
+coverage/
+
+# Paikalliset asetukset ja salaisuudet (TS-05)
+.env
+.env.*
+*.local
+.claude/settings.local.json
+
+# Käyttöjärjestelmä ja editori
+.DS_Store
+Thumbs.db

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The portal is not installable (PR-01): no manifest and no service worker. -->
+    <title>Sovellukset</title>
+    <link rel="stylesheet" href="./portal/portal.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Sovellukset</h1>
+
+      <!-- Add a new app here (see README: "Uuden sovelluksen lisääminen"). -->
+      <ul class="apps card">
+        <li>
+          <a href="./receipt-lab/">
+            <img src="/receipt-lab/icons/icon-180.png" alt="" width="44" height="44" />
+            <span>Kuittitunnistuksen testi<small>Tunnistusprototyyppi</small></span>
+          </a>
+        </li>
+        <li>
+          <a href="./counter/">
+            <img src="/counter/icons/icon-180.png" alt="" width="44" height="44" />
+            <span>Laskuri<small>PWA-eristämisen testi</small></span>
+          </a>
+        </li>
+      </ul>
+
+      <h2>Asentaminen iPhonelle</h2>
+      <div class="card">
+        <ol>
+          <li>Avaa ensin sovelluksen oma sivu tästä listasta.</li>
+          <li>Valitse Safarissa <strong>Jaa → Lisää Koti-valikkoon</strong> vasta sovelluksen omalla sivulla.</li>
+        </ol>
+        <p class="muted">
+          Älä lisää tätä portaalisivua Koti-valikkoon: portaali ei ole sovellus. Jokainen sovellus asennetaan
+          erikseen, ja kotinäytön sovelluksilla on omat, Safarista erilliset tietonsa.
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

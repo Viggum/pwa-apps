@@ -1,0 +1,117 @@
+# pwa-apps
+
+Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa osoitteessa `https://viggum.github.io/pwa-apps/`. Jokainen sovellus asennetaan iPhonen kotinäytölle erikseen.
+
+Työn alla: kuittilaskurin **tunnistusprototyyppi**. Tilanne: [PROGRESS.md](PROGRESS.md) · Vaatimukset: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · Suunnitelma: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) · Päätökset: [docs/decisions/](docs/decisions/)
+
+| Sovellus | Osoite | Tarkoitus |
+| --- | --- | --- |
+| Portaali | `/pwa-apps/` | Linkit sovelluksiin ja asennusohje; ei asennettava |
+| Kuittitunnistuksen testi | `/pwa-apps/receipt-lab/` | Tunnistusprototyypin testisovellus |
+| Laskuri | `/pwa-apps/counter/` | Pieni testisovellus PWA-eristämisen todentamiseen |
+
+## Rakenne
+
+```text
+index.html                portaali (/pwa-apps/), tyylit portal/
+receipt-lab/              sovelluksen sivu ja koodi
+counter/                  sovelluksen sivu ja koodi
+public/<sovellus>/        sovelluksen kiinteät tiedostot: manifest, sw.js, kuvakkeet
+shared/pwa/               service workerin rekisteröinti, tallennustilan diagnostiikka, PWA-testit
+shared/ui/                yhteiset tyylit (vaalea ja tumma tila)
+shared/receipt-core/      tunnistus- ja laskentaydin (vaiheesta V1 alkaen)
+tools/icons/              kuvakkeiden generointi
+tools/bench/              mittaustyökalu (vaiheesta V2 alkaen)
+testdata/                 oikeat kuitit, AINA versionhallinnan ulkopuolella
+.github/workflows/        julkaisu GitHub Pagesiin
+```
+
+Rakenteen perustelut: [docs/decisions/0001-repository-and-pwa-structure.md](docs/decisions/0001-repository-and-pwa-structure.md).
+
+## Komennot
+
+| Komento | Tekee |
+| --- | --- |
+| `npm ci` | Asentaa riippuvuudet lukkotiedoston mukaan |
+| `npm run dev` | Kehityspalvelin: <http://localhost:5173/pwa-apps/> (service worker ei käytössä) |
+| `npm test` | Yksikkötestit (Vitest) |
+| `npm run typecheck` | TypeScript-tarkistus |
+| `npm run build` | Tyyppitarkistus ja tuotantokoonti hakemistoon `dist/` |
+| `npm run preview` | Tuotantokoonnin esikatselu: <http://localhost:4173/pwa-apps/> (service worker käytössä) |
+| `npm run icons` | Generoi sovellusten kuvakkeet uudelleen |
+
+## Paikallinen kehitys
+
+Vaatimukset: Node.js 24 LTS (`.nvmrc`), npm, Git.
+
+```sh
+npm ci
+npm run dev
+```
+
+Avaa <http://localhost:5173/pwa-apps/>. Kehityspalvelimella CSP sallii lisäksi sisäiset tyylit, koska Vite syöttää CSS:n niin; tuotantokoonnissa CSP on täsmälleen sivun mukainen.
+
+## Testaus tietokoneella
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+Service workerin, päivitysilmoituksen ja välimuistien toimintaa voi kokeilla vain esikatselussa (`npm run preview`), ei kehityspalvelimella. Selaimen kehitystyökaluissa (Application → Service workers / Cache storage) näkyy, että kummallakin sovelluksella on oma service worker ja omat välimuistinsa.
+
+Kuittien testiajo mittaustyökalulla lisätään vaiheessa V2 (`tools/bench/`).
+
+## Testaus iPhonella
+
+Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäytön sovelluksella on omat, Safarista erilliset tietonsa.
+
+1. Julkaise (ks. alla) ja odota, että Actions-ajo on valmis.
+2. Avaa Safarissa `https://viggum.github.io/pwa-apps/` ja siirry sovelluksen omalle sivulle.
+3. Jaa → **Lisää Koti-valikkoon** sovelluksen omalla sivulla (ei portaalissa). Toista kummallekin sovellukselle.
+
+**V0:n eristystesti:**
+
+1. Avaa kotinäytöltä Laskuri ja paina + muutaman kerran.
+2. Avaa kotinäytöltä Kuittitesti. Tallennustila-listassa ei saa näkyä rivejä "MUU SOVELLUS" (eli ei `counter`-tietoja).
+3. Kasvata tiedostossa `public/counter/sw.js` vakiota `VERSION` (esim. `0.1.0` → `0.1.1`) ja julkaise.
+4. Avaa Laskuri: päivitysilmoitus tulee (tarvittaessa sulje ja avaa sovellus uudelleen) → päivitä → versio on uusi ja laskurin arvo säilyy.
+5. Avaa Kuittitesti: versio on ennallaan eikä päivitysilmoitusta tule.
+
+Safarissa (ei kotinäytöllä) molemmat sovellukset näkevät toistensa tiedot, koska alkuperä on sama; diagnostiikkalista merkitsee ne. Tämä on odotettua.
+
+Lokin lukeminen: Safarin etävianetsintä vaatii Macin, joten `receipt-lab` saa oman lokinäkymän ja tulosten viennin vaiheessa V6.
+
+## Julkaisu ja päivitys
+
+**Kertaluonteiset asetukset GitHubissa** (julkinen repositorio [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps)):
+
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+2. Settings → Advanced Security: **Dependabot alerts** päälle (TS-07).
+
+**Julkaisu:** push `main`-haaraan käynnistää työnkulun [.github/workflows/deploy.yml](.github/workflows/deploy.yml): `npm ci` → `npm test` → `npm run build` → julkaisu. Epäonnistunut testi estää julkaisun.
+
+**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION`. Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
+
+**Ennen jokaista committia:** `git status` – ei `testdata/`-sisältöä, oikeita kuitteja, henkilötietoja eikä salaisuuksia.
+
+## Uuden sovelluksen lisääminen
+
+Esimerkki: sovellus `notes`.
+
+1. Kopioi `counter/` → `notes/` ja `public/counter/` → `public/notes/`.
+2. Nimeä `notes/counter.css` → `notes/notes.css` ja päivitä tuonti `notes/main.ts`:ssä.
+3. `notes/main.ts`: `APP_ID = 'notes'` (myös `appDir` johdetaan siitä); poista laskurin toiminnot.
+4. `notes/index.html`: otsikot, `apple-mobile-web-app-title` sekä manifest- ja kuvakepolut `/notes/…`.
+5. `public/notes/sw.js`: `APP_ID = 'notes'`, `VERSION = '0.1.0'`.
+6. `public/notes/manifest.webmanifest`: `"id": "/pwa-apps/notes/"`, `name`, `short_name`, `description`. Jätä `start_url` ja `scope` arvoon `./`. Huom: `id` tulkitaan sivuston alkuperää vasten, joten `./` ei kelpaa siihen.
+7. Kuvakkeet: lisää sovellus `tools/icons/generate-icons.mjs`:n `ICONS`-taulukkoon ja aja `npm run icons`.
+8. Lisää `notes: 'notes/index.html'` `vite.config.ts`:n `pages`-listaan ja linkki portaaliin (`index.html`).
+9. Lisää `'notes'` sovelluslistoihin testeissä `shared/pwa/*.test.ts` ja aja `npm test && npm run build`.
+
+Säännöt: sovelluksen tunniste on hakemiston nimi, eikä se saa alkaa toisen sovelluksen tunnisteella ja viivalla (esim. `receipt` ja `receipt-lab` eivät käy yhdessä), koska välimuistien nimet alkavat `<tunniste>-` ja tallennusavaimet `<tunniste>:` (TS-04). Jokaisella sivulla on CSP; tunnistettu tai käyttäjän teksti näytetään `textContent`illa, ei `innerHTML`:llä (TS-02).
+
+## GitHub Pagesin rajat
+
+Sivusto enintään 1 Gt, kaista pehmeästi 100 Gt/kk, julkaisu enintään 10 min, Git hylkää yli 100 Mt tiedostot. Yksityiskohdat ja seuraukset malleille: [päätös 0001](docs/decisions/0001-repository-and-pwa-structure.md#github-pagesin-rajat-tarkistettu-2026-12-03).

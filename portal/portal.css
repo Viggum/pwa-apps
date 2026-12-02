@@ -1,0 +1,45 @@
+@import '../shared/ui/base.css';
+
+ul.apps {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+}
+
+ul.apps li + li {
+  border-top: 1px solid var(--separator);
+}
+
+ul.apps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+ul.apps img {
+  border-radius: 10px;
+  flex: none;
+}
+
+ul.apps span {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.05rem;
+}
+
+ul.apps small {
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+
+ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+ol li {
+  padding: 4px 0;
+}
