@@ -31,7 +31,7 @@ Valmiina prototyypistä (testattu tietokoneella ja iPhonella):
 | Työsäie, keskeytys, edistyminen, jumivahti | `shared/receipt-browser/recognition/` | Siirretty yhteiseksi S0:ssa (C3) |
 | Mallivarasto (lataus, SHA-256, poisto, tila) | `shared/receipt-browser/models/` | Siirretty yhteiseksi S0:ssa (C3) |
 | Loki ja kaatumisen tunnistus | `shared/receipt-browser/diagnostics/log.ts` | Siirretty yhteiseksi S0:ssa (C3) |
-| PWA-pohja (manifest, service worker, CSP, päivitys) | `public/<sovellus>/`, `shared/pwa/` | Kopioidaan (README, "Uuden sovelluksen lisääminen") |
+| PWA-pohja (manifest, service worker, CSP, päivitys) | `public/<sovellus>/`, `shared/pwa/` | Kopioidaan (`docs/DEVELOPMENT.md`, "Uuden sovelluksen lisääminen") |
 
 Lopullisesta sovelluksesta jätetään pois M2 Tesseract, M4 Live Text, mittaustyökalun vientiominaisuudet ja hylätyt esikäsittelyvalinnat.
 

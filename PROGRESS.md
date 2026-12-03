@@ -467,7 +467,8 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Erotus-rivi vain, kun summat eroavat; täsmätessä ✓ loppusumman perässä.
   - Testit 612 läpi. Savutestit läpi: ‹ vie alkuun ja piiloutuu; pikatoiminnot valikon kautta ja valikko sulkeutuu; Tyhjennä toimii; Erotus piilossa täsmätessä ja näkyvissä erotuksen kanssa. Kuvakaappaukset tarkistettu. — **T**
 - [x] ⋯-valikko kevyemmäksi (3.12.2026, suunnitelma C9 kohta 8), versio 0.9.0: pieni ponnahduslista painikkeen alla, rivillä ikoni ja teksti, ulkopuolinen napautus sulkee (popover). "Palauta valinnat" yhdistetty "Kaikki kokonaan" -toimintoon käyttäjän luvalla (VR-10 ja VR-11 muutettu, REQUIREMENTS-muutoshistoria). Savutestit: valikko avautuu painikkeen alle kolmella rivillä ja sulkeutuu ulkopuoliseen napautukseen, pikatoiminnot ja kumoaminen toimivat, Tyhjennä toimii. Kuvakaappaus tarkistettu. — **T**
-- [ ] Lopputesti iPhonella (EV-04): vähintään 10 kuittia koko polku läpi ilman kesken luvun sulkeutumista; mukana PDF, kuvakaappaus ja valokuvia. Ohje: README, "Kuittilaskurin lopputesti".
+- [x] README muutettu projektin esittelyksi (käyttäjän palaute 4.12.2026); kehitys-, testaus- ja julkaisuohjeet siirretty tiedostoon `docs/DEVELOPMENT.md` sellaisinaan. Linkit tarkistettu.
+- [ ] Lopputesti iPhonella (EV-04): vähintään 10 kuittia koko polku läpi ilman kesken luvun sulkeutumista; mukana PDF, kuvakaappaus ja valokuvia. Ohje: `docs/DEVELOPMENT.md`, "Kuittilaskurin lopputesti".
 - [ ] Käyttäjän hyväksyntä käyttöön
 
 ## Mittaustulokset
@@ -531,6 +532,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 4.12.2026 | README projektin esittelyksi; kehittäjän ohjeet `docs/DEVELOPMENT.md`:hen |
 | 3.12.2026 | ⋯-valikko ponnahduslistaksi ikoneilla (0.9.0); VR-10 ja VR-11: Palauta valinnat yhdistetty Kaikki kokonaan -toimintoon; testattu tietokoneella |
 | 3.12.2026 | S6:n jatkopalaute (0.8.0): ‹ yläkulmaan, Jako-osio ⋯-valikkoon, Erotus vain erotuksen kanssa; testattu tietokoneella |
 | 3.12.2026 | S6:n käyttöliittymäpalaute (0.7.0): ei tarkistustekstejä riveillä, lukumäärä otsikon vieressä, yläreunan painikkeet pois, kuitti rivien alle; testattu tietokoneella |

@@ -71,7 +71,7 @@ Säännöt:
 
 ## Komennot
 
-Node.js 24 LTS. Tarkemmin: `README.md`.
+Node.js 24 LTS. Tarkemmin: `docs/DEVELOPMENT.md` (README on projektin esittely).
 
 | Komento | Tekee |
 | --- | --- |
@@ -88,4 +88,4 @@ Node.js 24 LTS. Tarkemmin: `README.md`.
 | `npm run review` | Vastausten tarkistussivut → `testdata/review/` |
 | `npm run import-lab -- --file <vienti.json> --run <nimi>` | iPhonen vienti → `testdata/runs/<nimi>-<ajokerta>/` |
 
-Mittaus ja testiaineisto: README, "Testiaineisto ja mittaus". Uusi sovellus: README, "Uuden sovelluksen lisääminen". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md`.
+Mittaus ja testiaineisto: `docs/DEVELOPMENT.md`, "Testiaineisto ja mittaus". Uusi sovellus: `docs/DEVELOPMENT.md`, "Uuden sovelluksen lisääminen". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md`.
