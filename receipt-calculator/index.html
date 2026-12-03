@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
@@ -57,19 +57,10 @@
       </section>
 
       <section id="view-review" class="stack" hidden>
-        <div class="card summary">
-          <div class="summary-line"><span>Yhteensä (rivit ja alennukset)</span><span id="sum-rows" class="amount"></span></div>
-          <button id="sum-printed-button" type="button" class="summary-line summary-edit">
-            <span>Kuitin loppusumma</span><span id="sum-printed" class="amount"></span>
-          </button>
-          <div id="sum-difference-line" class="summary-line difference">
-            <span>Erotus</span><span id="sum-difference" class="amount"></span>
-          </div>
-          <p id="sum-note" class="muted"></p>
-        </div>
         <div class="buttons">
           <button id="next-issue" type="button">Tarkista seuraava</button>
           <button id="undo" type="button" class="secondary">Kumoa</button>
+          <button id="show-receipt" type="button" class="secondary">Näytä kuitti</button>
         </div>
 
         <h2 id="rows-heading">Ostosrivit</h2>
@@ -84,6 +75,18 @@
           <button id="add-purchase-discount" type="button" class="secondary wide">+ Koko ostoksen alennus</button>
         </div>
 
+        <h2>Summat</h2>
+        <div class="card summary">
+          <div class="summary-line"><span>Yhteensä (rivit ja alennukset)</span><span id="sum-rows" class="amount"></span></div>
+          <button id="sum-printed-button" type="button" class="summary-line summary-edit">
+            <span>Kuitin loppusumma</span><span id="sum-printed" class="amount"></span>
+          </button>
+          <div id="sum-difference-line" class="summary-line difference">
+            <span>Erotus</span><span id="sum-difference" class="amount"></span>
+          </div>
+          <p id="sum-note" class="muted"></p>
+        </div>
+
         <p id="review-saved" class="muted"></p>
         <p class="muted">Jako kaverin kanssa tulee seuraavassa versiossa.</p>
         <div class="buttons">
@@ -95,7 +98,7 @@
       <!-- Row editor (VR-06, VR-07). The form is never submitted anywhere (CSP form-action 'none'). -->
       <dialog id="row-dialog" class="sheet" aria-labelledby="row-title">
         <form id="row-form" class="stack" novalidate>
-          <h3 id="row-title">Muokkaa riviä</h3>
+          <h3 id="row-title" tabindex="-1" autofocus>Muokkaa riviä</h3>
           <p id="row-issue" class="issue-text"></p>
           <label class="field">Tyyppi
             <select id="row-type">
@@ -161,6 +164,17 @@
             <button id="amount-remove" type="button" class="danger"></button>
           </div>
         </form>
+      </dialog>
+
+      <!-- The receipt as chosen, kept in memory only while the app is open (TS-03, C5). -->
+      <dialog id="receipt-dialog" class="viewer" aria-labelledby="receipt-title">
+        <div class="viewer-bar">
+          <h3 id="receipt-title" tabindex="-1" autofocus>Kuitti</h3>
+          <button id="receipt-zoom" type="button" class="secondary">Suurenna</button>
+          <button id="receipt-close" type="button">Sulje</button>
+        </div>
+        <p id="receipt-status" class="muted"></p>
+        <div id="receipt-pages" class="viewer-pages"></div>
       </dialog>
 
       <div id="toast" class="toast" role="status" hidden>

@@ -5,6 +5,8 @@
  * ever what the user typed; nothing is recomputed to match the total.
  */
 import type { AppStore } from '../../../shared/pwa/app-storage.ts';
+import { isPdf } from '../../../shared/receipt-browser/recognition/pdf.ts';
+import { releaseCanvas, renderPdfPages } from '../../../shared/receipt-browser/view/pdf-pages.ts';
 import { formatCents } from '../../../shared/ui/format.ts';
 import {
   addRow,
@@ -75,6 +77,12 @@ export function createReview({ store, log }: ReviewOptions) {
     toast: byId('toast'),
     toastText: byId('toast-text'),
     toastUndo: byId<HTMLButtonElement>('toast-undo'),
+    showReceipt: byId<HTMLButtonElement>('show-receipt'),
+    receiptDialog: byId<HTMLDialogElement>('receipt-dialog'),
+    receiptStatus: byId('receipt-status'),
+    receiptPages: byId('receipt-pages'),
+    receiptZoom: byId<HTMLButtonElement>('receipt-zoom'),
+    receiptClose: byId<HTMLButtonElement>('receipt-close'),
   };
 
   let history: History | null = null;
@@ -84,6 +92,10 @@ export function createReview({ store, log }: ReviewOptions) {
   /** Rows looked at in this "Tarkista seuraava" pass, or null when not in a pass. */
   let pass: Set<string> | null = null;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The receipt as chosen, in memory only while the app is open (TS-03); null when not available. */
+  let receiptFile: File | null = null;
+  let receiptUrl: string | null = null;
+  let receiptAbort: AbortController | null = null;
 
   const present = (): Calculation => history!.present;
 
@@ -316,6 +328,69 @@ export function createReview({ store, log }: ReviewOptions) {
   ui.undo.addEventListener('click', undoLast);
   ui.toastUndo.addEventListener('click', undoLast);
 
+  // ---- The receipt itself (user's decision 3.12.2026, C5) ----
+
+  async function openReceipt(): Promise<void> {
+    const file = receiptFile;
+    if (file === null) return;
+    hideToast();
+    ui.receiptPages.replaceChildren();
+    ui.receiptPages.classList.remove('zoomed');
+    ui.receiptZoom.textContent = 'Suurenna';
+    ui.receiptStatus.textContent = '';
+    ui.receiptDialog.showModal();
+    if (!isPdf(file)) {
+      receiptUrl = URL.createObjectURL(file);
+      const image = element('img');
+      image.alt = 'Kuitin kuva';
+      image.addEventListener('error', () => {
+        ui.receiptStatus.textContent = 'Kuvaa ei voitu näyttää.';
+      });
+      image.src = receiptUrl;
+      ui.receiptPages.append(image);
+      return;
+    }
+    ui.receiptStatus.textContent = 'Avataan PDF:ää…';
+    const controller = new AbortController();
+    receiptAbort = controller;
+    try {
+      // Drawn at 1.5 × the screen width, so "Suurenna" stays readable; capped for the phone's memory.
+      const width = Math.min(1600, Math.max(600, ui.receiptPages.clientWidth * (window.devicePixelRatio || 1) * 1.5));
+      const { canvases, pageCount } = await renderPdfPages(file, { width, signal: controller.signal });
+      if (controller.signal.aborted) {
+        for (const canvas of canvases) releaseCanvas(canvas);
+        return;
+      }
+      ui.receiptPages.append(...canvases);
+      ui.receiptStatus.textContent = canvases.length < pageCount ? `Näytetään ${canvases.length}/${pageCount} sivua.` : '';
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      ui.receiptStatus.textContent = 'PDF:ää ei voitu näyttää.';
+      log('warn', `Kuitin näyttö epäonnistui: ${error instanceof Error ? error.name : String(error)}`);
+    }
+  }
+
+  /** Frees the picture or canvases as soon as the viewer closes. */
+  function releaseReceiptView(): void {
+    receiptAbort?.abort();
+    receiptAbort = null;
+    for (const canvas of ui.receiptPages.querySelectorAll('canvas')) releaseCanvas(canvas);
+    ui.receiptPages.replaceChildren();
+    if (receiptUrl !== null) URL.revokeObjectURL(receiptUrl);
+    receiptUrl = null;
+  }
+
+  ui.showReceipt.addEventListener('click', () => void openReceipt());
+  ui.receiptClose.addEventListener('click', () => {
+    releaseReceiptView(); // at once; the close event below (also Escape) arrives later
+    ui.receiptDialog.close();
+  });
+  ui.receiptDialog.addEventListener('close', releaseReceiptView);
+  ui.receiptZoom.addEventListener('click', () => {
+    const zoomed = ui.receiptPages.classList.toggle('zoomed');
+    ui.receiptZoom.textContent = zoomed ? 'Pienennä' : 'Suurenna';
+  });
+
   // ---- One amount: printed total, purchase discount, group discount ----
 
   type AmountTarget = { kind: 'printed' } | { kind: 'purchase' } | { kind: 'group'; id: string };
@@ -413,8 +488,10 @@ export function createReview({ store, log }: ReviewOptions) {
      * (it replaces the previous one, VR-17); an empty one started by hand only at its
      * first change, so a stray tap does not delete the saved calculation.
      */
-    open(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean } = {}): void {
+    open(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean; file?: File | null } = {}): void {
       history = startHistory(calc);
+      receiptFile = options.file ?? null;
+      ui.showReceipt.hidden = receiptFile === null;
       saved = true;
       if (options.saveNow ?? true) persist();
       hideToast();
@@ -425,8 +502,11 @@ export function createReview({ store, log }: ReviewOptions) {
     close(): void {
       closeRow();
       if (ui.amountDialog.open) ui.amountDialog.close();
+      if (ui.receiptDialog.open) ui.receiptDialog.close();
+      releaseReceiptView();
       hideToast();
       history = null;
+      receiptFile = null;
     },
   };
 }

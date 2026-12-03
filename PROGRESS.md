@@ -413,7 +413,7 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - "Syötä kuitti käsin" aloitusnäkymässä ja virhenäkymässä; tyhjä laskelma korvaa edellisen vasta ensimmäisestä rivistä. — **T**
 - [x] Euromäärät sentteinä merkkijonoaritmetiikalla (`input-parse.ts`); alennus ja pullonpalautus aina ≤ 0, pantti ≥ 0 kirjoitetusta etumerkistä riippumatta (iPhonen desimaalinäppäimistössä ei ole miinusta), ei −0:aa. Rajoitus: negatiivista tuoteriviä (hyvitys) ei voi kirjoittaa iPhonen näppäimistöllä. — **T**
 - [x] `extendedCents` vietiin ulos laskentaytimen tarkistuksista (vihjeen laskenta sama kuin merkinnässä).
-- [x] Testit: jäsennys (myös fast-check: sentit → teksti → sentit), lomake, etumerkit, vihjeet, yhteenveto ja tarkistuskierros. Yhteensä 601 testiä läpi, tyyppitarkistus ja koonti onnistuvat. Versio 0.3.0.
+- [x] Testit: jäsennys (myös fast-check: sentit → teksti → sentit), lomake, etumerkit, vihjeet, yhteenveto ja tarkistuskierros. Yhteensä 601 testiä läpi, tyyppitarkistus ja koonti onnistuvat. Versio 0.3.0; palautteen muutosten jälkeen 602 testiä, versio 0.4.0.
 - [x] Savutesti tietokoneella (headless Chrome, koonnin esikatselu, paikallinen PDF-kuitti), 28 kohtaa: muokkaus ja erotus, vihje, peruutus, kumoaminen, poisto ja kumoaminen ilmoituksesta, lisäys ja validointi, pullonpalautus, loppusumma, ostoksen alennus, säilyminen uudelleenlatauksessa, peruttu käsin syöttö ei korvaa laskelmaa, käsin syöttö, tarkistuskierros, HTML-nimi tekstinä. Löysi ja korjattiin: tyhjästä alennuksesta −0, ja dialogin myöhässä tuleva `close`-tapahtuma katkaisi tarkistuskierroksen. — **T**
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Korjattu:
   - Käsin syöttö ei poista tallessa olevaa laskelmaa ennen ensimmäistä riviä.
@@ -422,7 +422,13 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Ilmoitus kotipalkin yläpuolelle; otsikko "Yhteensä (rivit ja alennukset)"; käyttämätön tyyppi ja päällekkäinen sisennys poistettu.
 - [x] Käyttäjän päätös 3.12.2026: uuden ryhmäalennuksen lisäystä ei tarvita nyt; puuttuvan ryhmäalennuksen voi kirjata ryhmän tuoterivin alennukseksi. Harkitaan käytön perusteella.
 - [ ] Avoin (C4): tarkistus sekä jako ja tulos samassa näkymässä vai omina osioinaan; ratkaistaan iPhone-kokeilun perusteella ennen S4:ää.
-- [ ] iPhone-tarkistus kotinäytön PWA:na (hyväksymisehto): kehitysjoukon kuitti korjautuu sovelluksessa oikeaksi ja erotus nollautuu. Lisäksi dialogi ja näppäimistö (jäävätkö painikkeet näppäimistön alle), pilkku desimaalinäppäimistössä, ilmoituksen sijainti.
+- [x] iPhone-tarkistus kotinäytön PWA:na 3.12.2026 (versio 0.3.0): korjaus, poisto ja kumoaminen, lisäys, loppusumma ja säilyminen toimivat (käyttäjä: "Kaikki vaikuttaa toimivan oikein"). — **i**
+- [x] iPhone-palaute 3.12.2026 ja muutokset (versio 0.4.0):
+  - Rivin avaaminen avasi heti Tyyppi-valikon (iOS avaa valikon, kun se saa kohdistuksen). Kohdistus nyt otsikossa. — **T**
+  - Summat rivien ja alennusten alle (käyttäjän valinta). — **T**
+  - "Näytä kuitti": kuva tai PDF muistissa sovelluksen ollessa auki, ei tallennusta (käyttäjän päätös; suunnitelma C2, C5 ja C9 kohta 5 päivitetty). Kuva blob-osoitteesta (CSP `img-src 'self' blob:`, testi), PDF piirretään pdf.js:llä kankaalle ilman fontteja; suurennus; muisti vapautetaan suljettaessa. Uudelleenavauksen jälkeen kuvaa ei tarjota. — **T** (savutesti: PDF piirtyy tekstinä, kuva näkyy, vapautus, ei tarjota uudelleenlatauksen jälkeen)
+- [x] Katselmointi (code-reviewer, tietoturvaa koskeva muutos): hyväksytty huomautuksin, ei vakavia; kuva tai PDF ei päädy pysyvään tallennukseen ja CSP on rajattu. Korjattu: kankaiden muisti vapautetaan heti suljettaessa (leveys ja korkeus nollaan), piirtoleveys enintään 1600 px ja kaikki sivut yhteensä enintään 8 Mpx, käynnissä oleva piirto perutaan suljettaessa, tiedostoviite vapautetaan kun laskelma vaihtuu, otsikon kohdistusreunus pois. Ei korjattu: JPX/JBIG2-kuvia sisältävä PDF voi näkyä ilman kuvia (pdf.js:n wasm-purkajia ei ladata); sähköisissä kuiteissa teksti on tekstiä. — **T** (savutesti kahdella PDF:llä ja valokuvalla)
+- [ ] iPhone-tarkistus versiolle 0.4.0: tyyppivalikko ei aukea, summat alhaalla, "Näytä kuitti" kuvalle ja PDF:lle, suurennus ja vieritys.
 - [ ] Käyttäjän hyväksyntä
 
 ## Mittaustulokset
@@ -486,6 +492,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S3 iPhonella toimiva; palautteesta: tyyppivalikko, summat alas, "Näytä kuitti" (C5 muutettu käyttäjän luvalla), versio 0.4.0 |
 | 3.12.2026 | S3 toteutettu ja testattu tietokoneella (tarkistusnäkymä, muokkaus, alennukset, kumoaminen, käsin syöttö); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S2 testattu iPhonella ja hyväksytty; S3 aloitettu |
 | 3.12.2026 | S2 toteutettu ja testattu tietokoneella (syöttö, tunnistus, keskeytys, virheet, kaatumisen tunnistus, asetukset); odottaa iPhone-tarkistusta |

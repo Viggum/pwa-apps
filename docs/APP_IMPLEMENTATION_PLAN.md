@@ -39,7 +39,7 @@ Lopullisesta sovelluksesta jätetään pois M2 Tesseract, M4 Live Text, mittaust
 
 - **Hakemisto ja tunniste:** `receipt-calculator`, osoite `/pwa-apps/receipt-calculator/` (PR-02:n esimerkki). Kotinäytön nimi "Kuittilaskuri".
 - **Avaimet:** oma manifest, `id`, service worker, kuvakkeet ja CSP. Välimuistit `receipt-calculator-…` ja tallennusavaimet `receipt-calculator:…` (TS-04).
-- **CSP:** sama kuin Kuittitestissä (`'wasm-unsafe-eval'`, `connect-src 'self'`). Ulkoisia osoitteita ei ole.
+- **CSP:** sama kuin Kuittitestissä (`'wasm-unsafe-eval'`, `connect-src 'self'`). Lisäksi `img-src 'self' blob:`, jotta muistissa oleva kuitin kuva voidaan näyttää (C9 kohta 5). Ulkoisia osoitteita ei ole.
 - **Kuittitesti (`receipt-lab`)** jää kehitystyökaluksi mittauksia varten. Se käyttää samaa yhteistä tunnistuskoodia, joten uudet kuitit voidaan mitata samalla tunnistuksella kuin sovelluksessa.
 
 ## C3 Arkkitehtuuri
@@ -89,7 +89,7 @@ Ulkoasu (A3): iOS-henkinen, järjestelmän fontti, tumma ja vaalea tila järjest
 - Keskeneräinen laskelma tallennetaan avaimeen `receipt-calculator:calculation`: rivit, korjaukset, valinnat ja kuitin lukuaika. Ei kuvaa, PDF:ää eikä tunnistuksen raakatekstiä (VR-16, TS-03).
 - Tallennus tehdään jokaisen muutoksen jälkeen. Avattaessa laskelma, jonka kuitti luettiin yli 24 tuntia sitten, poistetaan eikä sitä palauteta (VR-15, VR-18; käyttäjän päätös 3.12.2026: aika lasketaan kuitin lukemisesta, ei viimeisestä muutoksesta). Uusi kuitti korvaa edellisen, ja Tyhjennä poistaa tallennuksen (VR-17).
 - Loki ei sisällä kuitin sisältöä (vain vaiheet, ajat, muisti ja virhekoodit), kuten prototyypissä.
-- Kuva pidetään muistissa vain tunnistuksen ja käsin rajauksen ajan.
+- Kuva tai PDF pidetään muistissa niin kauan kuin sovellus on auki, jotta sen voi katsoa tarkistuksen aikana ("Näytä kuitti", C9 kohta 5). Sitä ei tallenneta (TS-03), joten se katoaa, kun sovellus suljetaan tai iOS sulkee sen; laskelma jatkuu silloin ilman kuvaa. Uusi kuitti korvaa sen.
 
 ## C6 Vaiheet
 
@@ -156,3 +156,4 @@ Vaiheiden S3 ja S4 järjestystä voi vaihtaa. S5:n voi myös siirtää käyttö�
 2. Käyttöliittymä ilman kehystä. Preact vain käyttäjän luvalla, jos koodi monimutkaistuu.
 3. Koko ostoksen alennus ja ryhmäalennukset ovat muokattavissa (VR-06 laajennettu).
 4. Kuittitesti jää portaaliin kehitystyökaluksi.
+5. Luettua kuittia voi katsoa sovelluksessa ("Näytä kuitti"); kuva tai PDF on muistissa vain sovelluksen ollessa auki, ei tallennusta (C5 muutettu S3:n iPhone-palautteesta, 3.12.2026).

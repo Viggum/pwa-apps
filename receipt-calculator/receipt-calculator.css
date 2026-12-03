@@ -244,6 +244,11 @@ dialog h3 {
   font-size: 1.2rem;
 }
 
+/* The heading takes the focus when a dialog opens (so iOS opens no picker); no ring for it. */
+dialog h3:focus {
+  outline: none;
+}
+
 .issue-text:empty {
   display: none;
 }
@@ -314,4 +319,61 @@ dialog h3 {
 
 .toast span {
   overflow-wrap: anywhere;
+}
+
+/* ---- Receipt viewer ---- */
+dialog.viewer {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) 0 0;
+  border: none;
+  background: var(--background);
+  color: var(--text);
+  display: none;
+  flex-direction: column;
+}
+
+dialog.viewer[open] {
+  display: flex;
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 8px;
+}
+
+.viewer-bar h3 {
+  flex: 1;
+  margin: 0;
+}
+
+dialog.viewer > p {
+  margin: 0 12px;
+}
+
+.viewer-pages {
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+}
+
+.viewer-pages img,
+.viewer-pages canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 8px;
+  background: #ffffff;
+}
+
+.viewer-pages.zoomed img,
+.viewer-pages.zoomed canvas {
+  width: 250%;
+  max-width: none;
 }

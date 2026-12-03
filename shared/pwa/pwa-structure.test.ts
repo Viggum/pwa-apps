@@ -51,6 +51,13 @@ it('allows WebAssembly compilation only in the apps that recognise receipts', ()
   }
 });
 
+it('shows blob: images only in receipt-calculator (the receipt kept in memory, never stored)', () => {
+  for (const [path, html] of Object.entries(pages)) {
+    const expected = path === '/receipt-calculator/index.html' ? "'self' blob:" : "'self'";
+    expect(/img-src ([^;]+)/.exec(cspOf(html))?.[1]?.trim(), path).toBe(expected);
+  }
+});
+
 it('connects to no other origin from any page (the V7 Hugging Face exception was removed in V8, decision 0010)', () => {
   for (const [path, html] of Object.entries(pages)) {
     expect(/connect-src ([^;]+)/.exec(cspOf(html))?.[1]?.trim(), path).toBe("'self'");

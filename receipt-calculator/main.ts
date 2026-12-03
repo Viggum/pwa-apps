@@ -70,6 +70,11 @@ let busy = false;
 let controller: AbortController | null = null;
 /** The chosen file, kept in memory only until it has been read, for "Yritä uudelleen" (TS-03). */
 let currentFile: File | null = null;
+/**
+ * The file of the last read receipt, in memory only while the app is open, so the user
+ * can look at it ("Näytä kuitti", user's decision 3.12.2026). Never stored (TS-03).
+ */
+let readReceiptFile: { file: File; createdAt: string } | null = null;
 
 // ---- Log and busy state ----
 
@@ -119,6 +124,8 @@ function showStart(): void {
   currentFile = null;
   review.close();
   const calc = loadCalculation(store);
+  // The file belongs to one calculation; once that is replaced or gone, let it go (C5).
+  if (readReceiptFile !== null && readReceiptFile.createdAt !== calc?.createdAt) readReceiptFile = null;
   ui.resume.hidden = calc === null;
   if (calc !== null) ui.resumeText.textContent = resumeText(calc, summarize(calc));
   show('start');
@@ -132,7 +139,8 @@ function showError(failure: ReadFailure): void {
 
 function showReview(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean } = {}): void {
   show('review');
-  review.open(calc, options);
+  const file = readReceiptFile !== null && readReceiptFile.createdAt === calc.createdAt ? readReceiptFile.file : null;
+  review.open(calc, { ...options, file });
 }
 
 // ---- Reading a receipt ----
@@ -173,6 +181,7 @@ async function read(file: File): Promise<void> {
     }
     const calc = calculationFromDraft(result.draft, result.source, new Date());
     log('info', `Luku valmis: ${calc.rows.length} riviä, ${summarize(calc).rowsWithIssues} tarkistettavaa, ${seconds} s.`);
+    readReceiptFile = { file, createdAt: calc.createdAt };
     currentFile = null;
     showReview(calc); // saves it, replacing the previous receipt (VR-17)
   } catch (error) {
