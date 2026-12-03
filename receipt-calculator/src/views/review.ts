@@ -101,11 +101,9 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     resultHeadline: byId('result-headline'),
     resultDetail: byId('result-detail'),
     menuButton: byId<HTMLButtonElement>('review-menu'),
-    menuDialog: byId<HTMLDialogElement>('menu-dialog'),
-    menuClose: byId<HTMLButtonElement>('menu-close'),
+    menu: byId('menu'),
     allFull: byId<HTMLButtonElement>('all-full'),
     allHalf: byId<HTMLButtonElement>('all-half'),
-    resetShares: byId<HTMLButtonElement>('reset-shares'),
     clearCalculation: byId<HTMLButtonElement>('clear-calculation'),
     receiptPanel: byId<HTMLDetailsElement>('receipt-panel'),
     receiptSummary: byId('receipt-summary'),
@@ -419,26 +417,36 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
 
   // ---- Quick actions behind the ⋯ button (VR-10, VR-11) ----
 
+  const menuOpen = (): boolean => ui.menu.matches(':popover-open');
+
+  function closeMenu(): void {
+    if (menuOpen()) ui.menu.hidePopover();
+  }
+
   /** A quick action; a toast (with undo) only when something changed. */
   function quickAction(change: (calc: Calculation) => Calculation, message: string): void {
-    ui.menuDialog.close();
+    closeMenu();
     const before = present();
     const next = change(before);
     if (next === before) return;
     if (tryApply(() => next)) showToast(message);
   }
 
-  ui.allFull.addEventListener('click', () => quickAction((c) => setAllShares(c, 'full'), 'Kaikki kokonaan kaverille.'));
+  // "Kaikki kokonaan" also puts the choices back: only the choices, corrections and added rows stay (VR-10, VR-11).
+  ui.allFull.addEventListener('click', () => quickAction(resetShares, 'Kaikki kokonaan kaverille.'));
   ui.allHalf.addEventListener('click', () => quickAction((c) => setAllShares(c, 'half'), 'Kaikki puoliksi.'));
-  // Only the choices; corrections and added rows stay (VR-11).
-  ui.resetShares.addEventListener('click', () => quickAction(resetShares, 'Valinnat palautettu.'));
-  ui.menuButton.addEventListener('click', () => {
+  // The menu opens under the ⋯ button (popovertarget); placed here, since it lives in the top layer.
+  ui.menu.addEventListener('beforetoggle', (event) => {
+    if ((event as ToggleEvent).newState !== 'open') return;
     hideToast();
-    ui.menuDialog.showModal();
+    const button = ui.menuButton.getBoundingClientRect();
+    ui.menu.style.top = `${Math.round(button.bottom + 4)}px`;
+    ui.menu.style.right = `${Math.round(document.documentElement.clientWidth - button.right)}px`;
   });
-  ui.menuClose.addEventListener('click', () => ui.menuDialog.close());
+  // A fixed menu would stay put while the ⋯ button scrolls away.
+  window.addEventListener('scroll', closeMenu, { passive: true });
   ui.clearCalculation.addEventListener('click', () => {
-    ui.menuDialog.close();
+    closeMenu();
     if (!confirm('Tyhjennetäänkö laskelma? Rivit, korjaukset ja valinnat poistetaan tältä laitteelta.')) return;
     // A receipt typed by hand and not yet saved leaves the earlier saved calculation alone.
     if (stored) clearCalculation(store);
@@ -571,7 +579,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     close(): void {
       closeRow();
       if (ui.amountDialog.open) ui.amountDialog.close();
-      if (ui.menuDialog.open) ui.menuDialog.close();
+      closeMenu();
       ui.receiptPanel.open = false;
       releaseReceiptView();
       hideToast();

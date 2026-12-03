@@ -24,7 +24,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <h1>Kuittilaskuri</h1>
-        <button id="review-menu" type="button" class="icon-button" aria-label="Toiminnot" aria-haspopup="dialog" hidden>
+        <button id="review-menu" type="button" class="icon-button" aria-label="Toiminnot" popovertarget="menu" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
         </button>
       </header>
@@ -183,19 +183,16 @@
         </form>
       </dialog>
 
-      <!-- Quick actions (VR-10, VR-11, VR-17), behind the ⋯ button. -->
-      <dialog id="menu-dialog" class="sheet" aria-labelledby="menu-title">
-        <div class="stack">
-          <h3 id="menu-title" tabindex="-1" autofocus>Toiminnot</h3>
-          <div class="menu-list">
-            <button id="all-full" type="button" class="secondary">Kaikki kokonaan</button>
-            <button id="all-half" type="button" class="secondary">Kaikki puoliksi</button>
-            <button id="reset-shares" type="button" class="secondary">Palauta valinnat</button>
-            <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
-            <button id="menu-close" type="button" class="secondary">Sulje</button>
-          </div>
-        </div>
-      </dialog>
+      <!-- Quick actions (VR-10, VR-11, VR-17): a small list under the ⋯ button; a tap outside closes it. -->
+      <div id="menu" class="menu-popover" popover>
+        <button id="all-half" type="button" class="menu-item"><span class="menu-icon" aria-hidden="true">½</span>Kaikki puoliksi</button>
+        <button id="all-full" type="button" class="menu-item">
+          <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></svg>Kaikki kokonaan
+        </button>
+        <button id="clear-calculation" type="button" class="menu-item danger">
+          <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12" /><path d="M18 6L6 18" /></svg>Tyhjennä laskelma
+        </button>
+      </div>
 
       <div id="toast" class="toast" role="status" hidden>
         <span id="toast-text"></span>

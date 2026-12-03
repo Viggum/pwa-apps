@@ -63,8 +63,8 @@ Käyttö etenee kolmessa vaiheessa: kuitti sisään, tiedot tarkistetaan ja korj
 | VR-07 | Korjaus | Virheellisiä rivejä voi poistaa ja puuttuvia tuotteita lisätä käsin. |
 | VR-08 | Korjaus | Epävarmat rivit ja summien erotus näytetään selvästi. |
 | VR-09 | Jako | Jokaiselle riville voi valita Kokonaan, Puoliksi tai Poista; oletus on Kokonaan. |
-| VR-10 | Jako | Pikatoiminnot: Kaikki kokonaan, Kaikki puoliksi, Palauta valinnat, Tyhjennä laskelma. |
-| VR-11 | Jako | Palauta valinnat palauttaa vain jakovalinnat; käsin tehdyt korjaukset ja lisätyt tuotteet säilyvät. |
+| VR-10 | Jako | Pikatoiminnot: Kaikki kokonaan (palauttaa samalla valinnat), Kaikki puoliksi, Tyhjennä laskelma. |
+| VR-11 | Jako | Kaikki kokonaan palauttaa vain jakovalinnat; käsin tehdyt korjaukset ja lisätyt tuotteet säilyvät. |
 | VR-12 | Jako | Poiston tai puolituksen voi perua helposti. |
 | VR-13 | Tulos | Laskelma päivittyy heti; näkyvissä kuitin summa, oma osuus ja kaverin osuus. |
 | VR-14 | Tulos | Kaverin maksettava summa on näkymän tärkein tieto. |
@@ -228,4 +228,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 3.12.2026 | A5: koko ostoksen alennuksen jakoperuste bᵢ on rivin hinta tuotekohtaisen alennuksen jälkeen (= aᵢ) | Käyttäjä |
 | 3.12.2026 | A5: usean rivin yhteinen alennus (ryhmäalennus) jaetaan ryhmän riveille niiden summien suhteessa | Käyttäjä |
 | 3.12.2026 | A4: VR-06 laajennettu: myös koko ostoksen alennus ja ryhmäalennukset ovat muokattavissa | Käyttäjä |
+| 3.12.2026 | A4: VR-10 ja VR-11: "Palauta valinnat" yhdistetty "Kaikki kokonaan" -toimintoon, koska ne tekivät saman (S6:n palaute) | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

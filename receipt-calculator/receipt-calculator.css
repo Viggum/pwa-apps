@@ -192,14 +192,61 @@ progress {
   margin-left: -12px;
 }
 
-.menu-list {
-  display: grid;
-  gap: 8px;
+/* The ⋯ menu: a small list under the button (top and right are set when it opens). */
+.menu-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px 0;
+  min-width: 220px;
+  border: none;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
 }
 
-.menu-list button {
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.menu-item + .menu-item {
+  border-top: 1px solid var(--separator);
+}
+
+.menu-item.danger {
+  color: #ff3b30;
+}
+
+.menu-icon {
+  width: 22px;
+  flex: none;
+  text-align: center;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+.menu-item.danger .menu-icon {
+  color: currentColor;
+}
+
+svg.menu-icon {
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---- Review (S3) ---- */
