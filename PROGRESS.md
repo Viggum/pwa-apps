@@ -10,9 +10,9 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S4 Jako ja tulos** 🟡 testattu tietokoneella, odottaa iPhone-tarkistusta ja hyväksyntää |
+| **Seuraava vaihe** | **S6 Viimeistely ja hyväksyntä** 🟡 testattu tietokoneella, odottaa lopputestiä iPhonella |
 
-Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
+Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ⏸️ siirretty myöhemmäksi · ❌ hylätty tai lopetettu
 
 Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = testattu iPhonella kotinäytön PWA:na.
 
@@ -38,9 +38,9 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 | S1 | Laskelman tila ja tallennus | ✅ | 3.12.2026 |
 | S2 | Syöttö ja tunnistus | ✅ | 3.12.2026 |
 | S3 | Tarkistus ja korjaus | ✅ | 3.12.2026 |
-| S4 | Jako ja tulos | 🟡 | – |
-| S5 | Käsin rajaus | ⏳ | – |
-| S6 | Viimeistely ja hyväksyntä | ⏳ | – |
+| S4 | Jako ja tulos | ✅ | 3.12.2026 |
+| S5 | Käsin rajaus | ⏸️ siirretty käyttöönoton jälkeen | – |
+| S6 | Viimeistely ja hyväksyntä | 🟡 | – |
 
 ## Vaiheiden tarkistuslistat
 
@@ -398,7 +398,7 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Puuttuvat tai vioittuneet mallit omana virheenään ("yritä uudelleen, ladataan uudestaan").
   - `try` alkaa heti varatun tilan jälkeen; Keskeytä näyttää "Keskeytetään…"; päivityspainike asettaa varatun tilan; OOM tunnistetaan muistivirheeksi.
   - Tiedostonvalinnan painikkeet näyttävät estetyiltä varattuna; kosketusalue vähintään 44 px.
-- [ ] Muistiin S6:een (katselmointi): tiedostonvalinnan label-painikkeiden VoiceOver-roolit; edistymispalkki alkaa nollasta mallien latauksen jälkeen (oma vaiheensa).
+- [x] Muistiin S6:een (katselmointi): tiedostonvalinnan label-painikkeiden VoiceOver-roolit; edistymispalkki alkaa nollasta mallien latauksen jälkeen (oma vaiheensa). Käsitelty S6:ssa.
 - [x] iPhone-tarkistus kotinäytön PWA:na 3.12.2026 (hyväksymisehto): päivitys 0.2.0:aan, kuva mallien latauksella, PDF, keskeytys ja uudelleenyritys sekä "Jatka edellistä" uudelleenavauksen jälkeen toimivat (käyttäjä: "Kaikki toimii"). — **i**
 - [x] Käyttäjän hyväksyntä 3.12.2026
 
@@ -441,8 +441,22 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Testit: tulospalkin tekstit kaikilla A5:n viidellä esimerkillä ja mahdoton jako; muuttumaton pikatoiminto palauttaa saman olion. Yhteensä 608 testiä läpi, tyyppitarkistus ja koonti onnistuvat. Versio 0.5.0.
 - [x] Savutesti tietokoneella (headless Chrome, iPhone-kokoinen näyttö): A5:n viisi esimerkkiä käsin syötettyinä antavat laskentaytimen testien tulokset (hyväksymisehto, **T**); painikkeet, kumoaminen, pikatoiminnot, mahdoton jako, valinnan säilyminen muokkauksessa ja uudelleenlatauksessa, tyhjennys. S3:n savutesti edelleen läpi. — **T**
 - [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei vakavia. Korjattu: käsin aloitetussa, vielä tallentamattomassa laskelmassa pikatoiminto tai Tyhjennä ei enää korvaa eikä poista aiempaa tallennettua laskelmaa (muuttumaton pikatoiminto ei ole kumoamisaskel eikä tallennus; savutestissä); tulospalkki ei ole live-alue (VoiceOver ei lue sitä jokaisen muutoksen jälkeen); yliviivaus pois "ei kaverille" -riviltä (pelkkä himmennys); viides A5-esimerkki yksikkötesteihin. — **T**
-- [ ] iPhone-tarkistus kotinäytön PWA:na: A5:n esimerkkejä käsin, painikkeet ja tulospalkki.
-- [ ] Käyttäjän hyväksyntä
+- [ ] iPhone-tarkistus kotinäytön PWA:na: A5:n esimerkkejä käsin, painikkeet ja tulospalkki. (Ei erikseen; katetaan S6:n lopputestissä.)
+- [x] Käyttäjän hyväksyntä 3.12.2026 (tulkittu viestistä "Siirrytään suoraan S6:een")
+
+### S6 Viimeistely ja hyväksyntä
+
+- [x] Käyttäjän päätös 3.12.2026: "Siirrytään suoraan S6:een". S4 hyväksytty, S5 (käsin rajaus) siirretty käyttöönoton jälkeiseksi (suunnitelma C6 sallii).
+- [x] Lukutilasto asetuksissa (`src/diagnostics/read-log.ts`): luvut, kuvat ja PDF:t, onnistuneet, virheet, keskeytykset, kaatumiset (sovellus sulkeutui kesken luvun etualalla), taustalla suljetut, luvut ilman kirjattua lopputulosta sekä kuvan lukuajan mediaani ja pisin. Lasketaan lokista, joka ei sisällä kuitin sisältöä; lokiviestit ja niiden jäsennys samassa moduulissa. Lopputestin näyttö (EV-04, EV-05). — **T**
+- [x] Saavutettavuus: tiedostonvalinnan painikkeet `role="button"` (S2:n muistiinpano), lukuvaihe `aria-live`, virheteksti `role="alert"`; 44 pt kosketusalueet, `aria-pressed` jakopainikkeissa (S4). — **T** (VoiceOver vaatii iPhonen)
+- [x] Kevyet siirtymät (ilmoitus, ikkunat, painikkeet), vain kun `prefers-reduced-motion` ei pyydä vähennystä (A3). — **T**
+- [x] Ei korjata: edistymispalkki alkaa nollasta mallien latauksen jälkeen (vaiheen nimi vaihtuu samalla; kertaluonteinen).
+- [x] README: Kuittilaskurin käyttö, lopputesti iPhonella, päivitysohje (app-version.ts).
+- [x] PWA- ja iOS-tarkistuslista (IMPLEMENTATION_PLAN, liite) Kuittilaskurille: base-polku, oma manifest (id, start_url, scope, standalone, kuvakkeet), apple-touch-icon ja otsikko, service worker omasta hakemistosta omalla scopella, välimuistit sovelluksen tunnisteella ja vain omien vanhojen poisto, ei kuvia/PDF:iä/blob:-osoitteita välimuistiin, mallien versioitu välimuisti koolla ja poistolla, localStorage-avaimet etuliitteellä (ei IndexedDB:tä), CSP ja WebAssembly testattu iPhonella (S2), textContent, portaalin asennusohje, kotinäytöltä testattu, päivityspolku testattu iPhonella (0.2.0 → 0.4.0). — **T**, osin **i**
+- [x] Katselmointi (code-reviewer): ei vakavia havaintoja. Korjattu: lukuaika vain kuvista (PDF alle sekunnin vääristi mediaania) ja koko odotusaika ilman ensimmäistä mallien latausta (EV-05); kaatuminen ja taustalla sulkeutuminen erikseen, hyväksymisehto "Kaatumisia: 0"; luvut ilman lopputulosta näkyvät ("kesken tai tuntematon"); virheteksti asetetaan vasta näkymän avautuessa (VoiceOver lukee ilmoituksen); lukuvaiheen teksti päivittyy vain vaiheen vaihtuessa (ei jatkuvaa luentaa); piilotettu tiedostokenttä `aria-hidden`; lopputestin ohjeeseen versiotarkistus, A5-esimerkki käsin ja tilastotekstin lähetys. — **T** (VoiceOver-kohdat vaativat iPhonen)
+- [x] Testit 611 läpi, tyyppitarkistus ja koonti onnistuvat; S3:n ja S4:n savutestit läpi katselmoinnin korjausten jälkeen (lukutilasto: "… onnistui 2. Kaatumisia: 0. Kuvan lukuaika …"). Versio 0.6.0. — **T**
+- [ ] Lopputesti iPhonella (EV-04): vähintään 10 kuittia koko polku läpi ilman kesken luvun sulkeutumista; mukana PDF, kuvakaappaus ja valokuvia. Ohje: README, "Kuittilaskurin lopputesti".
+- [ ] Käyttäjän hyväksyntä käyttöön
 
 ## Mittaustulokset
 
@@ -505,6 +519,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S4 hyväksytty, S5 siirretty käyttöönoton jälkeen; S6 toteutettu ja testattu tietokoneella (lukutilasto, saavutettavuus, siirtymät, README, tarkistuslista); odottaa lopputestiä iPhonella |
 | 3.12.2026 | S3 hyväksytty; S4 toteutettu ja testattu tietokoneella (jakopainikkeet riveillä, tulospalkki, pikatoiminnot); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S3 iPhonella toimiva; palautteesta: tyyppivalikko, summat alas, "Näytä kuitti" (C5 muutettu käyttäjän luvalla), versio 0.4.0 |
 | 3.12.2026 | S3 toteutettu ja testattu tietokoneella (tarkistusnäkymä, muokkaus, alennukset, kumoaminen, käsin syöttö); odottaa iPhone-tarkistusta |

@@ -21,7 +21,7 @@
       <h1>Kuittilaskuri</h1>
 
       <!-- One file input for every view; its labels open the camera / photo / file menu (VR-01). -->
-      <input id="file" class="visually-hidden" type="file" accept="image/*,application/pdf,.pdf" tabindex="-1" />
+      <input id="file" class="visually-hidden" type="file" accept="image/*,application/pdf,.pdf" tabindex="-1" aria-hidden="true" />
 
       <div id="crash" class="card alert" hidden></div>
 
@@ -30,7 +30,7 @@
           Jakaa yhden kuitin ostokset sinun ja kaverin kesken. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
           tallenneta.
         </p>
-        <label class="button primary-action" for="file">Kuvaa tai valitse kuitti</label>
+        <label role="button" class="button primary-action" for="file">Kuvaa tai valitse kuitti</label>
         <p class="muted">Sähköisen kuitin PDF luetaan tarkimmin. Valokuvasta luettu kuitti kannattaa tarkistaa.</p>
         <button id="manual" type="button" class="link">Syötä kuitti käsin</button>
         <div id="resume" class="card stack" hidden>
@@ -40,17 +40,17 @@
       </section>
 
       <section id="view-reading" class="card stack" hidden>
-        <p id="reading-label" class="reading-label">Luetaan kuittia…</p>
+        <p id="reading-label" class="reading-label" aria-live="polite">Luetaan kuittia…</p>
         <progress id="reading-progress" max="1" value="0"></progress>
         <p id="reading-note" class="muted"></p>
         <button id="cancel" type="button" class="secondary">Keskeytä</button>
       </section>
 
       <section id="view-error" class="card stack" hidden>
-        <p id="error-text"></p>
+        <p id="error-text" role="alert"></p>
         <div class="buttons">
           <button id="retry" type="button">Yritä uudelleen</button>
-          <label class="button secondary" for="file">Vaihda kuva</label>
+          <label role="button" class="button secondary" for="file">Vaihda kuva</label>
           <button id="error-manual" type="button" class="secondary">Syötä käsin</button>
           <button id="error-back" type="button" class="secondary">Alkuun</button>
         </div>
@@ -100,7 +100,7 @@
 
         <p id="review-saved" class="muted"></p>
         <div class="buttons">
-          <label class="button" for="file">Lue uusi kuitti</label>
+          <label role="button" class="button" for="file">Lue uusi kuitti</label>
           <button id="review-back" type="button" class="secondary">Alkuun</button>
         </div>
 
@@ -226,6 +226,7 @@
         <h2>Loki</h2>
         <div class="card stack">
           <p class="muted">Vain tällä laitteella. Ei kuitin sisältöä: vain vaiheet, ajat ja virheet.</p>
+          <p id="read-stats"></p>
           <ul id="log" class="plain log"></ul>
           <button id="clear-log" type="button" class="secondary">Tyhjennä loki</button>
         </div>

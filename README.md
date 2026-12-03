@@ -2,14 +2,26 @@
 
 Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa osoitteessa `https://viggum.github.io/pwa-apps/`. Jokainen sovellus asennetaan iPhonen kotinäytölle erikseen.
 
-Työn alla: **Kuittilaskuri** (tunnistusprototyyppi valmis, päätös 0011). Tilanne: [PROGRESS.md](PROGRESS.md) · Vaatimukset: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · Suunnitelma: [docs/APP_IMPLEMENTATION_PLAN.md](docs/APP_IMPLEMENTATION_PLAN.md) (prototyyppi: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)) · Päätökset: [docs/decisions/](docs/decisions/)
+Pääsovellus: **Kuittilaskuri** (paikallinen tunnistus luonnoksena, jonka käyttäjä tarkistaa; päätös 0011). Tilanne: [PROGRESS.md](PROGRESS.md) · Vaatimukset: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · Suunnitelma: [docs/APP_IMPLEMENTATION_PLAN.md](docs/APP_IMPLEMENTATION_PLAN.md) (prototyyppi: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)) · Päätökset: [docs/decisions/](docs/decisions/)
 
 | Sovellus | Osoite | Tarkoitus |
 | --- | --- | --- |
 | Portaali | `/pwa-apps/` | Linkit sovelluksiin ja asennusohje; ei asennettava |
-| Kuittilaskuri | `/pwa-apps/receipt-calculator/` | Kuitin jako kahden kesken (rakenteilla) |
+| Kuittilaskuri | `/pwa-apps/receipt-calculator/` | Kuitin jako kahden kesken |
 | Kuittitunnistuksen testi | `/pwa-apps/receipt-lab/` | Kehitystyökalu: tunnistuksen mittaus iPhonella |
 | Laskuri | `/pwa-apps/counter/` | Pieni testisovellus PWA-eristämisen todentamiseen |
+
+## Kuittilaskurin käyttö
+
+Kuittilaskuri jakaa yhden kuitin ostokset sinun ja kaverin kesken. Kuitti luetaan puhelimessa; kuvaa tai PDF:ää ei lähetetä eikä tallenneta.
+
+1. **Asenna:** avaa Safarissa `https://viggum.github.io/pwa-apps/receipt-calculator/` → Jaa → **Lisää Koti-valikkoon**.
+2. **Lue kuitti:** "Kuvaa tai valitse kuitti" → ota kuva, valitse kuva tai valitse PDF Tiedostoista. Sähköisen kuitin PDF luetaan tarkimmin. Ensimmäinen kuvan luku lataa tunnistusmallit (noin 13 Mt, vain kerran). Lukemisen voi keskeyttää; virheen jälkeen voi yrittää uudelleen, vaihtaa kuvan tai syöttää kuitin käsin.
+3. **Tarkista:** merkityt rivit näkyvät korostettuina; "Tarkista seuraava" käy ne läpi. Napauta riviä muokataksesi sitä (summa kuten kuitissa, alennuksen ja pantin kanssa; summaa ei koskaan muuteta itsestään). Lisää puuttuvat rivit, korjaa alennukset ja kuitin loppusumma. Kun erotus on 0,00 €, rivit täsmäävät kuittiin. "Näytä kuitti" näyttää kuvan tai PDF:n niin kauan kuin sovellus on auki.
+4. **Jaa:** oletuksena kaveri maksaa jokaisen rivin. Roskakori rivin vasemmalla: rivi ei kuulu kaverille (se jää kuittiin). ½ oikealla: rivi puoliksi. Pikatoiminnot ja Tyhjennä laskelma ovat Jako-osiossa. Kumoa toimii jokaiseen muutokseen.
+5. **Tulos:** alareunassa "Kaveri maksaa X €" (tai "Maksat kaverille X €"). Kaverin osuus pyöristetään alaspäin sentteihin (A5).
+
+Laskelma säilyy laitteella 24 tuntia kuitin lukemisesta ("Jatka edellistä"); uusi kuitti korvaa sen. Asetukset ja tiedot: mallien poisto ja uudelleenlataus, versio ja päivitys, loki ja lukutilasto.
 
 ## Rakenne
 
@@ -97,6 +109,13 @@ Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäy
 2. Avaa Safarissa `https://viggum.github.io/pwa-apps/` ja siirry sovelluksen omalle sivulle.
 3. Jaa → **Lisää Koti-valikkoon** sovelluksen omalla sivulla (ei portaalissa). Toista kummallekin sovellukselle.
 
+**Kuittilaskurin lopputesti (S6, EV-04):**
+
+1. Päivitä Kuittilaskuri uusimpaan versioon: Asetukset ja tiedot → Versio → päivitä (tarvittaessa sulje sovellus ja avaa uudelleen) ja tarkista versionumero. Paina Loki-kohdassa **Tyhjennä loki**, jotta lukutilasto alkaa alusta.
+2. Lue vähintään 10 eri kuittia koko polku läpi: lue, tarkista ja korjaa, jaa. Mukaan PDF, kuvakaappaus ja valokuvia. Älä siirry toiseen sovellukseen luvun aikana; jos jouduit sulkemaan sovelluksen, kerro se.
+3. Syötä lisäksi yksi A5:n esimerkki käsin ("Syötä kuitti käsin"): 3,49 € kokonaan ja 1,99 € puoliksi → "Kaveri maksaa 4,48 €".
+4. Avaa Asetukset ja tiedot → Loki ja lähetä lukutilaston teksti. "Luettu N kertaa" sisältää myös uudelleenyritykset. Hyväksymisehto: "Kaatumisia: 0". Taustalla suljetut ja virheet käydään läpi erikseen.
+
 **V0:n eristystesti:**
 
 1. Avaa kotinäytöltä Laskuri ja paina + muutaman kerran.
@@ -126,7 +145,7 @@ Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttä
 
 **Julkaisu:** push `main`-haaraan käynnistää työnkulun [.github/workflows/deploy.yml](.github/workflows/deploy.yml): `npm ci` → `npm test` → `npm run build` → julkaisu. Epäonnistunut testi estää julkaisun.
 
-**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION` (Kuittitestissä myös `receipt-lab/src/app-version.ts`; testi pitää ne samoina). Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
+**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION` (Kuittitestissä ja Kuittilaskurissa myös `<sovellus>/src/app-version.ts`; testi pitää ne samoina). Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
 
 **Ennen jokaista committia:** `git status` – ei `testdata/`-sisältöä, oikeita kuitteja, henkilötietoja eikä salaisuuksia.
 

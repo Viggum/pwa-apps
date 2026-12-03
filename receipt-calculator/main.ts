@@ -7,6 +7,7 @@ import { recognizeReceipt } from '../shared/receipt-browser/recognition/client.t
 import { isPdf, recognizePdf } from '../shared/receipt-browser/recognition/pdf.ts';
 import { formatBytes } from '../shared/ui/format.ts';
 import { APP_VERSION } from './src/app-version.ts';
+import { readLogText, readStats, readStatsText } from './src/diagnostics/read-log.ts';
 import { canRetry, classifyReadError, failureText, progressView, type ReadFailure } from './src/recognition/read-messages.ts';
 import { readReceipt, type ReadDeps } from './src/recognition/read-receipt.ts';
 import { calculationFromDraft, emptyCalculation, type Calculation } from './src/state/calculation.ts';
@@ -52,6 +53,7 @@ const ui = {
   storage: byId('storage'),
   log: byId('log'),
   clearLog: byId<HTMLButtonElement>('clear-log'),
+  readStats: byId('read-stats'),
 };
 
 /** The log, the run marker and the calculation, all under this app's prefix (TS-04). */
@@ -85,6 +87,7 @@ function log(level: 'info' | 'warn' | 'error', message: string): void {
 
 function renderLog(): void {
   const entries = readLog(store);
+  ui.readStats.textContent = readStatsText(readStats(entries));
   ui.log.replaceChildren(
     ...(entries.length === 0
       ? [element('li', 'Loki on tyhjä.')]
@@ -139,9 +142,10 @@ function showStart(): void {
 }
 
 function showError(failure: ReadFailure): void {
-  ui.errorText.textContent = failureText(failure);
   ui.retry.hidden = !canRetry(failure) || currentFile === null;
   show('error');
+  // The text is set after the view is shown, so VoiceOver announces the alert.
+  ui.errorText.textContent = failureText(failure);
 }
 
 function showReview(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean } = {}): void {
@@ -166,34 +170,41 @@ async function read(file: File): Promise<void> {
     ui.readingNote.textContent = '';
     show('reading');
     markRunStarted(store, pdf ? 'pdf' : 'image');
-    log('info', `Luku alkaa: ${pdf ? 'PDF' : 'kuva'}, ${file.type || 'tuntematon tyyppi'}, ${formatBytes(file.size)}.`);
+    log('info', readLogText.start(pdf, file.type, file.size));
+    const started = performance.now();
+    let lastLabel = '';
     const result = await readReceipt(file, deps, {
       signal,
       onProgress: (phase, fraction) => {
         const view = progressView(phase, fraction, MODEL_TOTAL_BYTES);
-        ui.readingLabel.textContent = `${view.label}…`;
+        // Only when the phase changes: the label is a live region for VoiceOver.
+        if (view.label !== lastLabel) {
+          lastLabel = view.label;
+          ui.readingLabel.textContent = `${view.label}…`;
+        }
         ui.readingProgress.value = view.value;
         ui.readingNote.textContent = view.note;
       },
     });
-    const seconds = ((result.timings.totalMs ?? 0) / 1000).toFixed(1).replace('.', ',');
+    // What the user waited (models, worker, recognition), without the first model download (EV-05, EV-06).
+    const totalMs = performance.now() - started - (result.timings.modelDownloadMs ?? 0);
     if (result.modelsDownloaded) {
-      log('info', `Mallit ladattu (${(((result.timings.modelDownloadMs ?? 0) / 1000).toFixed(1)).replace('.', ',')} s).`);
+      log('info', readLogText.modelsDownloaded(result.timings.modelDownloadMs ?? 0));
       void renderModelStatus();
     }
     if (result.draft.rows.length === 0) {
-      log('warn', `Luku valmis, ei ostosrivejä (${seconds} s).`);
+      log('warn', readLogText.noRows(totalMs));
       showError(pdf ? 'pdf' : 'no-rows');
       return;
     }
     const calc = calculationFromDraft(result.draft, result.source, new Date());
-    log('info', `Luku valmis: ${calc.rows.length} riviä, ${summarize(calc).rowsWithIssues} tarkistettavaa, ${seconds} s.`);
+    log('info', readLogText.done(pdf, calc.rows.length, summarize(calc).rowsWithIssues, totalMs));
     readReceiptFile = { file, createdAt: calc.createdAt };
     currentFile = null;
     showReview(calc); // saves it, replacing the previous receipt (VR-17)
   } catch (error) {
     const failure = classifyReadError(error, { aborted: signal.aborted, pdf });
-    log(failure === 'cancelled' ? 'info' : 'error', failure === 'cancelled' ? 'Luku keskeytettiin.' : `Luku epäonnistui (${failure}): ${errorText(error)}`);
+    log(failure === 'cancelled' ? 'info' : 'error', failure === 'cancelled' ? readLogText.cancelled() : readLogText.failed(failure, errorText(error)));
     showError(failure);
     void renderModelStatus();
   } finally {
@@ -306,7 +317,7 @@ if (interrupted !== null) {
     ? 'Edellinen kuitin luku jäi kesken, kun sovellus oli taustalla. Valitse kuitti uudelleen.'
     : 'Edellinen kuitin luku keskeytyi, koska sovellus sulkeutui kesken (ehkä muisti loppui). Yritä uudelleen; jos sama toistuu, sulje muita sovelluksia tai käytä sähköisen kuitin PDF:ää.';
   ui.crash.hidden = false;
-  appendLog(store, 'warn', `Edellinen luku keskeytyi (${interrupted.receiptId}, alkoi ${interrupted.startedAt}${interrupted.hidden ? ', taustalla' : ''}).`);
+  appendLog(store, 'warn', readLogText.interrupted(interrupted.receiptId, interrupted.startedAt, interrupted.hidden === true));
 }
 
 ui.version.textContent = `Versio ${APP_VERSION}`;
