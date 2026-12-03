@@ -9,7 +9,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V6 hyväksytty, V7 seuraavana |
+| Ohjelmointi | 🔄 V6 ja tarkkuuskorjaukset hyväksytty, V7 käynnissä |
 | **Seuraava vaihe** | **V7 Selaimen kuva–kielimalli (M3), rajattu kokeilu** |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
@@ -27,7 +27,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ✅ | 3.12.2026 |
 | V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
 | V6 | Testisovellus iPhonella | ✅ | 3.12.2026 |
-| V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ⏳ | – |
+| V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | 🔄 | – |
 | V8 | Tulosraportti ja päätös | ⏳ | – |
 
 ## Vaiheiden tarkistuslistat
@@ -272,7 +272,11 @@ Kehitysjoukon valokuvat (7 kuittia, 30 riviä, ajo `pc-v6`; iPhonen tarkkuus sam
 
 Johtopäätökset: paikannus ei ole pullonkaula, joten isompi paikannusmalli ei ole perusteltu. 7/9 virhettä on nimissä ja hinta on oikein; 3/9 vaikuttaa summaan. Ehdotetut korjaukset (odottavat käyttäjän päätöstä): jäsentimen yleiset rivirakenteet, tunnistuksen merkistön rajaus suomen/ruotsin/englannin merkkeihin, yksikkösanojen korjaus numeron perässä, epävarmojen rivien toinen lukukerta vaihtoehtoisella rajauksella.
 
-Toteutus 3.12.2026 (päätös 0009, ehdotus): korjaukset 1–3 oletuksiksi, toinen lukukerta hylätty ja poistettu. Kehitysjoukko (**T**, ajo `pc-acc2`): valokuvat 26/30 riviä (oli 21/30), korjauksia 5 (oli 13), kuitit 0–1 korjauksella 6/7 (oli 3/7), merkintöjen kattavuus 4/4, väärät hälytykset 13/17, loppusumma täsmää 5/7; kuvakaappaukset 15/15; PDF 10/10. Aika ennallaan (mediaani 2,6 s tietokoneella), WebAssembly-muisti 132 Mt. Testit 467/467 (1 ohitettu), typecheck ja build läpi. Sovellusversio 0.3.0. iPhonella ajamatta.
+Toteutus 3.12.2026 (päätös 0009, hyväksytty 3.12.2026): korjaukset 1–3 oletuksiksi, toinen lukukerta hylätty ja poistettu. Kehitysjoukko (**T**, ajo `pc-acc2`): valokuvat 26/30 riviä (oli 21/30), korjauksia 5 (oli 13), kuitit 0–1 korjauksella 6/7 (oli 3/7), merkintöjen kattavuus 4/4, väärät hälytykset 13/17, loppusumma täsmää 5/7; kuvakaappaukset 15/15; PDF 10/10. Aika ennallaan (mediaani 2,6 s tietokoneella), WebAssembly-muisti 132 Mt. Testit 467/467 (1 ohitettu), typecheck ja build läpi. Sovellusversio 0.3.0. iPhonella ajamatta.
+
+iPhone-tarkistus 3.12.2026 (**i**, versio 0.3.0, 16 kuittia × 1, ajo `iphone-v03-1`): 0 virhettä, 0 kaatumista; kuvat mediaani 4,1 s, enintään 7,9 s; WebAssembly-muisti 126 Mt. Kehitysjoukko iPhonella: valokuvat 24/30 riviä (ennen korjauksia 21/30; tietokoneella nyt 26/30), kuitit 0–1 korjauksella 4/7 (ennen 3/7; tietokone 6/7), merkintöjen kattavuus 7/7, väärät hälytykset 11/18, loppusumma täsmää 3/7; kuvakaappaukset 15/15; PDF 10/10 (täsmälleen samat kuin tietokoneella).
+
+Ero tietokoneeseen johtuu JPEG-purun pikselieroista: kahdessa valokuvassa iPhone luki yksittäisen merkin toisin (alennuksen miinusmerkki puuttui → väärä rivisumma ja ylimääräinen rivi; hinta luettiin väärin → hinta puuttuu). Kaikki virheet olivat merkittyjä. Johtopäätös: korjaukset siirtyvät iPhonelle osittain (+3 riviä, tietokoneella +5), ja rajatapausten valokuvat ovat herkkiä pienille pikselieroille. Koska B7:n kriteerit koskevat iPhonea, V8:n testijoukko mitataan iPhonen ajoista, ei tietokoneen.
 
 Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 
@@ -305,6 +309,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Vaihe | Menetelmä | Joukko | Kuitit 0–1 korj. | Rivitarkkuus | Merkintöjen kattavuus | Tunnistusaika iPhone | Kaatumiset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.12.2026 | V6+ | M1 iPhonella, versio 0.3.0 (päätös 0009) | dev, valokuvat (7) | 4/7 | 24/30 | 7/7 | mediaani 4,1 s, enintään 7,9 s | 0/16 |
+| 3.12.2026 | V6+ | M1 tietokoneella, versio 0.3.0 (`pc-v03`) | dev, valokuvat (7) | 6/7 | 26/30 | 4/4 | – | – |
 | 3.12.2026 | V6 | M5 PDF iPhonella (3 ajoa, kaikki samat) | dev, PDF (2) | 2/2 | 10/10 | – (0/0) | mediaani 0,1 s | 0/9 |
 | 3.12.2026 | V6 | M1 PaddleOCR iPhonella (3 ajoa, kaikki samat) | dev, valokuvat (7) | 3/7 | 21/30 | 11/11 | mediaani 4,1 s, enintään 9,0 s | 0/39 |
 | 3.12.2026 | V6 | M1 PaddleOCR tietokoneella (`pc-v6`) | dev, valokuvat (7) | 3/7 | 21/30 | 10/10 | – | – |
@@ -335,6 +341,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
 | 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
 | 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | Tarkkuuskorjaukset: jäsentimen rivirakenteet, merkistön rajaus, yksikkökorjaus; toinen lukukerta hylätty | docs/decisions/0009 |
 | 3.12.2026 | Testisovellus iPhonella: mallit omalta sivustolta, CSP `'wasm-unsafe-eval'`, työsäie ajoa kohden, ajot laitteella enintään 24 h (hyväksytty V6:n mukana) | docs/decisions/0008 |
 | 3.12.2026 | Esikäsittely ja M1:n oletukset: kontrastin venytys, suikaloitu paikannus, heikoimman merkin luottamus ja kynnys 0,7 (hyväksytty V5:n mukana) | docs/decisions/0007 |
 | 3.12.2026 | Kuvantunnistus: M1 PaddleOCR omalla putkella pääehdokkaaksi, M2 vertailukohta (hyväksytty V4:n mukana) | docs/decisions/0006 |
@@ -349,6 +356,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | Päätös 0009 hyväksytty; V7 aloitettu |
+| 3.12.2026 | Tarkkuuskorjausten iPhone-tarkistus (0.3.0): valokuvat 21/30 → 24/30 riviä, kuitit 0–1 korj. 3/7 → 4/7, kaikki virheet merkitty, ei kaatumisia; tietokoneella 26/30 (JPEG-purun ero) |
 | 3.12.2026 | Tarkkuuskorjaukset toteutettu ja katselmoitu: valokuvat 21/30 → 26/30 riviä, kuitit 0–1 korj. 3/7 → 6/7, aika ennallaan; päätös 0009 (ehdotus); versio 0.3.0; iPhone-tarkistus odottaa |
 | 3.12.2026 | Tarkkuustyö ennen V7:ää aloitettu (käyttäjän päätös): virheanalyysi tehty, korjaukset 1–4 delegoitu ocr-specialistille |
 | 3.12.2026 | V6 hyväksytty; päätös 0008 hyväksytty |

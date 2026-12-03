@@ -1,7 +1,7 @@
 # 0009 Tarkkuuskorjaukset ennen V7:ää: jäsentimen rivirakenteet, merkistön rajaus, yksikkökorjaus
 
 - Päivä: 2026-12-03
-- Tila: Ehdotus (hyväksytään käyttäjän hyväksynnän yhteydessä)
+- Tila: Hyväksytty 2026-12-03
 - Vaihe: V6:n ja V7:n välissä (käyttäjän päätös 3.12.2026)
 - Vaatimukset: B4, B5, TV-01–TV-10, A5 (hintoja ei muuteta), TS-02
 
