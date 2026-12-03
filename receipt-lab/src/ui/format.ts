@@ -7,20 +7,10 @@ import type { ReceiptDraft } from '../../../shared/receipt-core/types.ts';
 import type { RecognitionResult } from '../../../shared/receipt-browser/recognition/protocol.ts';
 import type { LabRun } from '../diagnostics/results-export.ts';
 
+export { formatBytes, formatCents, formatQuantity } from '../../../shared/ui/format.ts';
+
 /** Receipt ids accepted by the import tool (tools/bench/import-lab.ts). */
 export const RECEIPT_ID_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
-
-/** 123 → "1,23", -5 → "-0,05" (integer arithmetic only). */
-export function formatCents(cents: number): string {
-  const sign = cents < 0 ? '-' : '';
-  const abs = Math.abs(cents);
-  return `${sign}${Math.trunc(abs / 100)},${String(abs % 100).padStart(2, '0')}`;
-}
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} kt`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} Mt`;
-}
 
 export function formatMs(ms: number): string {
   return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
@@ -44,12 +34,6 @@ export function summarizeDraft(draft: ReceiptDraft): DraftSummary {
     printedCents: draft.printedTotalCents,
     differenceCents: draft.printedTotalCents === null ? null : draft.printedTotalCents - computedCents,
   };
-}
-
-/** Quantity column text: "0,456 kg", "2 kpl" or "". */
-export function formatQuantity(quantity: number | null, unit: 'pcs' | 'kg' | null): string {
-  if (quantity === null) return '';
-  return `${String(quantity).replace('.', ',')} ${unit === 'kg' ? 'kg' : 'kpl'}`;
 }
 
 /** The run record kept in memory and exported (no image, TS-03). */

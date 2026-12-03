@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S2 Syöttö ja tunnistus** (alkaa käyttäjän luvalla) |
+| **Seuraava vaihe** | **S2 Syöttö ja tunnistus** 🟡 testattu tietokoneella, odottaa iPhone-tarkistusta ja hyväksyntää |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -36,7 +36,7 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 | --- | --- | --- | --- |
 | S0 | Pohja ja yhteinen tunnistus | ✅ | 3.12.2026 |
 | S1 | Laskelman tila ja tallennus | ✅ | 3.12.2026 |
-| S2 | Syöttö ja tunnistus | ⏳ | – |
+| S2 | Syöttö ja tunnistus | 🟡 | – |
 | S3 | Tarkistus ja korjaus | ⏳ | – |
 | S4 | Jako ja tulos | ⏳ | – |
 | S5 | Käsin rajaus | ⏳ | – |
@@ -381,6 +381,27 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Käyttäjän päätös 3.12.2026: 24 tuntia lasketaan kuitin lukemisesta.
 - [x] Käyttäjän hyväksyntä 3.12.2026
 
+### S2 Syöttö ja tunnistus
+
+- [x] Aloitusnäkymä: yksi "Kuvaa tai valitse kuitti" (kamera, kuva tai PDF), luku alkaa heti valinnasta, vihje sähköisestä kuitista ja "Jatka edellistä" (VR-01, VR-02, VR-15). — **T**
+- [x] Lukeminen (`src/recognition/read-receipt.ts`): PDF tekstikerroksesta, kuva työsäikeessä; puuttuvat mallit ladataan ensin ja latauksen koko näytetään (EV-06). Edistyminen vaiheittain suomeksi, Keskeytä (VR-04, VR-19). — **T**
+- [x] Virheet suomeksi (`read-messages.ts`): keskeytys, mallien lataus, tila täynnä, puuttuvat tai vioittuneet mallit, jumiutuminen, muisti, kuva, PDF, salasana-PDF, ei rivejä. "Yritä uudelleen" samalla tiedostolla vain, kun siitä voi olla apua; "Vaihda kuva" aina (VR-05). — **T**
+- [x] Väliaikainen tulosnäkymä: rivit, tarkistettavat rivit, alennukset, yhteensä ja erotus loppusummaan (hintoja ei muuteta). Laskelma tallennetaan 24 tunniksi; kuvaa ei tallenneta (VR-15–VR-17, TS-03). Varsinainen tarkistus tulee S3:ssa. — **T**
+- [x] Kaatumisen tunnistus (ajomerkki, taustalle siirtymisen erottelu) ja loki ilman kuitin sisältöä. Päivityspainike estää uuden luvun ennen uudelleenlatausta. — **T**
+- [x] Asetukset ja tiedot: mallien tila, poisto ja uudelleenlataus (VR-20), versio 0.2.0 ja päivitys, tallennustila, loki. — **T**
+- [x] CSP:hen `'wasm-unsafe-eval'` (tunnistus), `pwa-structure.test.ts` päivitetty. Muotoilu siirretty `shared/ui/format.ts`:ään (Kuittitesti käyttää samaa).
+- [x] Testit: lukemisen kulku valeriippuvuuksilla (PDF, kuva, mallien lataus, keskeytys, virheet), virheluokittelu, tulostekstit, versio = sw.js. Yhteensä 571 testiä läpi, tyyppitarkistus ja koonti onnistuvat.
+- [x] Savutesti tietokoneella (headless Chrome, koonnin esikatselu, paikalliset testikuitit): PDF 9 riviä; kuva mallien latauksella noin 5 s, 8 riviä; keskeytys ja uudelleenyritys; "Jatka edellistä" uudelleenlatauksen jälkeen; kaatumisilmoitus. Tallennusavaimet ja välimuistit vain sovelluksen etuliitteellä. — **T**
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei vakavia. Korjattu:
+  - Tiedoston viaksi luokitellaan PDF:ssä vain tiedoston rakennevirheet ja kokorajat; esim. pdf.js:n latausvirhe sallii uudelleenyrityksen.
+  - Poistettu lupaus "toimii ilman verkkoa" (WebAssembly ja pdf.js tallentuvat välimuistiin vasta käytettäessä ja vaihtuvat päivityksessä; EV-09 sallii verkon).
+  - Puuttuvat tai vioittuneet mallit omana virheenään ("yritä uudelleen, ladataan uudestaan").
+  - `try` alkaa heti varatun tilan jälkeen; Keskeytä näyttää "Keskeytetään…"; päivityspainike asettaa varatun tilan; OOM tunnistetaan muistivirheeksi.
+  - Tiedostonvalinnan painikkeet näyttävät estetyiltä varattuna; kosketusalue vähintään 44 px.
+- [ ] Muistiin S6:een (katselmointi): tiedostonvalinnan label-painikkeiden VoiceOver-roolit; edistymispalkki alkaa nollasta mallien latauksen jälkeen (oma vaiheensa).
+- [ ] iPhone-tarkistus kotinäytön PWA:na (hyväksymisehto): kuva ja PDF tunnistuvat, keskeytys ja uudelleenyritys toimivat. Lisäksi tiedostovalikko, "Poista mallit" -vahvistus, uudelleenyritys Kuvista valitulla tiedostolla ja taustalta palaaminen kesken luvun.
+- [ ] Käyttäjän hyväksyntä
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -442,6 +463,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S2 toteutettu ja testattu tietokoneella (syöttö, tunnistus, keskeytys, virheet, kaatumisen tunnistus, asetukset); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S1 hyväksytty; 24 h lasketaan kuitin lukemisesta (käyttäjän päätös) |
 | 3.12.2026 | S0 hyväksytty; S1 toteutettu tietokoneen tasolla (tila, kumoaminen, yhteenveto, 24 h tallennus, testit) |
 | 3.12.2026 | S0 tarkistettu iPhonella: Kuittilaskuri asentuu, Kuittitesti 0.6.0 tunnistaa kuvan ja PDF:n, vanha mallivälimuisti ja V7-malli poistuneet |

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
@@ -19,27 +19,93 @@
   <body>
     <main>
       <h1>Kuittilaskuri</h1>
-      <p class="muted">
-        Jakaa yhden kuitin ostokset sinun ja kaverin kesken. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
-        tallenneta. Asenna: Jaa → Lisää Koti-valikkoon.
-      </p>
 
-      <div class="card">
-        <p>Sovellus on rakenteilla. Kuitin luku, tarkistus ja jako tulevat seuraavissa versioissa.</p>
-      </div>
+      <!-- One file input for every view; its labels open the camera / photo / file menu (VR-01). -->
+      <input id="file" class="visually-hidden" type="file" accept="image/*,application/pdf,.pdf" tabindex="-1" />
 
-      <h2>Versio</h2>
-      <div class="card">
-        <p id="sw-status" class="muted">Tarkistetaan…</p>
-        <button id="update" type="button" hidden>Uusi versio saatavilla – päivitä</button>
-      </div>
+      <div id="crash" class="card alert" hidden></div>
 
-      <h2>Tallennustila tällä sivulla</h2>
-      <div class="card">
-        <ul id="storage" class="plain"></ul>
-      </div>
+      <section id="view-start" class="stack">
+        <p class="muted">
+          Jakaa yhden kuitin ostokset sinun ja kaverin kesken. Kuitti luetaan tällä laitteella; kuvaa ei lähetetä eikä
+          tallenneta.
+        </p>
+        <label class="button primary-action" for="file">Kuvaa tai valitse kuitti</label>
+        <p class="muted">Sähköisen kuitin PDF luetaan tarkimmin. Valokuvasta luettu kuitti kannattaa tarkistaa.</p>
+        <div id="resume" class="card stack" hidden>
+          <p id="resume-text"></p>
+          <button id="resume-button" type="button" class="secondary">Jatka edellistä</button>
+        </div>
+      </section>
 
-      <p class="muted"><a href="../">Sovellusportaali</a> · <a href="./THIRD-PARTY-NOTICES.txt">Lisenssit</a></p>
+      <section id="view-reading" class="card stack" hidden>
+        <p id="reading-label" class="reading-label">Luetaan kuittia…</p>
+        <progress id="reading-progress" max="1" value="0"></progress>
+        <p id="reading-note" class="muted"></p>
+        <button id="cancel" type="button" class="secondary">Keskeytä</button>
+      </section>
+
+      <section id="view-error" class="card stack" hidden>
+        <p id="error-text"></p>
+        <div class="buttons">
+          <button id="retry" type="button">Yritä uudelleen</button>
+          <label class="button secondary" for="file">Vaihda kuva</label>
+          <button id="error-back" type="button" class="secondary">Alkuun</button>
+        </div>
+      </section>
+
+      <section id="view-result" class="stack" hidden>
+        <div class="card stack">
+          <p id="result-summary"></p>
+          <p id="result-total"></p>
+          <p id="result-saved" class="muted"></p>
+        </div>
+        <h2>Ostosrivit</h2>
+        <div class="card">
+          <ul id="result-rows" class="rows"></ul>
+          <ul id="result-extra" class="plain"></ul>
+        </div>
+        <p class="muted">Rivien korjaus ja jako kaverin kanssa tulevat seuraavissa versioissa.</p>
+        <div class="buttons">
+          <label class="button" for="file">Lue uusi kuitti</label>
+          <button id="result-back" type="button" class="secondary">Alkuun</button>
+        </div>
+      </section>
+
+      <details id="settings" class="settings">
+        <summary>Asetukset ja tiedot</summary>
+
+        <h2>Tunnistusmallit</h2>
+        <div class="card stack">
+          <p id="model-status" class="muted">Tarkistetaan…</p>
+          <progress id="model-progress" max="1" value="0" hidden></progress>
+          <div class="buttons">
+            <button id="model-download" type="button" class="secondary">Lataa mallit uudelleen</button>
+            <button id="model-delete" type="button" class="secondary">Poista mallit</button>
+          </div>
+        </div>
+
+        <h2>Versio</h2>
+        <div class="card stack">
+          <p id="version" class="muted"></p>
+          <p id="sw-status" class="muted">Tarkistetaan…</p>
+          <button id="update" type="button" hidden>Uusi versio saatavilla – päivitä</button>
+        </div>
+
+        <h2>Tallennustila tällä sivulla</h2>
+        <div class="card">
+          <ul id="storage" class="plain"></ul>
+        </div>
+
+        <h2>Loki</h2>
+        <div class="card stack">
+          <p class="muted">Vain tällä laitteella. Ei kuitin sisältöä: vain vaiheet, ajat ja virheet.</p>
+          <ul id="log" class="plain log"></ul>
+          <button id="clear-log" type="button" class="secondary">Tyhjennä loki</button>
+        </div>
+      </details>
+
+      <p class="muted footer"><a href="../">Sovellusportaali</a> · <a href="./THIRD-PARTY-NOTICES.txt">Lisenssit</a></p>
     </main>
   </body>
 </html>
