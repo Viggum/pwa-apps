@@ -46,17 +46,19 @@ describe('ctcDecode', () => {
     const out = ctcDecode(probs, 0, best.length, classes);
     expect(out.text).toBe('aab b');
     expect(out.confidence).toBeCloseTo((0.6 + 0.8 + 0.8 + 0.8 + 0.8) / 5, 5);
+    expect(out.minCharConfidence).toBeCloseTo(0.6, 5);
   });
 
   it('gives empty text with confidence 0 for all blanks and honours the offset', () => {
     const classes = ctcClasses(['a']);
     const probs = new Float32Array([0, 0, 0, 0, 0.9, 0.1, 0, 0]);
-    expect(ctcDecode(probs, 4, 1, classes)).toEqual({ text: '', confidence: 0 });
-    expect(ctcDecode(probs, 0, 1, classes)).toEqual({ text: '', confidence: 0 });
+    expect(ctcDecode(probs, 4, 1, classes)).toEqual({ text: '', confidence: 0, minCharConfidence: 0 });
+    expect(ctcDecode(probs, 0, 1, classes)).toEqual({ text: '', confidence: 0, minCharConfidence: 0 });
   });
 });
 
 describe('cropGeometry and recContentWidth', () => {
+
   it('keeps horizontal boxes and scales the width to 48 px height', () => {
     const g = cropGeometry(rect(10, 20, 110, 44), true);
     expect([g.width, g.height, g.origin]).toEqual([100, 24, { x: 10, y: 20 }]);

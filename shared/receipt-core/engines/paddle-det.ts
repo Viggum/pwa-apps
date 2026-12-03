@@ -29,24 +29,119 @@ export const DEFAULT_DB_OPTIONS: DbOptions = { thresh: 0.3, boxThresh: 0.6, uncl
 const DET_MEAN = [0.485, 0.456, 0.406] as const;
 const DET_STD = [0.229, 0.224, 0.225] as const;
 
+/** Limits of the detection input; 0 = no limit. */
+export interface DetSizeLimits {
+  /** Longer side. */
+  maxSide: number;
+  /** Width × height. */
+  maxPixels: number;
+  /** Width: receipts are tall and about equally wide, so the width sets the text size. */
+  maxWidth: number;
+}
+
+/** Downscale factor (≤ 1) that meets every limit. */
+export function detScale(width: number, height: number, limits: DetSizeLimits): number {
+  let scale = 1;
+  if (limits.maxSide > 0) scale = Math.min(scale, limits.maxSide / Math.max(width, height));
+  if (limits.maxPixels > 0) scale = Math.min(scale, Math.sqrt(limits.maxPixels / (width * height)));
+  if (limits.maxWidth > 0) scale = Math.min(scale, limits.maxWidth / width);
+  return scale;
+}
+
 /**
- * Model input size: longer side at most `maxSide`, both sides rounded to a multiple of 32
- * (the network downsamples by 32). Never enlarges beyond rounding.
+ * Detection strips: windows of `stripHeight` rows that cover `height` rows with at least
+ * `overlap` rows shared by neighbours (the last one aligned to the bottom edge). One strip
+ * when it all fits. `cutTop` / `cutBottom` tell whether an edge is a cut inside the image.
  */
-export function detInputSize(width: number, height: number, maxSide: number): { width: number; height: number } {
-  const scale = Math.min(1, maxSide / Math.max(width, height));
+export function detStrips(height: number, stripHeight: number, overlap: number): DetStrip[] {
+  if (stripHeight <= 0 || height <= stripHeight) return [{ start: 0, end: height, cutTop: false, cutBottom: false }];
+  if (overlap < 0 || overlap >= stripHeight) throw new RangeError('Strip overlap must be smaller than the strip.');
+  const starts: number[] = [];
+  for (let y = 0; ; y += stripHeight - overlap) {
+    if (y + stripHeight >= height) {
+      starts.push(height - stripHeight);
+      break;
+    }
+    starts.push(y);
+  }
+  return starts.map((start, i) => ({ start, end: start + stripHeight, cutTop: i > 0, cutBottom: i < starts.length - 1 }));
+}
+
+export interface DetStrip {
+  start: number;
+  end: number;
+  cutTop: boolean;
+  cutBottom: boolean;
+}
+
+/** A box found in a strip, with its distance from the nearest cut edge of that strip. */
+export interface StripBox {
+  box: DetBox;
+  /** Rows from the box to the nearest cut strip edge; Infinity when no edge is a cut. */
+  edgeDistance: number;
+}
+
+/** Box distance from the cut edges of its strip (coordinates of the whole image). */
+export function stripEdgeDistance(quad: Quad, strip: DetStrip): number {
+  const top = Math.min(quad[0].y, quad[1].y, quad[2].y, quad[3].y);
+  const bottom = Math.max(quad[0].y, quad[1].y, quad[2].y, quad[3].y);
+  return Math.min(strip.cutTop ? top - strip.start : Infinity, strip.cutBottom ? strip.end - bottom : Infinity);
+}
+
+/**
+ * Merges the boxes of overlapping strips. Neighbouring strips both see the lines in their
+ * overlap, and a line on a strip edge is cut in one of them, so boxes that overlap at
+ * least half of the smaller one both vertically and horizontally are the same text: the
+ * one farthest from a cut edge is kept (it saw the line whole). Boxes of one strip never
+ * overlap each other, so nothing else is dropped.
+ */
+export function mergeStripBoxes(candidates: readonly StripBox[]): DetBox[] {
+  const bounds = (q: Quad) => ({
+    left: Math.min(q[0].x, q[1].x, q[2].x, q[3].x),
+    right: Math.max(q[0].x, q[1].x, q[2].x, q[3].x),
+    top: Math.min(q[0].y, q[1].y, q[2].y, q[3].y),
+    bottom: Math.max(q[0].y, q[1].y, q[2].y, q[3].y),
+  });
+  const order = candidates
+    .map((c, i) => ({ ...c, i, b: bounds(c.box.quad) }))
+    .sort((x, y) => y.edgeDistance - x.edgeDistance || x.i - y.i);
+  const kept: typeof order = [];
+  for (const c of order) {
+    const duplicate = kept.some(({ b }) => {
+      const dy = Math.min(b.bottom, c.b.bottom) - Math.max(b.top, c.b.top);
+      const dx = Math.min(b.right, c.b.right) - Math.max(b.left, c.b.left);
+      const minH = Math.min(b.bottom - b.top, c.b.bottom - c.b.top);
+      const minW = Math.min(b.right - b.left, c.b.right - c.b.left);
+      return dy >= 0.5 * minH && dx >= 0.5 * minW;
+    });
+    if (!duplicate) kept.push(c);
+  }
+  return kept.map((c) => c.box).sort((a, b) => a.quad[0].y - b.quad[0].y || a.quad[0].x - b.quad[0].x);
+}
+
+/**
+ * Model input size within the limits, both sides rounded to a multiple of 32 (the
+ * network downsamples by 32). Never enlarges beyond rounding.
+ */
+export function detInputSize(width: number, height: number, limits: DetSizeLimits): { width: number; height: number } {
+  const scale = detScale(width, height, limits);
   const round32 = (v: number): number => Math.max(32, Math.round((v * scale) / 32) * 32);
   return { width: round32(width), height: round32(height) };
 }
 
-/** Bilinear resize to (width, height) and normalisation into a 1×3×H×W BGR tensor. */
-export function detTensorData(image: RasterImage, width: number, height: number): Float32Array {
-  const out = new Float32Array(3 * width * height);
-  const plane = width * height;
+/**
+ * Bilinear resize to (width, height) and normalisation into a 1×3×H×W BGR tensor. With
+ * `rowStart` / `rows`, only that horizontal strip of the resized image is produced
+ * (a 1×3×rows×W tensor), for detection in strips.
+ */
+export function detTensorData(image: RasterImage, width: number, height: number, rowStart = 0, rows = height - rowStart): Float32Array {
+  if (rowStart < 0 || rows < 1 || rowStart + rows > height) throw new RangeError('Strip is outside the image.');
+  const out = new Float32Array(3 * width * rows);
+  const plane = width * rows;
   const sx = image.width / width;
   const sy = image.height / height;
   const src = image.data;
-  for (let y = 0; y < height; y++) {
+  for (let y = rowStart; y < rowStart + rows; y++) {
     const fy = Math.min(Math.max((y + 0.5) * sy - 0.5, 0), image.height - 1);
     const y0 = Math.floor(fy);
     const y1 = Math.min(y0 + 1, image.height - 1);
@@ -60,7 +155,7 @@ export function detTensorData(image: RasterImage, width: number, height: number)
       const b = (y0 * image.width + x1) * 4;
       const c = (y1 * image.width + x0) * 4;
       const d = (y1 * image.width + x1) * 4;
-      const at = y * width + x;
+      const at = (y - rowStart) * width + x;
       for (let ch = 0; ch < 3; ch++) {
         // ch 0 = B, 1 = G, 2 = R
         const k = 2 - ch;

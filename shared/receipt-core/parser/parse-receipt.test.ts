@@ -290,6 +290,53 @@ Korttimaksu              27,30`));
     expect(d.warnings).toEqual([]);
   });
 
+  it('flags a discount-worded line without a minus and the item above it, without changing amounts', () => {
+    const d = draftFromBoxes(printed(`ESIMERKKIKAUPPA
+JUUSTO 400G               4,97
+KAMPANJA-ETU              0,83
+ETUPAKKAUS KEKSI          2,27
+SUKLAA                    1,63
+ALENNUS                  -0,37
+YHTEENSÄ                  7,67`));
+    expect(rows(d)).toEqual([
+      item('JUUSTO 400G', 497, { flags: ['unsigned-discount'] }),
+      item('KAMPANJA-ETU', 83, { flags: ['unsigned-discount'] }),
+      item('ETUPAKKAUS KEKSI', 227),
+      item('SUKLAA', 126, { discountCents: -37 }),
+    ]);
+    // The printed total shows the lost minus: the rows sum to 2 × 0,83 more.
+    expect(d.printedTotalCents).toBe(767);
+    expect(d.warnings).toEqual(['total-difference:166']);
+  });
+
+  it('finds discount words at the end of compounds and avoids look-alike product words', () => {
+    const d = draftFromBoxes(printed(`ESIMERKKIKAUPPA
+ETUOVIMATTO               8,43
+VALKOSIPULI               0,79
+SÄÄSTÖPAKKAUS NAPPI       3,17
+KAHVI                     4,61
+MÄÄRÄALENNUS              0,52
+TEE                       2,38
+BONUSETU                  0,41
+MEHU                      1,96
+OSTOSALENNUS              0,64
+YHTEENSÄ                 19,77`));
+    const flagged = { flags: ['unsigned-discount'] };
+    expect(rows(d)).toEqual([
+      item('ETUOVIMATTO', 843),
+      item('VALKOSIPULI', 79),
+      item('SÄÄSTÖPAKKAUS NAPPI', 317),
+      item('KAHVI', 461, flagged),
+      item('MÄÄRÄALENNUS', 52, flagged),
+      item('TEE', 238, flagged),
+      item('BONUSETU', 41, flagged),
+      item('MEHU', 196, flagged),
+      item('OSTOSALENNUS', 64, flagged),
+    ]);
+    expect(d.purchaseDiscountCents).toBe(0);
+    expect(d.warnings).toEqual(['total-difference:314']);
+  });
+
   it('a first row starting with a payment word starts the item region and is flagged', () => {
     const d = draftFromBoxes(pasted(`Esimerkkikauppa
 Maksu kortilla tai käteisellä

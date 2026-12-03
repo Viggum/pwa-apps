@@ -527,7 +527,12 @@ export function parseLines(textLines: readonly TextLine[], options: Partial<Pars
     else if (amount < 0 && (is('bottleReturn') || is('deposit'))) b.bottleReturn(info, amount);
     else if (is('deposit')) b.deposit(info, amount);
     else if (amount < 0) b.discount(info, amount);
-    else b.item(info, amount);
+    else if (is('discount') || is('purchaseDiscount')) {
+      // A discount or purchase discount with a positive amount: the minus sign may be lost.
+      // Never turned negative here (TV-08, TV-09): only flagged for checking.
+      if (b.lastItem !== null) b.flag(b.lastItem, ['unsigned-discount']);
+      b.item({ ...info, amountFlags: [...info.amountFlags, 'unsigned-discount'] }, amount);
+    } else b.item(info, amount);
   }
   b.closeGroup(null, null);
   if (b.pendingQuantity) b.warnings.push('unattached-quantity');

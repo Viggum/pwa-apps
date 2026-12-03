@@ -32,6 +32,11 @@ export const ROW_FLAGS = [
   'thousands-separator',
   /** A row starting with a payment word before any total line (e.g. a gift card bought, or a payment). */
   'possible-payment',
+  /**
+   * A line worded like a discount has a positive amount: its minus sign may be lost in
+   * recognition. Set on that row and on the item above it, which the discount belongs to.
+   */
+  'unsigned-discount',
 ] as const;
 export type RowFlag = (typeof ROW_FLAGS)[number];
 

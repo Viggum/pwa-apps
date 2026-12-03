@@ -46,7 +46,7 @@ describe('validateDraft', () => {
   });
 
   it('flags low confidence, missing names and non-positive items, keeping parser flags', () => {
-    const d = validateDraft(draft([row({ confidence: 0.6, name: '12,34', totalCents: -5, flags: ['reordered'] })]));
+    const d = validateDraft(draft([row({ confidence: 0.5, name: '12,34', totalCents: -5, flags: ['reordered'] })]));
     expect(d.rows[0]!.flags).toEqual(['reordered', 'low-confidence', 'missing-name', 'non-positive-item']);
   });
 

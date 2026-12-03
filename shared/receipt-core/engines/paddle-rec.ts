@@ -137,6 +137,11 @@ export interface DecodedText {
   text: string;
   /** Mean probability of the kept characters; 0 for empty text. */
   confidence: number;
+  /**
+   * Lowest probability of a kept character; 0 for empty text. Spaces are characters of
+   * the model too, so an uncertain gap between words also lowers it.
+   */
+  minCharConfidence: number;
 }
 
 /**
@@ -148,6 +153,7 @@ export function ctcDecode(probs: Float32Array, offset: number, steps: number, cl
   let text = '';
   let sum = 0;
   let kept = 0;
+  let lowest = 1;
   let previous = -1;
   for (let t = 0; t < steps; t++) {
     const row = offset + t * n;
@@ -163,9 +169,10 @@ export function ctcDecode(probs: Float32Array, offset: number, steps: number, cl
     if (best !== 0 && best !== previous) {
       text += classes[best]!;
       sum += bestP;
+      lowest = Math.min(lowest, bestP);
       kept++;
     }
     previous = best;
   }
-  return { text, confidence: kept === 0 ? 0 : sum / kept };
+  return { text, confidence: kept === 0 ? 0 : sum / kept, minCharConfidence: kept === 0 ? 0 : lowest };
 }

@@ -91,8 +91,20 @@ export interface StageTimes {
   boxes: number;
 }
 
+/** Run-level measurements of an image method. */
+export interface RunMeasurements {
+  method: string;
+  loadMs: number;
+  peakRssBytes: number;
+  /** Size of the inference engine's WebAssembly memory at the end; null when not visible. */
+  wasmMemoryBytes: number | null;
+  /** Preprocessing and engine settings used (V5 comparisons). */
+  settings: Record<string, string | number | boolean>;
+}
+
 export interface TimingReport {
   method: string;
+  settings: Record<string, string | number | boolean>;
   /** Model / language data load and session creation (EV-06). */
   loadMs: number;
   /**
@@ -100,6 +112,12 @@ export interface TimingReport {
    * bound: sampled with setInterval and after each step, so short peaks can be missed.
    */
   peakRssMb: number;
+  /**
+   * WebAssembly memory of the inference engine at the end of the run, in MB. The memory
+   * only grows, so this is its peak (the dominant part of the browser's memory use too).
+   * null when the engine runs in another thread (M2).
+   */
+  wasmMemoryMb: number | null;
   /** Dev receipts one by one. */
   dev: ({ id: string } & StageTimes)[];
   /** Test receipts only as aggregates (decision 0004). */
@@ -114,9 +132,7 @@ function median(values: readonly number[]): number | null {
 }
 
 export function timingReport(
-  method: string,
-  loadMs: number,
-  peakRssBytes: number,
+  run: RunMeasurements,
   outcomes: readonly RunOutcome[],
   times: ReadonlyMap<string, StageTimes>,
 ): TimingReport {
@@ -129,9 +145,11 @@ export function timingReport(
     else testTimes.push(t.recognizeMs);
   }
   return {
-    method,
-    loadMs: Math.round(loadMs),
-    peakRssMb: Math.round(peakRssBytes / 1e6),
+    method: run.method,
+    settings: run.settings,
+    loadMs: Math.round(run.loadMs),
+    peakRssMb: Math.round(run.peakRssBytes / 1e6),
+    wasmMemoryMb: run.wasmMemoryBytes === null ? null : Math.round(run.wasmMemoryBytes / 1e6),
     dev,
     test: {
       receipts: outcomes.filter((o) => o.set === 'test').length,
@@ -146,5 +164,7 @@ export function timingLine(report: TimingReport): string {
   const all = [...report.dev.map((d) => d.recognizeMs)];
   const med = median(all);
   const max = all.length > 0 ? Math.max(...all) : null;
-  return `Mallin lataus ${report.loadMs} ms; tunnistus (kehitysjoukko) mediaani ${med ?? '–'} ms, suurin ${max ?? '–'} ms; muistin huippu ${report.peakRssMb} Mt`;
+  return `Mallin lataus ${report.loadMs} ms; tunnistus (kehitysjoukko) mediaani ${med ?? '–'} ms, suurin ${max ?? '–'} ms; muistin huippu ${report.peakRssMb} Mt${
+    report.wasmMemoryMb === null ? '' : `, WebAssembly-muisti ${report.wasmMemoryMb} Mt`
+  }`;
 }

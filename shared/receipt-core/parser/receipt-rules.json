@@ -24,7 +24,8 @@
     "deposit": "pantti",
     "bottleReturn": "(?:pullonpalautus|pullopalautus|panttipalautus|pantin ?palautus|palautuspullo|tyhjät|palautus)",
     "purchaseDiscount": "(?:ostosalennus|ostoksen alennus|kokonaisalennus|loppusumma-?alennus|alennus ostoksesta|koko ostoksesta)",
-    "groupHeader": "(?:tasaerä|tasaera|(?<count>\\d{1,2}) ?kpl ?/ ?(?<price>\\d{1,5}[,.]\\d{2}))"
+    "groupHeader": "(?:tasaerä|tasaera|(?<count>\\d{1,2}) ?kpl ?/ ?(?<price>\\d{1,5}[,.]\\d{2}))",
+    "discount": "(?:alenn|(?:etu|hyvitys|säästö\\p{L}{0,3})(?![\\p{L}])|(?<![\\p{L}])sääst[äi]t(?![\\p{L}]))"
   },
   "chains": [
     {

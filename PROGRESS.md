@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V4 hyväksytty, V5 seuraavana |
-| **Seuraava vaihe** | **V5 Esikäsittelykokeet** |
+| Ohjelmointi | 🔄 V5 hyväksytty, V6 seuraavana |
+| **Seuraava vaihe** | **V6 Testisovellus iPhonella** |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -25,7 +25,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V2 | Testiaineisto ja mittaustyökalu | ✅ | 3.12.2026 |
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ✅ | 3.12.2026 |
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ✅ | 3.12.2026 |
-| V5 | Esikäsittelykokeet | ⏳ | – |
+| V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
 | V6 | Testisovellus iPhonella | ⏳ | – |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ⏳ | – |
 | V8 | Tulosraportti ja päätös | ⏳ | – |
@@ -184,10 +184,37 @@ Katselmoinnin havainnot ja käsittely (ei kriittisiä):
 
 ### V5 Esikäsittelykokeet
 
-- [ ] Koko, kontrasti, kynnystys, suoristus, rajaus, suikalointi testattu yksi kerrallaan
-- [ ] **Hyväksymiskriteeri (T):** paras yhdistelmä valittu mittareiden perusteella
-- [ ] code-reviewer-katselmointi
-- [ ] Käyttäjän hyväksyntä
+- [x] Koko, pienennystapa, kontrasti, harmaasävy, kynnystys, terävöitys, suoristus, rajaus, pikselikatto ja suikalointi testattu yksi kerrallaan M1:llä — **T**
+- [x] Merkintöjen kynnysten kalibrointi — **T**
+- [x] **Hyväksymiskriteeri (T):** paras yhdistelmä valittu mittareiden perusteella ja käytössä oletuksena (päätös 0007)
+- [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
+- [x] Käyttäjän hyväksyntä 3.12.2026
+
+Testit (**T**): `npm test` 363/363, `npm run typecheck` ja `npm run build` onnistuvat.
+
+Mittaus (**T**, kehitysjoukko, alkuperäiset kuvat, M1; pääagentti toisti oletusajon):
+
+| | V4-oletus | V5-oletus |
+| --- | --- | --- |
+| Rivit oikein, valokuvat (7 / 30 riviä) | 19/30 | 21/30 (52–83 %) |
+| Rivit oikein, kuvakaappaukset (2 / 15 riviä) | 15/15 | 15/15 |
+| Korjauksia, valokuvat | 22 | 13 |
+| Alennusrivit oikein | 5/9 | 9/9 |
+| Merkintöjen kattavuus, valokuvat | 5/16 | 10/10 |
+| Väärät hälytykset (oikein olleita merkityistä), valokuvat | – | 9/19 |
+| Tunnistus/kuitti, mediaani | 4,5 s | 2,5 s |
+| WebAssembly-muisti | 899 Mt | 132 Mt |
+
+M5 (PDF) 10/10 ja M4 (Live Text) 13/30 ennallaan. Valinta alustava: 7 valokuvaa, oletukset valittu samalla aineistolla (arvio testijoukolla V8:ssa).
+
+Toteutuksen ja katselmoinnin havainnot:
+
+- Tunnistusagentti ajoi vahingossa pääagentin vertailuskriptin, joka lukee myös testijoukon vastaukset; tulosteessa näkyi kaksi testijoukon hintaa tunnisteineen. Niitä ei käytetty mihinkään. **Korjattu:** skripti peittää testijoukon arvot ja tunnisteet, ja agentteja on kielletty ajamasta sitä.
+- Suikaleiden saumassa rivi saattoi kadota tai tulla kahdesti → laatikot yhdistetään päällekkäisyyden perusteella, testi oletusreitillä. **Korjattu.**
+- Alennussanasto ei tunnistanut yhdyssanoja (OSTOSALENNUS, BONUSETU) → korjattu, vääriä osumia testattu. **Korjattu.** Avoinna: loppusumman jälkeinen positiivinen ostosalennus näkyy vain summien erotuksena.
+- 1 px korkea kuva kaatui → koko vähintään 1. **Korjattu.**
+- Pitkä vierityskuvakaappaus pieneni liikaa → lyhyempi sivu vähintään 1080 px, kuva enintään 10 Mpx. **Korjattu.**
+- Paikannuksen kiinteä leveys olettaa, että kuitti täyttää kuvan; esikäsittelyä ei voi keskeyttää kesken; hylättyjen vaihtoehtojen asetukset ovat yhä koodissa. **Siirretty V6:een ja V8:aan** (päätös 0007).
 
 ### V6 Testisovellus iPhonella
 
@@ -221,6 +248,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Vaihe | Menetelmä | Joukko | Kuitit 0–1 korj. | Rivitarkkuus | Merkintöjen kattavuus | Tunnistusaika iPhone | Kaatumiset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.12.2026 | V5 | M1 PaddleOCR, V5-oletukset | dev, kuvat (9) | 5/9 | 36/45 | 10/10 | – | – |
 | 3.12.2026 | V3 | M5 PDF | dev, PDF (2) | 2/2 | 10/10 | – (0/0) | – | – |
 | 3.12.2026 | V4 | M1 PaddleOCR, alkuperäiset | dev, kuvat (9) | 5/9 | 34/45 | 5/16 | – | – |
 | 3.12.2026 | V4 | M2 Tesseract, alkuperäiset | dev, kuvat (9) | 2/9 | 13/45 | 29/30 | – | – |
@@ -247,6 +275,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
 | 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
 | 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | Esikäsittely ja M1:n oletukset: kontrastin venytys, suikaloitu paikannus, heikoimman merkin luottamus ja kynnys 0,7 (hyväksytty V5:n mukana) | docs/decisions/0007 |
 | 3.12.2026 | Kuvantunnistus: M1 PaddleOCR omalla putkella pääehdokkaaksi, M2 vertailukohta (hyväksytty V4:n mukana) | docs/decisions/0006 |
 | 3.12.2026 | V4-riippuvuudet onnxruntime-web, tesseract.js, jpeg-js; M1 ilman valmista PaddleOCR-kirjastoa | IMPLEMENTATION_PLAN B2, B4 |
 | 3.12.2026 | PDF-kuittien tekstikerros pdf.js:llä, moduuli parametrina (hyväksytty V3:n mukana) | docs/decisions/0005 |
@@ -259,6 +288,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V5 hyväksytty; päätös 0007 hyväksytty |
+| 3.12.2026 | V5 toteutettu: esikäsittelyn oletukset (kontrasti, suikaloitu paikannus), merkintöjen kalibrointi; valokuvat 21/30, kattavuus 10/10, WASM-muisti 132 Mt; katselmointi käsitelty; päätös 0007 |
+| 3.12.2026 | V5 aloitettu: esikäsittelykokeet M1:llä delegoitu ocr-specialistille (muisti, koko ja pienennystapa, kontrasti, suoristus, rajaus, kynnysten kalibrointi) |
 | 3.12.2026 | V4 hyväksytty; päätös 0006 hyväksytty |
 | 3.12.2026 | V4 toteutettu: M1 PaddleOCR omalla putkella, M2 Tesseract, kuvan esikäsittelyn perusta, mallien lataus tarkistussummin; mitattu WhatsApp- ja alkuperäisillä kuvilla sekä Live Textillä; katselmointi käsitelty; päätös 0006 |
 | 3.12.2026 | V4 aloitettu: riippuvuudet lisätty, M1 omana ohuena toteutuksena, toteutus delegoitu ocr-specialistille |

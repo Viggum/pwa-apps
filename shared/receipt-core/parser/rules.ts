@@ -19,7 +19,7 @@ export interface RulesData {
 }
 
 export const KEYWORD_CLASSES = [
-  'total', 'payment', 'vat', 'rounding', 'deposit', 'bottleReturn', 'purchaseDiscount', 'groupHeader',
+  'total', 'payment', 'vat', 'rounding', 'deposit', 'bottleReturn', 'purchaseDiscount', 'groupHeader', 'discount',
 ] as const;
 export type KeywordClass = (typeof KEYWORD_CLASSES)[number];
 

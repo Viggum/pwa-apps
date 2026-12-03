@@ -82,15 +82,19 @@ describe('timingReport', () => {
       ['t2', { prepareMs: 5, recognizeMs: 500, parseMs: 1, boxes: 9 }],
       ['t3', { prepareMs: 5, recognizeMs: 400, parseMs: 1, boxes: 9 }],
     ]);
-    const report = timingReport('M1', 1234.4, 512e6, out, times);
+    const run = { method: 'M1', loadMs: 1234.4, peakRssBytes: 512e6, wasmMemoryBytes: 300.2e6, settings: { maxSide: 2400 } };
+    const report = timingReport(run, out, times);
     expect(report).toEqual({
       method: 'M1',
+      settings: { maxSide: 2400 },
       loadMs: 1234,
       peakRssMb: 512,
+      wasmMemoryMb: 300,
       dev: [{ id: 'd1', prepareMs: 5, recognizeMs: 100, parseMs: 1, boxes: 7 }],
       test: { receipts: 3, medianRecognizeMs: 400, maxRecognizeMs: 500 },
     });
     expect(JSON.stringify(report)).not.toMatch(/t[123]/);
-    expect(timingLine(report)).toBe('Mallin lataus 1234 ms; tunnistus (kehitysjoukko) mediaani 100 ms, suurin 100 ms; muistin huippu 512 Mt');
+    expect(timingLine(report)).toBe('Mallin lataus 1234 ms; tunnistus (kehitysjoukko) mediaani 100 ms, suurin 100 ms; muistin huippu 512 Mt, WebAssembly-muisti 300 Mt');
+    expect(timingLine({ ...report, wasmMemoryMb: null })).toMatch(/512 Mt$/);
   });
 });

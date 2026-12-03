@@ -8,13 +8,19 @@ import type { DraftRow, ReceiptDraft } from '../types.ts';
 import { totalDifferenceWarning, type RowFlag } from './flags.ts';
 
 export interface ValidationOptions {
-  /** Rows built from boxes below this confidence are flagged. Calibrate on the dev set (B4). */
+  /**
+   * Rows built from boxes below this confidence are flagged. Calibrated in V5 on the dev
+   * set for M1, whose box confidence is its least certain character: with 0.7 (and the
+   * unsigned-discount flag) 31 of 33 wrong photo rows were flagged over three image
+   * sizes, about half of the flagged rows being correct; the earlier mean-based 0.8
+   * flagged half of the wrong rows. M4 and M5 report 1; M2 is only a comparison.
+   */
   minConfidence: number;
   /** Allowed difference of quantity × unit price from the printed price for weighed items. */
   weightToleranceCents: number;
 }
 
-export const DEFAULT_VALIDATION_OPTIONS: ValidationOptions = { minConfidence: 0.8, weightToleranceCents: 1 };
+export const DEFAULT_VALIDATION_OPTIONS: ValidationOptions = { minConfidence: 0.7, weightToleranceCents: 1 };
 
 /** Quantity × unit price in cents (half up), integers only; null when not printed. */
 function extendedCents(row: DraftRow): number | null {
