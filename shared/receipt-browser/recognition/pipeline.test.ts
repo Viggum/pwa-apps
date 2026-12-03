@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { EngineCallOptions, OcrEngine } from '../../../shared/receipt-core/engines/engine.ts';
-import { DEFAULT_PADDLE_OPTIONS } from '../../../shared/receipt-core/engines/paddle-ocr.ts';
-import { createRaster, type RasterImage } from '../../../shared/receipt-core/preprocess/image.ts';
-import { DEFAULT_PREPARE_OPTIONS } from '../../../shared/receipt-core/preprocess/prepare.ts';
-import type { Quad, TextBox } from '../../../shared/receipt-core/types.ts';
+import type { EngineCallOptions, OcrEngine } from '../../receipt-core/engines/engine.ts';
+import { DEFAULT_PADDLE_OPTIONS } from '../../receipt-core/engines/paddle-ocr.ts';
+import { createRaster, type RasterImage } from '../../receipt-core/preprocess/image.ts';
+import { DEFAULT_PREPARE_OPTIONS } from '../../receipt-core/preprocess/prepare.ts';
+import type { Quad, TextBox } from '../../receipt-core/types.ts';
 import { recognizeRaster, resolveSettings, StageClock } from './pipeline.ts';
 import type { Stage } from './protocol.ts';
 

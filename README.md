@@ -2,24 +2,28 @@
 
 Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa osoitteessa `https://viggum.github.io/pwa-apps/`. Jokainen sovellus asennetaan iPhonen kotinäytölle erikseen.
 
-Työn alla: kuittilaskurin **tunnistusprototyyppi**. Tilanne: [PROGRESS.md](PROGRESS.md) · Vaatimukset: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · Suunnitelma: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) · Päätökset: [docs/decisions/](docs/decisions/)
+Työn alla: **Kuittilaskuri** (tunnistusprototyyppi valmis, päätös 0011). Tilanne: [PROGRESS.md](PROGRESS.md) · Vaatimukset: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · Suunnitelma: [docs/APP_IMPLEMENTATION_PLAN.md](docs/APP_IMPLEMENTATION_PLAN.md) (prototyyppi: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)) · Päätökset: [docs/decisions/](docs/decisions/)
 
 | Sovellus | Osoite | Tarkoitus |
 | --- | --- | --- |
 | Portaali | `/pwa-apps/` | Linkit sovelluksiin ja asennusohje; ei asennettava |
-| Kuittitunnistuksen testi | `/pwa-apps/receipt-lab/` | Tunnistusprototyypin testisovellus |
+| Kuittilaskuri | `/pwa-apps/receipt-calculator/` | Kuitin jako kahden kesken (rakenteilla) |
+| Kuittitunnistuksen testi | `/pwa-apps/receipt-lab/` | Kehitystyökalu: tunnistuksen mittaus iPhonella |
 | Laskuri | `/pwa-apps/counter/` | Pieni testisovellus PWA-eristämisen todentamiseen |
 
 ## Rakenne
 
 ```text
 index.html                portaali (/pwa-apps/), tyylit portal/
+receipt-calculator/       sovelluksen sivu ja koodi
 receipt-lab/              sovelluksen sivu ja koodi
 counter/                  sovelluksen sivu ja koodi
 public/<sovellus>/        sovelluksen kiinteät tiedostot: manifest, sw.js, kuvakkeet
+public/models/            tunnistusmallit, yhteiset; kukin sovellus tallentaa ne omaan välimuistiinsa
 shared/pwa/               service workerin rekisteröinti, tallennustilan diagnostiikka, PWA-testit
 shared/ui/                yhteiset tyylit (vaalea ja tumma tila)
-shared/receipt-core/      tunnistus- ja laskentaydin (vaiheesta V1 alkaen)
+shared/receipt-core/      tunnistus- ja laskentaydin (selain ja Node)
+shared/receipt-browser/   selainpuolen tunnistus: työsäie, PDF, mallivarasto, loki (receipt-lab, receipt-calculator)
 tools/icons/              kuvakkeiden generointi
 tools/bench/              mittaustyökalu ja vastausten tarkistussivut
 testdata/                 oikeat kuitit, AINA versionhallinnan ulkopuolella

@@ -4,7 +4,7 @@
  */
 import { computedTotalCents } from '../../../shared/receipt-core/validate/validate-draft.ts';
 import type { ReceiptDraft } from '../../../shared/receipt-core/types.ts';
-import type { RecognitionResult } from '../recognition/protocol.ts';
+import type { RecognitionResult } from '../../../shared/receipt-browser/recognition/protocol.ts';
 import type { LabRun } from '../diagnostics/results-export.ts';
 
 /** Receipt ids accepted by the import tool (tools/bench/import-lab.ts). */

@@ -27,10 +27,10 @@ Valmiina prototyypistä (testattu tietokoneella ja iPhonella):
 | Laskentaydin A5 (kokonaisluvut, tarkka murtoluku, yksi pyöristys) | `shared/receipt-core/calc/` | Sellaisenaan |
 | Jäsennin, tarkistukset ja rivimerkinnät | `shared/receipt-core/{parser,validate,layout}/` | Sellaisenaan |
 | M1 PaddleOCR (kuvat ja kuvakaappaukset) ja esikäsittelyn oletukset (päätös 0007) | `shared/receipt-core/{engines,preprocess}/` | Sellaisenaan |
-| M5 PDF-tekstikerros | `shared/receipt-core/engines/pdf-text.ts`, `receipt-lab/src/recognition/pdf.ts` | Siirretään yhteiseksi (C3) |
-| Työsäie, keskeytys, edistyminen, jumivahti | `receipt-lab/src/recognition/` | Siirretään yhteiseksi (C3) |
-| Mallivarasto (lataus, SHA-256, poisto, tila) | `receipt-lab/src/models/` | Siirretään yhteiseksi (C3) |
-| Loki ja kaatumisen tunnistus | `receipt-lab/src/diagnostics/log.ts` | Siirretään yhteiseksi (C3) |
+| M5 PDF-tekstikerros | `shared/receipt-core/engines/pdf-text.ts`, `shared/receipt-browser/recognition/pdf.ts` | Siirretty yhteiseksi S0:ssa (C3) |
+| Työsäie, keskeytys, edistyminen, jumivahti | `shared/receipt-browser/recognition/` | Siirretty yhteiseksi S0:ssa (C3) |
+| Mallivarasto (lataus, SHA-256, poisto, tila) | `shared/receipt-browser/models/` | Siirretty yhteiseksi S0:ssa (C3) |
+| Loki ja kaatumisen tunnistus | `shared/receipt-browser/diagnostics/log.ts` | Siirretty yhteiseksi S0:ssa (C3) |
 | PWA-pohja (manifest, service worker, CSP, päivitys) | `public/<sovellus>/`, `shared/pwa/` | Kopioidaan (README, "Uuden sovelluksen lisääminen") |
 
 Lopullisesta sovelluksesta jätetään pois M2 Tesseract, M4 Live Text, mittaustyökalun vientiominaisuudet ja hylätyt esikäsittelyvalinnat.

@@ -6,7 +6,7 @@
  * save and before export.
  */
 import type { LabRun } from './results-export.ts';
-import type { KeyValueStore } from './log.ts';
+import type { KeyValueStore } from '../../../shared/receipt-browser/diagnostics/log.ts';
 
 export const RUNS_KEY = 'receipt-lab:runs';
 export const RUNS_MAX_AGE_MS = 24 * 60 * 60 * 1000;

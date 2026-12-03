@@ -22,7 +22,7 @@ Saat kirjoittaa vain näihin, ellei delegointiviesti toisin sano:
 
 - `shared/receipt-core/preprocess/`, `engines/`, `layout/`, `parser/`, `validate/`
 - jäsentimen data (avainsanat, hintamuodot, ketjuprofiilit) JSON-tiedostoina
-- `receipt-lab/src/recognition/` (työsäie ja moottorien kytkentä)
+- `shared/receipt-browser/recognition/` (työsäie ja moottorien kytkentä)
 - omien moduuliesi yksikkötestit (`*.test.ts` samassa hakemistossa)
 
 Et muokkaa: laskentaydintä (`calc/`), mittaustyökalua (`tools/bench/`), hyväksymistestejä, `testdata/`-vastauksia, PWA-tiedostoja (manifest, service worker, Vite-asetukset), `PROGRESS.md`:tä, vaatimuksia tai suunnitelmaa. Jos niihin tarvitaan muutos, kuvaa se raportissa.

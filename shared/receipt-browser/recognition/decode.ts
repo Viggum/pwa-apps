@@ -12,8 +12,8 @@
  * drawing (canvasDrawSize). Anything smaller is drawn 1:1 and prepareImage does the same
  * area-averaged downscale as the Node bench, keeping the two comparable.
  */
-import { orientationStillToApply, readJpegOrientation, readJpegSize } from '../../../shared/receipt-core/preprocess/exif.ts';
-import type { RasterImage } from '../../../shared/receipt-core/preprocess/image.ts';
+import { orientationStillToApply, readJpegOrientation, readJpegSize } from '../../receipt-core/preprocess/exif.ts';
+import type { RasterImage } from '../../receipt-core/preprocess/image.ts';
 
 /** Below the iOS canvas area limit (16 777 216 px). */
 export const MAX_CANVAS_PIXELS = 16_000_000;

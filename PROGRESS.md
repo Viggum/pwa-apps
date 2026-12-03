@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S0 Pohja ja yhteinen tunnistus** (`docs/APP_IMPLEMENTATION_PLAN.md`, hyväksytty 3.12.2026; alkaa käyttäjän luvalla) |
+| **Seuraava vaihe** | **S0 Pohja ja yhteinen tunnistus** (käynnissä) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -29,6 +29,18 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V6 | Testisovellus iPhonella | ✅ | 3.12.2026 |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ✅ muistikoe tehty, M3 ei jatkoon | 3.12.2026 |
 | V8 | Tulosraportti ja päätös | ✅ | 3.12.2026 |
+
+Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
+
+| Vaihe | Nimi | Tila | Hyväksytty |
+| --- | --- | --- | --- |
+| S0 | Pohja ja yhteinen tunnistus | 🔄 | – |
+| S1 | Laskelman tila ja tallennus | ⏳ | – |
+| S2 | Syöttö ja tunnistus | ⏳ | – |
+| S3 | Tarkistus ja korjaus | ⏳ | – |
+| S4 | Jako ja tulos | ⏳ | – |
+| S5 | Käsin rajaus | ⏳ | – |
+| S6 | Viimeistely ja hyväksyntä | ⏳ | – |
 
 ## Vaiheiden tarkistuslistat
 
@@ -327,6 +339,23 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] Suositus ja päätösdokumentti: `docs/decisions/0011` (ehdotus). Suositus A: kuittilaskuri paikallisella tunnistuksella niin, että tunnistus on luonnos ja käyttäjä tarkistaa merkityt rivit ja summien erotuksen. EV-01 ja EV-02 muuttuvat tavoitteiksi (vaatii luvan).
 - [x] **Käyttäjän päätös 3.12.2026: vaihtoehto A.** Kuittilaskuri tehdään paikallisella tunnistuksella, ja tunnistus on luonnos, jonka käyttäjä tarkistaa. EV-01 ja EV-02 ovat nyt tavoitteita (päätös 0011).
 
+### S0 Pohja ja yhteinen tunnistus
+
+- [x] Selainpuolen tunnistus siirretty yhteiseksi (`shared/receipt-browser/`). Mallivarasto saa sovellustunnisteen parametrina (välimuisti `<sovellus>-models-pp-ocrv5-mobile-2`), ja mallit ovat yhteisessä hakemistossa `public/models/`. Loki ja ajomerkintä tallennetaan sovelluksen etuliitteellä (`appStorage`). Kuittitestin avaimet pysyvät ennallaan. — **T**
+- [x] Kuittitesti käyttää siirrettyä koodia, versio 0.6.0. Mallit ladataan kerran uudelleen uudesta osoitteesta (13 Mt), ja vanha välimuisti (`receipt-lab-models-pp-ocrv5-mobile`) poistuu, kun lataus onnistuu. — **T** yksikkötesteillä (myös tarkalla vanhalla nimellä) ja koonnilla; selaimessa ajamatta
+- [x] Kuittilaskurin pohja: `receipt-calculator` (manifest, service worker 0.1.0, kuvakkeet, CSP, lisenssit, linkki portaalissa) ja PWA-testit kolmelle sovellukselle. CSP:ssä ei vielä ole `'wasm-unsafe-eval'`:ta; se lisätään S2:ssa, kun tunnistus otetaan käyttöön (samalla päivitetään `pwa-structure.test.ts`). — **T** (499 testiä, tyyppitarkistus, koonti)
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Korjattu:
+  - T-merkinnän tarkennus.
+  - Testi vanhan välimuistin tarkalla nimellä.
+  - Lokifunktiot hyväksyvät vain `appStorage`n tekemän säilön (tyyppi `AppStore`), joten etuliitteetöntä avainta ei voi tallentaa vahingossa.
+  - Päätökseen 0008 merkintä siirrosta.
+  - CSP-poikkeama kirjattu.
+- [ ] iPhone:
+  - Kuittilaskuri asentuu kotinäytölle erikseen.
+  - Kuittitesti päivittyy versioon 0.6.0, lataa mallit ja tunnistaa kuvan ja PDF:n.
+  - Tallennustilassa ei näy vanhaa mallivälimuistia (`receipt-lab-models-pp-ocrv5-mobile`) eikä V7-mallia.
+- [ ] Käyttäjän hyväksyntä
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -387,6 +416,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S0 aloitettu: tunnistus yhteiseksi (`shared/receipt-browser/`, `public/models/`), Kuittilaskurin pohja 0.1.0, Kuittitesti 0.6.0 |
 | 3.12.2026 | Kuittilaskurin toteutussuunnitelma (C1–C9, vaiheet S0–S6) hyväksytty; VR-06 laajennettu alennuksiin |
 | 3.12.2026 | V8 hyväksytty (vaihtoehto A), prototyyppi päättyi; EV-01 ja EV-02 muutettu tavoitteiksi |
 | 3.12.2026 | V8: iPhone-ajot jätetty pois ja pilvitunnistus hylätty (käyttäjän päätökset); raportti ja ehdotus päätöksenä 0011 |

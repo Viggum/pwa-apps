@@ -5,9 +5,9 @@
  * Incoming messages are checked on both sides; anything malformed is rejected.
  * The image travels as a Blob or bytes and is never stored (TS-03).
  */
-import type { ReceiptDraft, TextBox } from '../../../shared/receipt-core/types.ts';
-import { DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../../shared/receipt-core/engines/paddle-ocr.ts';
-import { DEFAULT_PREPARE_OPTIONS, type PrepareOptions } from '../../../shared/receipt-core/preprocess/prepare.ts';
+import type { ReceiptDraft, TextBox } from '../../receipt-core/types.ts';
+import { DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../receipt-core/engines/paddle-ocr.ts';
+import { DEFAULT_PREPARE_OPTIONS, type PrepareOptions } from '../../receipt-core/preprocess/prepare.ts';
 
 /** Model files as bytes (the app loads, checks and caches them; decision 0006). */
 export interface RecognitionModels {

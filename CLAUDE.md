@@ -56,7 +56,7 @@ Pääagentti vastaa kokonaisuudesta: vaiheiden etenemisestä, integraatiosta, `P
 
 | Agentti | Käytä kun | Omistaa (kirjoittaa) |
 | --- | --- | --- |
-| `ocr-specialist` | Laaja tunnistustyö V3–V7: esikäsittely, moottorit, rivit, jäsennin, muisti | `shared/receipt-core/{preprocess,engines,layout,parser,validate}/`, jäsentimen JSON-data, `receipt-lab/src/recognition/` |
+| `ocr-specialist` | Laaja tunnistustyö V3–V7: esikäsittely, moottorit, rivit, jäsennin, muisti | `shared/receipt-core/{preprocess,engines,layout,parser,validate}/`, jäsentimen JSON-data, `shared/receipt-browser/recognition/` |
 | `test-engineer` | V1:n laskentatestit, V2:n testiaineisto ja mittaustyökalu, mittausajot V3–V8 | Laskennan ja hyväksymisen testit, `tools/bench/`, `testdata/` (paikallinen) |
 | `code-reviewer` | Kerran jokaisen vaiheen lopussa ennen valmiiksi raportointia; tietoturvaa koskevien muutosten jälkeen | Ei mitään (vain luku) |
 

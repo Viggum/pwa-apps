@@ -4,11 +4,11 @@
  * (tools/bench/recognize-cli.ts): prepareImage → M1 engine → draftFromBoxes. Pure apart
  * from the engine and the clock passed in, so it is tested in Node with a fake engine.
  */
-import type { OcrEngine } from '../../../shared/receipt-core/engines/engine.ts';
-import { DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../../shared/receipt-core/engines/paddle-ocr.ts';
-import type { RasterImage } from '../../../shared/receipt-core/preprocess/image.ts';
-import { DEFAULT_PREPARE_OPTIONS, prepareImage, type PrepareOptions } from '../../../shared/receipt-core/preprocess/prepare.ts';
-import { draftFromBoxes } from '../../../shared/receipt-core/parser/recognize.ts';
+import type { OcrEngine } from '../../receipt-core/engines/engine.ts';
+import { DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../receipt-core/engines/paddle-ocr.ts';
+import type { RasterImage } from '../../receipt-core/preprocess/image.ts';
+import { DEFAULT_PREPARE_OPTIONS, prepareImage, type PrepareOptions } from '../../receipt-core/preprocess/prepare.ts';
+import { draftFromBoxes } from '../../receipt-core/parser/recognize.ts';
 import type { RecognitionResult, RecognitionSettings, Stage, StageTimings } from './protocol.ts';
 
 export interface ResolvedSettings {

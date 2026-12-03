@@ -34,6 +34,7 @@ function plus(x, y) {
 }
 
 const ICONS = {
+  'receipt-calculator': { background: [37, 99, 235], paint: receipt },
   'receipt-lab': { background: [15, 118, 110], paint: receipt },
   counter: { background: [79, 70, 229], paint: plus },
 };

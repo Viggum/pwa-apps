@@ -1,15 +1,24 @@
 /**
- * Recognition models of receipt-lab: download from this site, check size and
- * SHA-256 (TS-01), keep in the app's own Cache Storage cache (TS-04), and check
- * them again on every use. iOS may clear the cache; a missing model is then
- * downloaded again (VR-20). Receipt images are never stored here (TS-03).
+ * Recognition models shared by the apps (receipt-lab, receipt-calculator): download
+ * from this site (public/models/), check size and SHA-256 (TS-01), keep in the
+ * calling app's own Cache Storage cache (TS-04), and check them again on every use.
+ * iOS may clear the cache; a missing model is then downloaded again (VR-20).
+ * Receipt images are never stored here (TS-03).
  */
-import { integrityProblem, type ExpectedFile } from '../../../shared/receipt-core/engines/model-integrity.ts';
+import { integrityProblem, type ExpectedFile } from '../../receipt-core/engines/model-integrity.ts';
 
-/** Bump when the model files change; older model caches of this app are deleted. */
+/** Directory of the model files under public/models/. */
 export const MODEL_SET_ID = 'pp-ocrv5-mobile';
-export const MODEL_CACHE_PREFIX = 'receipt-lab-models-';
-export const MODEL_CACHE = `${MODEL_CACHE_PREFIX}${MODEL_SET_ID}`;
+/**
+ * Part of the cache name. Bump when the model files or their URLs change: cache keys
+ * are URLs, and downloading deletes the app's other model caches. "2": served from
+ * the shared public/models/ since S0.
+ */
+export const MODEL_CACHE_VERSION = `${MODEL_SET_ID}-2`;
+
+/** Prefix of an app's model caches, e.g. "receipt-lab-models-" (TS-04). */
+export const modelCachePrefix = (appId: string): string => `${appId}-models-`;
+export const modelCacheName = (appId: string): string => `${modelCachePrefix(appId)}${MODEL_CACHE_VERSION}`;
 
 export interface ModelFile extends ExpectedFile {
   role: 'det' | 'rec' | 'dict';
@@ -58,26 +67,29 @@ export interface DownloadProgress {
   totalBytes: number;
 }
 
-/** The browser APIs used, so tests can pass fakes. */
+/** The calling app and the browser APIs used, so tests can pass fakes. */
 export interface ModelStoreEnv {
+  /** App id; the models are kept in the app's own caches (TS-04). */
+  appId: string;
   caches: Pick<CacheStorage, 'open' | 'keys' | 'delete'>;
   fetch: typeof fetch;
   /** Directory URL of the model files, ending in "/". */
   baseUrl: string;
 }
 
-export function defaultEnv(): ModelStoreEnv {
+export function browserModelEnv(appId: string): ModelStoreEnv {
   return {
+    appId,
     caches,
     fetch: (input, init) => fetch(input, init),
-    baseUrl: new URL(`${import.meta.env.BASE_URL}receipt-lab/models/${MODEL_SET_ID}/`, location.origin).href,
+    baseUrl: new URL(`${import.meta.env.BASE_URL}models/${MODEL_SET_ID}/`, location.origin).href,
   };
 }
 
 const fileUrl = (env: ModelStoreEnv, file: ModelFile): string => new URL(file.name, env.baseUrl).href;
 
-export async function modelStatus(env: ModelStoreEnv = defaultEnv()): Promise<ModelStatus> {
-  const cache = await env.caches.open(MODEL_CACHE);
+export async function modelStatus(env: ModelStoreEnv): Promise<ModelStatus> {
+  const cache = await env.caches.open(modelCacheName(env.appId));
   let storedFiles = 0;
   let storedBytes = 0;
   for (const file of MODEL_FILES) {
@@ -128,9 +140,9 @@ async function readBody(
  */
 export async function downloadModels(
   options: { onProgress?: (progress: DownloadProgress) => void; signal?: AbortSignal; force?: boolean } = {},
-  env: ModelStoreEnv = defaultEnv(),
+  env: ModelStoreEnv,
 ): Promise<void> {
-  const cache = await env.caches.open(MODEL_CACHE);
+  const cache = await env.caches.open(modelCacheName(env.appId));
   const todo: ModelFile[] = [];
   for (const file of MODEL_FILES) {
     if (options.force || !(await cache.match(fileUrl(env, file)))) todo.push(file);
@@ -150,7 +162,7 @@ export async function downloadModels(
     await cache.put(url, new Response(data, { headers: { 'Content-Type': 'application/octet-stream' } }));
   }
   for (const name of await env.caches.keys()) {
-    if (name.startsWith(MODEL_CACHE_PREFIX) && name !== MODEL_CACHE) await env.caches.delete(name);
+    if (name.startsWith(modelCachePrefix(env.appId)) && name !== modelCacheName(env.appId)) await env.caches.delete(name);
   }
 }
 
@@ -159,8 +171,8 @@ export async function downloadModels(
  * missing; a file that fails the check is removed and reported as an error, so the
  * next download replaces it.
  */
-export async function loadModels(env: ModelStoreEnv = defaultEnv()): Promise<LoadedModels | null> {
-  const cache = await env.caches.open(MODEL_CACHE);
+export async function loadModels(env: ModelStoreEnv): Promise<LoadedModels | null> {
+  const cache = await env.caches.open(modelCacheName(env.appId));
   const parts = new Map<ModelFile['role'], Uint8Array>();
   for (const file of MODEL_FILES) {
     const url = fileUrl(env, file);
@@ -182,8 +194,8 @@ export async function loadModels(env: ModelStoreEnv = defaultEnv()): Promise<Loa
 }
 
 /** Removes this app's model caches (all versions). */
-export async function deleteModels(env: ModelStoreEnv = defaultEnv()): Promise<void> {
+export async function deleteModels(env: ModelStoreEnv): Promise<void> {
   for (const name of await env.caches.keys()) {
-    if (name.startsWith(MODEL_CACHE_PREFIX)) await env.caches.delete(name);
+    if (name.startsWith(modelCachePrefix(env.appId))) await env.caches.delete(name);
   }
 }

@@ -36,6 +36,8 @@ V6:ssa päätösten 0005–0007 tunnistus siirretään receipt-lab-sovellukseen 
 - Tietokoneella (päätös 0007): WASM-muisti 132 Mt ja tunnistus noin 2,5 s. iPhonen WebContent-prosessin muistiraja on ratkaiseva (B8), joten muistin vapautus ajojen välillä on tärkeämpää kuin mallin uudelleenkäynnistyksen aika (EV-06 mitataan ajassa `loadMs`).
 - Mallien ja ajonaikaisten tiedostojen lisenssit (Apache-2.0, MIT) eivät maksa mitään. Ne edellyttävät lisenssitekstiä ja tekijätietoja, jotka ovat tiedostoissa `public/receipt-lab/THIRD-PARTY-NOTICES.txt` ja `models/pp-ocrv5-mobile/`.
 
+**Myöhempi muutos (S0, 3.12.2026):** tunnistuskoodi siirrettiin yhteiseksi hakemistoon `shared/receipt-browser/` ja mallit hakemistoon `public/models/pp-ocrv5-mobile/`. Kukin sovellus tallentaa mallit omaan välimuistiinsa `<sovellus>-models-pp-ocrv5-mobile-2`. Lokin ja ajomerkinnän avaimet saavat sovelluksen etuliitteen (`appStorage`), joten Kuittitestin avaimet pysyivät ennallaan. Muuten päätös on voimassa.
+
 ## Seuraukset
 
 - Ensimmäinen tunnistus lataa noin 13 Mt malleja ja 15 Mt WebAssemblya (pakattuna noin 4 Mt).

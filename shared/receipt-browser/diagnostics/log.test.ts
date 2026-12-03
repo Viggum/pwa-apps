@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  appendLog, clearLog, LOG_KEY, markRunEnded, markRunHidden, markRunStarted, MAX_LOG_ENTRIES, readLog, RUN_MARKER_KEY,
+  appendLog, appStorage, clearLog, LOG_KEY, markRunEnded, markRunHidden, markRunStarted, MAX_LOG_ENTRIES, readLog, RUN_MARKER_KEY,
   takeInterruptedRun, type KeyValueStore,
 } from './log.ts';
 
-function memoryStore(): KeyValueStore & { data: Map<string, string> } {
+function rawStore(): KeyValueStore & { data: Map<string, string> } {
   const data = new Map<string, string>();
   return {
     data,
@@ -14,10 +14,20 @@ function memoryStore(): KeyValueStore & { data: Map<string, string> } {
   };
 }
 
+/** An app store over a raw store; data shows the prefixed keys. */
+function memoryStore() {
+  const raw = rawStore();
+  return Object.assign(appStorage(raw, 'test'), { data: raw.data });
+}
+
 describe('log', () => {
-  it("uses this app's key prefix", () => {
-    expect(LOG_KEY.startsWith('receipt-lab:')).toBe(true);
-    expect(RUN_MARKER_KEY.startsWith('receipt-lab:')).toBe(true);
+  it("keeps each app's entries under the app's own key prefix (TS-04)", () => {
+    const store = rawStore();
+    appendLog(appStorage(store, 'receipt-lab'), 'info', 'lab', new Date(0));
+    markRunStarted(appStorage(store, 'receipt-calculator'), 'x', new Date(0));
+    expect([...store.data.keys()].sort()).toEqual(['receipt-calculator:active-run', 'receipt-lab:log']);
+    expect(readLog(appStorage(store, 'receipt-calculator'))).toEqual([]);
+    expect(takeInterruptedRun(appStorage(store, 'receipt-lab'))).toBeNull();
   });
 
   it('appends, keeps the newest entries and clears', () => {
@@ -36,7 +46,7 @@ describe('log', () => {
     expect(readLog(store)).toEqual([]);
     store.setItem(LOG_KEY, JSON.stringify([{ at: 't', level: 'info', message: 'ok' }, { bogus: 1 }]));
     expect(readLog(store)).toHaveLength(1);
-    const full: KeyValueStore = { ...store, setItem: () => { throw new Error('QuotaExceededError'); } };
+    const full = appStorage({ ...rawStore(), setItem: () => { throw new Error('QuotaExceededError'); } }, 'test');
     expect(() => appendLog(full, 'error', 'x')).not.toThrow();
   });
 
@@ -58,7 +68,7 @@ describe('crash detection', () => {
   it('tells whether the page went to the background during the run', () => {
     const store = memoryStore();
     markRunHidden(store); // no active run: nothing written
-    expect(store.data.has(RUN_MARKER_KEY)).toBe(false);
+    expect(store.data.has(`test:${RUN_MARKER_KEY}`)).toBe(false);
     markRunStarted(store, 'r05', new Date('2026-12-03T10:00:00Z'));
     markRunHidden(store);
     expect(takeInterruptedRun(store)).toMatchObject({ receiptId: 'r05', hidden: true });

@@ -9,11 +9,11 @@
  * site (Vite asset URL); nothing is fetched from elsewhere. Images and model bytes live
  * in this worker's memory only (TS-03). Every failure is reported as an `error` message.
  */
-import { watchWasmMemory } from '../../../shared/receipt-core/engines/wasm-memory.ts';
+import { watchWasmMemory } from '../../receipt-core/engines/wasm-memory.ts';
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
-import { createPaddleEngine } from '../../../shared/receipt-core/engines/paddle-ocr.ts';
-import { parseCharacterDict } from '../../../shared/receipt-core/engines/paddle-rec.ts';
+import { createPaddleEngine } from '../../receipt-core/engines/paddle-ocr.ts';
+import { parseCharacterDict } from '../../receipt-core/engines/paddle-rec.ts';
 import { decodeImage } from './decode.ts';
 import { recognizeRaster, resolveSettings, StageClock } from './pipeline.ts';
 import { isRecognizeRequest, type RecognizeRequest, type Stage, type WorkerResponse } from './protocol.ts';

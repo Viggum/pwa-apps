@@ -65,7 +65,7 @@ it('portal is not installable', () => {
 });
 
 it('every app directory has a manifest', () => {
-  expect(appIds.sort()).toEqual(['counter', 'receipt-lab']);
+  expect(appIds.sort()).toEqual(['counter', 'receipt-calculator', 'receipt-lab']);
 });
 
 it('no app id is another app id plus "-" (cache-name prefixes must not overlap, TS-04)', () => {

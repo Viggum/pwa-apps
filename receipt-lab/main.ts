@@ -3,13 +3,13 @@ import { setupServiceWorker } from '../shared/pwa/service-worker-client.ts';
 import { renderStorageDiagnostics } from '../shared/pwa/storage-diagnostics.ts';
 import { APP_VERSION } from './src/app-version.ts';
 import { removeLegacyData } from './src/diagnostics/legacy-cleanup.ts';
-import { appendLog, clearLog, markRunEnded, markRunHidden, markRunStarted, readLog, takeInterruptedRun } from './src/diagnostics/log.ts';
+import { appendLog, appStorage, clearLog, markRunEnded, markRunHidden, markRunStarted, readLog, takeInterruptedRun } from '../shared/receipt-browser/diagnostics/log.ts';
 import { buildExport, exportFileName, nextAttempt, shareOrDownload, type LabRun } from './src/diagnostics/results-export.ts';
 import { clearRuns, freshRuns, loadRuns, saveRuns } from './src/diagnostics/run-store.ts';
-import { MODEL_TOTAL_BYTES, deleteModels, downloadModels, loadModels, modelStatus } from './src/models/model-store.ts';
-import { recognizeReceipt, type RecognitionResult, type Stage } from './src/recognition/client.ts';
-import { isPdf, recognizePdf } from './src/recognition/pdf.ts';
-import { STAGES } from './src/recognition/protocol.ts';
+import { browserModelEnv, MODEL_TOTAL_BYTES, deleteModels, downloadModels, loadModels, modelStatus } from '../shared/receipt-browser/models/model-store.ts';
+import { recognizeReceipt, type RecognitionResult, type Stage } from '../shared/receipt-browser/recognition/client.ts';
+import { isPdf, recognizePdf } from '../shared/receipt-browser/recognition/pdf.ts';
+import { STAGES } from '../shared/receipt-browser/recognition/protocol.ts';
 import type { ReceiptDraft } from '../shared/receipt-core/types.ts';
 import {
   RECEIPT_ID_PATTERN,
@@ -77,17 +77,20 @@ const ui = {
 };
 
 const store = localStorage;
+/** Log and run marker keys under this app's prefix (TS-04). */
+const diagnostics = appStorage(localStorage, APP_ID);
+const modelEnv = browserModelEnv(APP_ID);
 let runs: LabRun[] = loadRuns(store);
 let busy = false;
 let controller: AbortController | null = null;
 
 function log(level: 'info' | 'warn' | 'error', message: string): void {
-  appendLog(store, level, message);
+  appendLog(diagnostics, level, message);
   renderLog();
 }
 
 function renderLog(): void {
-  const entries = readLog(store);
+  const entries = readLog(diagnostics);
   ui.log.replaceChildren(
     ...(entries.length === 0
       ? [element('li', 'Loki on tyhjä.')]
@@ -107,12 +110,12 @@ function setBusy(value: boolean): void {
 
 // iOS may close a home-screen app in the background; such an interruption is not a crash.
 document.addEventListener('visibilitychange', () => {
-  if (busy && document.hidden) markRunHidden(store);
+  if (busy && document.hidden) markRunHidden(diagnostics);
 });
 
 async function renderModelStatus(): Promise<boolean> {
   try {
-    const status = await modelStatus();
+    const status = await modelStatus(modelEnv);
     ui.modelStatus.textContent = status.complete
       ? `Mallit tallessa tällä laitteella (${formatBytes(status.storedBytes)}).`
       : status.storedFiles === 0
@@ -143,6 +146,7 @@ async function download(force: boolean, signal?: AbortSignal): Promise<number> {
           ui.modelStatus.textContent = `Ladataan malleja… ${formatBytes(loadedBytes)} / ${formatBytes(totalBytes)}`;
         },
       },
+      modelEnv,
     );
   } finally {
     ui.modelProgress.hidden = true;
@@ -239,7 +243,7 @@ async function runRecognition(): Promise<void> {
   ui.result.hidden = true;
   ui.runProgress.hidden = false;
   ui.runProgress.value = 0;
-  markRunStarted(store, receiptId);
+  markRunStarted(diagnostics, receiptId);
   log('info', `${receiptId} #${base.attempt}: alkaa (${file.type || 'tuntematon tyyppi'}, ${formatBytes(file.size)}).`);
 
   try {
@@ -265,7 +269,7 @@ async function runRecognition(): Promise<void> {
     }
     ui.runStatus.textContent = 'Luetaan malleja…';
     const readStarted = performance.now();
-    const models = await loadModels();
+    const models = await loadModels(modelEnv);
     if (models === null) throw new Error('Mallit puuttuvat. Lataa ne uudelleen.');
     extraTimings.modelReadMs = performance.now() - readStarted;
     signal.throwIfAborted();
@@ -287,7 +291,7 @@ async function runRecognition(): Promise<void> {
     ui.runStatus.textContent = cancelled ? 'Peruttu.' : `Virhe: ${errorText(error)}`;
     void renderModelStatus();
   } finally {
-    markRunEnded(store);
+    markRunEnded(diagnostics);
     ui.runProgress.hidden = true;
     controller = null;
     setBusy(false);
@@ -311,7 +315,7 @@ ui.modelDownload.addEventListener('click', () => {
 
 ui.modelDelete.addEventListener('click', () => {
   if (busy || !confirm('Poistetaanko tunnistusmallit tältä laitteelta? Ne ladataan uudelleen seuraavalla tunnistuskerralla.')) return;
-  void deleteModels()
+  void deleteModels(modelEnv)
     .then(() => log('info', 'Mallit poistettu.'))
     .catch((error: unknown) => log('error', `Mallien poisto: ${errorText(error)}`))
     .finally(() => void renderModelStatus());
@@ -347,12 +351,12 @@ ui.clearRunsButton.addEventListener('click', () => {
 });
 
 ui.clearLogButton.addEventListener('click', () => {
-  clearLog(store);
+  clearLog(diagnostics);
   renderLog();
 });
 
 // Crash detection: a run marker left from the previous page means that run never ended.
-const interrupted = takeInterruptedRun(store);
+const interrupted = takeInterruptedRun(diagnostics);
 if (interrupted) {
   const message = interrupted.hidden
     ? `Edellinen ajo (${interrupted.receiptId}, alkoi ${interrupted.startedAt}) keskeytyi, kun sovellus oli taustalla. iOS on voinut sulkea sen; tätä ei lasketa kaatumiseksi.`
@@ -371,7 +375,7 @@ if (interrupted) {
       warnings: [],
     });
   } else {
-    appendLog(store, 'error', message);
+    appendLog(diagnostics, 'error', message);
   }
 }
 

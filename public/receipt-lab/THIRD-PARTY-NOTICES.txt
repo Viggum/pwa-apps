@@ -43,12 +43,12 @@ ONNX Runtimen lähdekoodivaraston tiedostossa ThirdPartyNotices.txt (versio 1.31
 
 PDF-kuittien tekstikerroksen luku. Lähde: https://github.com/mozilla/pdf.js
 Copyright Mozilla Foundation and contributors. Apache License 2.0;
-lisenssiteksti: models/pp-ocrv5-mobile/LICENSE (sama Apache 2.0 -teksti).
+lisenssiteksti: ../models/pp-ocrv5-mobile/LICENSE (sama Apache 2.0 -teksti).
 
 
 3. PaddleOCR PP-OCRv5 -tunnistusmallit
 --------------------------------------
 
 Copyright PaddlePaddle Authors. Apache License 2.0.
-Tiedostot, lähteet ja lisenssiteksti: models/pp-ocrv5-mobile/NOTICE.md ja
-models/pp-ocrv5-mobile/LICENSE.
+Tiedostot, lähteet ja lisenssiteksti: ../models/pp-ocrv5-mobile/NOTICE.md ja
+../models/pp-ocrv5-mobile/LICENSE.

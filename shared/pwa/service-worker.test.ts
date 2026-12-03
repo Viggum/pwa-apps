@@ -87,7 +87,7 @@ function loadServiceWorker(
 }
 
 it('finds a service worker for every app', () => {
-  expect(apps.map((app) => app.appId).sort()).toEqual(['counter', 'receipt-lab']);
+  expect(apps.map((app) => app.appId).sort()).toEqual(['counter', 'receipt-calculator', 'receipt-lab']);
 });
 
 describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
@@ -114,6 +114,7 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
     ['image in assets', `${ORIGIN}/pwa-apps/assets/photo-AbC123.png`, {}],
     ['model file', `${ORIGIN}/pwa-apps/assets/model-AbC123.onnx`, {}],
     ['model in the app directory', `${ORIGIN}/pwa-apps/${appId}/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
+    ['shared model file', `${ORIGIN}/pwa-apps/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
     ['blob URL', `blob:${ORIGIN}/0b7c5f1e-1111-2222-3333-444455556666`, {}],
     ['data URL', 'data:image/png;base64,AAAA', {}],
     ['another app', `${ORIGIN}/pwa-apps/other-app/`, { mode: 'navigate' }],
@@ -126,17 +127,17 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
     expect(sw.cachedUrls()).toEqual([]);
   });
 
-  it('caches the WebAssembly runtime only in receipt-lab', async () => {
+  it('caches the WebAssembly runtime only in the receipt apps', async () => {
     const sw = loadServiceWorker(appId, source);
     const wasm = `${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.wasm`;
     const glue = `${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.mjs`;
-    const expected = appId === 'receipt-lab';
+    const expected = appId.startsWith('receipt-');
     expect(await sw.fetch(wasm)).toBe(expected);
     expect(await sw.fetch(glue)).toBe(expected);
     expect(sw.cachedUrls().sort()).toEqual(expected ? [glue, wasm].sort() : []);
   });
 
-  it.runIf(appId === 'receipt-lab')('serves the response even when storing it fails', async () => {
+  it.runIf(appId.startsWith('receipt-'))('serves the response even when storing it fails', async () => {
     const network = response();
     const sw = loadServiceWorker(appId, source, [], network, true);
     expect(await sw.fetch(`${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.wasm`)).toBe(true);

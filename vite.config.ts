@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
  */
 const pages = {
   portal: 'index.html',
+  'receipt-calculator': 'receipt-calculator/index.html',
   'receipt-lab': 'receipt-lab/index.html',
   counter: 'counter/index.html',
 };

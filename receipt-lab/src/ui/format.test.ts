@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import swSource from '../../../public/receipt-lab/sw.js?raw';
 import { APP_VERSION } from '../app-version.ts';
 import type { ReceiptDraft } from '../../../shared/receipt-core/types.ts';
-import type { RecognitionResult } from '../recognition/protocol.ts';
+import type { RecognitionResult } from '../../../shared/receipt-browser/recognition/protocol.ts';
 import {
   RECEIPT_ID_PATTERN,
   formatBytes,

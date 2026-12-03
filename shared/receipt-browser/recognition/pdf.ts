@@ -4,9 +4,9 @@
  * is loaded only when a PDF is chosen. The PDF bytes stay in memory only (TS-03).
  */
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { extractPdfText } from '../../../shared/receipt-core/engines/pdf-text.ts';
-import { draftFromPdfText } from '../../../shared/receipt-core/parser/recognize.ts';
-import type { ReceiptDraft } from '../../../shared/receipt-core/types.ts';
+import { extractPdfText } from '../../receipt-core/engines/pdf-text.ts';
+import { draftFromPdfText } from '../../receipt-core/parser/recognize.ts';
+import type { ReceiptDraft } from '../../receipt-core/types.ts';
 
 export interface PdfRecognitionResult {
   draft: ReceiptDraft;
