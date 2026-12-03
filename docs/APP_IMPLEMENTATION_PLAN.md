@@ -86,8 +86,8 @@ Ulkoasu (A3): iOS-henkinen, järjestelmän fontti, tumma ja vaalea tila järjest
 
 ## C5 Tallennus ja tietosuoja
 
-- Keskeneräinen laskelma tallennetaan avaimeen `receipt-calculator:draft`: rivit, korjaukset, valinnat ja tallennusaika. Ei kuvaa, PDF:ää eikä tunnistuksen raakatekstiä (VR-16, TS-03).
-- Tallennus tehdään jokaisen muutoksen jälkeen. Avattaessa yli 24 tuntia vanha laskelma poistetaan eikä sitä palauteta (VR-15, VR-18). Uusi kuitti korvaa edellisen, ja Tyhjennä poistaa tallennuksen (VR-17).
+- Keskeneräinen laskelma tallennetaan avaimeen `receipt-calculator:calculation`: rivit, korjaukset, valinnat ja kuitin lukuaika. Ei kuvaa, PDF:ää eikä tunnistuksen raakatekstiä (VR-16, TS-03).
+- Tallennus tehdään jokaisen muutoksen jälkeen. Avattaessa laskelma, jonka kuitti luettiin yli 24 tuntia sitten, poistetaan eikä sitä palauteta (VR-15, VR-18; käyttäjän päätös 3.12.2026: aika lasketaan kuitin lukemisesta, ei viimeisestä muutoksesta). Uusi kuitti korvaa edellisen, ja Tyhjennä poistaa tallennuksen (VR-17).
 - Loki ei sisällä kuitin sisältöä (vain vaiheet, ajat, muisti ja virhekoodit), kuten prototyypissä.
 - Kuva pidetään muistissa vain tunnistuksen ja käsin rajauksen ajan.
 

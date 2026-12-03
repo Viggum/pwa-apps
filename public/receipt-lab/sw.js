@@ -8,7 +8,7 @@
 'use strict';
 
 const APP_ID = 'receipt-lab';
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 
 const SHELL_PREFIX = `${APP_ID}-shell-`;
 const SHELL_CACHE = `${SHELL_PREFIX}${VERSION}`;

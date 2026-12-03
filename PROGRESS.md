@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S0 Pohja ja yhteinen tunnistus** (käynnissä) |
+| **Seuraava vaihe** | **S2 Syöttö ja tunnistus** (alkaa käyttäjän luvalla) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -34,8 +34,8 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 
 | Vaihe | Nimi | Tila | Hyväksytty |
 | --- | --- | --- | --- |
-| S0 | Pohja ja yhteinen tunnistus | 🔄 | – |
-| S1 | Laskelman tila ja tallennus | ⏳ | – |
+| S0 | Pohja ja yhteinen tunnistus | ✅ | 3.12.2026 |
+| S1 | Laskelman tila ja tallennus | ✅ | 3.12.2026 |
 | S2 | Syöttö ja tunnistus | ⏳ | – |
 | S3 | Tarkistus ja korjaus | ⏳ | – |
 | S4 | Jako ja tulos | ⏳ | – |
@@ -350,11 +350,36 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Lokifunktiot hyväksyvät vain `appStorage`n tekemän säilön (tyyppi `AppStore`), joten etuliitteetöntä avainta ei voi tallentaa vahingossa.
   - Päätökseen 0008 merkintä siirrosta.
   - CSP-poikkeama kirjattu.
-- [ ] iPhone:
+- [x] iPhone (**i**, käyttäjä 3.12.2026: toimii):
   - Kuittilaskuri asentuu kotinäytölle erikseen.
   - Kuittitesti päivittyy versioon 0.6.0, lataa mallit ja tunnistaa kuvan ja PDF:n.
   - Tallennustilassa ei näy vanhaa mallivälimuistia (`receipt-lab-models-pp-ocrv5-mobile`) eikä V7-mallia.
-- [ ] Käyttäjän hyväksyntä
+- [x] Käyttäjän hyväksyntä 3.12.2026
+
+### S1 Laskelman tila ja tallennus
+
+- [x] V7:n siivouskoodi poistettu Kuittitestistä, koska iPhone vahvisti mallin poistuneen (versio 0.6.1). — **T**
+- [x] Laskelman tila (`receipt-calculator/src/state/`):
+  - Rivit, korjaukset, lisäykset ja poistot, alennukset ja painettu summa sekä jakovalinnat ja pikatoiminnot (VR-06, VR-07, VR-09–VR-11).
+  - Kumoaminen (VR-12).
+  - Yhteenveto, joka laskee jaon aina laskentaytimellä: T, erotus ja tarkistettavat rivit (VR-08, VR-13).
+  - Summia ei koskaan lasketa uudelleen. — **T**
+- [x] Tallennus (`src/storage/`): yksi laskelma avaimella `receipt-calculator:calculation`, enintään 24 h lukemisesta. Vanha, virheellinen tai tulevaisuuteen päivätty tallennus poistetaan. Kuvaa ja tunnistuksen sisäistä dataa ei tallenneta (VR-15–VR-18). — **T**
+- [x] Testit: A5:n esimerkit ja ominaisuudet tilan kautta (fast-check), muokkaus, rajat, kumoaminen, tallennus ja korruptoitunut data. Yhteensä 534 testiä läpi, tyyppitarkistus ja koonti onnistuvat.
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Korjattu:
+  - Tallennuksen jäsennin hylkää tunnisteet, jotka eivät ole `nextId`:tä pienempiä, päällekkäiset ryhmätunnisteet ja rivin, joka on kahdessa ryhmässä.
+  - Vanhentuva tunnistuksen erotusvaroitus suodatetaan pois.
+  - Jakovirhe palautetaan vakaana koodina (`splitProblem`).
+  - T otetaan laskentaytimestä.
+  - Ryhmäalennukset mukana ominaisuustesteissä, ja testi kohdistuksesta poiston jälkeen.
+  - Kellon siirrolle 5 minuutin toleranssi.
+  - Määrän yläraja 10 000, jotta tarkistuksen tulo pysyy turvallisena kokonaislukuna.
+  - Avaimen nimi `calculation` päivitetty suunnitelmaan C5.
+- [ ] Muistiin myöhempiin vaiheisiin (katselmointi):
+  - S3: tarvitaanko ryhmäalennuksen lisäys ja sen rivien vaihto?
+  - S4: Tyhjennä nollaa myös kumoamishistorian.
+- [x] Käyttäjän päätös 3.12.2026: 24 tuntia lasketaan kuitin lukemisesta.
+- [x] Käyttäjän hyväksyntä 3.12.2026
 
 ## Mittaustulokset
 
@@ -388,6 +413,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 3.12.2026 | Keskeneräisen laskelman 24 tunnin säilytys lasketaan kuitin lukemisesta, ei viimeisestä muutoksesta | docs/APP_IMPLEMENTATION_PLAN.md C5 |
 | 3.12.2026 | Sovelluksen suunnitelma: `receipt-calculator`, ei UI-kehystä, alennukset muokattavissa, Kuittitesti jää kehitystyökaluksi | docs/APP_IMPLEMENTATION_PLAN.md |
 | 3.12.2026 | Prototyypin tulos: kuittilaskuri paikallisella tunnistuksella, tunnistus luonnoksena; EV-01 ja EV-02 tavoitteiksi | docs/decisions/0011, REQUIREMENTS A7 |
 | 3.12.2026 | Pilvitunnistusta (B9) ei oteta käyttöön; V8:n testijoukkoa ei ajeta iPhonella | docs/decisions/0011 |
@@ -416,6 +442,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S1 hyväksytty; 24 h lasketaan kuitin lukemisesta (käyttäjän päätös) |
+| 3.12.2026 | S0 hyväksytty; S1 toteutettu tietokoneen tasolla (tila, kumoaminen, yhteenveto, 24 h tallennus, testit) |
+| 3.12.2026 | S0 tarkistettu iPhonella: Kuittilaskuri asentuu, Kuittitesti 0.6.0 tunnistaa kuvan ja PDF:n, vanha mallivälimuisti ja V7-malli poistuneet |
 | 3.12.2026 | S0 aloitettu: tunnistus yhteiseksi (`shared/receipt-browser/`, `public/models/`), Kuittilaskurin pohja 0.1.0, Kuittitesti 0.6.0 |
 | 3.12.2026 | Kuittilaskurin toteutussuunnitelma (C1–C9, vaiheet S0–S6) hyväksytty; VR-06 laajennettu alennuksiin |
 | 3.12.2026 | V8 hyväksytty (vaihtoehto A), prototyyppi päättyi; EV-01 ja EV-02 muutettu tavoitteiksi |

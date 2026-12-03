@@ -5,6 +5,9 @@
  * Never store receipt content here (product names, prices, images): only receipt
  * ids, timings, memory, counts and error codes.
  */
+import type { AppStore } from '../../pwa/app-storage.ts';
+
+export { appStorage, type AppStore, type KeyValueStore } from '../../pwa/app-storage.ts';
 
 /** Key names inside the app's store (appStorage adds the "<appId>:" prefix). */
 export const LOG_KEY = 'log';
@@ -18,23 +21,6 @@ export interface LogEntry {
   at: string;
   level: LogLevel;
   message: string;
-}
-
-/** The subset of Storage used, so tests can pass a fake. */
-export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-
-declare const appStoreBrand: unique symbol;
-/** A store whose keys carry the app's prefix; only appStorage() makes one, so a raw localStorage cannot be passed by mistake (TS-04). */
-export type AppStore = KeyValueStore & { readonly [appStoreBrand]: true };
-
-/** A view of a store in which every key gets the app's prefix "<appId>:" (TS-04). */
-export function appStorage(store: KeyValueStore, appId: string): AppStore {
-  const key = (name: string): string => `${appId}:${name}`;
-  return {
-    getItem: (name: string) => store.getItem(key(name)),
-    setItem: (name: string, value: string) => store.setItem(key(name), value),
-    removeItem: (name: string) => store.removeItem(key(name)),
-  } as AppStore;
 }
 
 function isEntry(x: unknown): x is LogEntry {

@@ -4,7 +4,7 @@
  * a difference between the rows and the printed total is reported, not fixed.
  * Pure: returns a new draft.
  */
-import type { DraftRow, ReceiptDraft } from '../types.ts';
+import type { DraftRow, ReceiptDraft, ReceiptRow } from '../types.ts';
 import { totalDifferenceWarning, type RowFlag } from './flags.ts';
 
 export interface ValidationOptions {
@@ -23,22 +23,30 @@ export interface ValidationOptions {
 export const DEFAULT_VALIDATION_OPTIONS: ValidationOptions = { minConfidence: 0.7, weightToleranceCents: 1 };
 
 /** Quantity × unit price in cents (half up), integers only; null when not printed. */
-function extendedCents(row: DraftRow): number | null {
+function extendedCents(row: ReceiptRow): number | null {
   if (row.quantity === null || row.unitPriceCents === null) return null;
   const milli = Math.round(row.quantity * 1000);
   return Math.floor((milli * row.unitPriceCents + 500) / 1000);
+}
+
+/**
+ * True when quantity × unit price does not match the row's price before discount and
+ * deposit (TV-09). Also used by the app after the user edits a row: amounts are never
+ * recomputed, a mismatch is shown instead.
+ */
+export function hasQuantityMismatch(row: ReceiptRow, weightToleranceCents = DEFAULT_VALIDATION_OPTIONS.weightToleranceCents): boolean {
+  const extended = extendedCents(row);
+  if (extended === null) return false;
+  const printed = row.totalCents - row.discountCents - row.depositCents;
+  const tolerance = row.unit === 'kg' ? weightToleranceCents : 0;
+  return Math.abs(extended - printed) > tolerance;
 }
 
 function rowFlags(row: DraftRow, options: ValidationOptions): RowFlag[] {
   const flags: RowFlag[] = [];
   if (row.confidence < options.minConfidence) flags.push('low-confidence');
   if (!/\p{L}/u.test(row.name)) flags.push('missing-name');
-  const extended = extendedCents(row);
-  if (extended !== null) {
-    const printed = row.totalCents - row.discountCents - row.depositCents;
-    const tolerance = row.unit === 'kg' ? options.weightToleranceCents : 0;
-    if (Math.abs(extended - printed) > tolerance) flags.push('quantity-mismatch');
-  }
+  if (hasQuantityMismatch(row, options.weightToleranceCents)) flags.push('quantity-mismatch');
   if (row.type === 'item' && row.totalCents <= 0 && !row.flags.includes('missing-price')) flags.push('non-positive-item');
   return flags;
 }
