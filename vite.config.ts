@@ -7,6 +7,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 const pages = {
   portal: 'index.html',
   'receipt-lab': 'receipt-lab/index.html',
+  'receipt-lab-vlm': 'receipt-lab/vlm.html',
   counter: 'counter/index.html',
 };
 

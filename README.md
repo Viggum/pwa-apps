@@ -113,6 +113,8 @@ Safarissa (ei kotinäytöllä) molemmat sovellukset näkevät toistensa tiedot, 
 
 Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttää ilmoituksen ja kirjaa ajon kaatuneeksi.
 
+**V7:n muistikoe:** Kuittitestin alalaidasta linkki "V7 muistikoe" (`receipt-lab/vlm.html`, päätös 0010). Lataa malli Wi-Fi-yhteydellä (noin 275 Mt Hugging Facesta), aja koe viidesti samalla kuvalla ja vie tulokset. Koe ei lue kuittia tekstiksi, vaan mittaa ajan, muistin ja kaatumiset. Tietokoneella: `npm run models` (lataa myös Florence-2:n kansioon `models/`) ja `npm run vlm-probe -- --receipt <kehitysjoukon tunniste>`.
+
 ## Julkaisu ja päivitys
 
 **Kertaluonteiset asetukset GitHubissa** (julkinen repositorio [Viggum/pwa-apps](https://github.com/Viggum/pwa-apps)):

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self' https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/ https://*.hf.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-title" content="Kuittitesti" />
+    <link rel="manifest" href="/receipt-lab/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/receipt-lab/icons/icon-180.png" />
+    <title>V7 muistikoe – kuva–kielimalli</title>
+    <script type="module" src="./vlm.ts"></script>
+  </head>
+  <body>
+    <main>
+      <h1>V7 muistikoe</h1>
+      <p class="muted">
+        Kokeillaan, kestääkö puhelin kuva–kielimallin (Florence-2-base, noin 275 Mt) selaimessa. Koe ei lue kuittia
+        tekstiksi; se mittaa muistin, ajat ja kaatumiset. Malli ladataan Hugging Facesta (päätös 0010) – käytä
+        Wi-Fi-yhteyttä. Kuvaa ei lähetetä eikä tallenneta.
+      </p>
+      <p class="muted">
+        Ohje: 1) Lataa malli. 2) Sulje sovellus ja avaa se uudelleen. 3) Aja koe viisi kertaa samalla kuvalla näyttö
+        päällä ja sovellus edessä (yksi ajo voi kestää minuutin). 4) Vie tulokset.
+      </p>
+
+      <div id="crash" class="card alert" role="alert" hidden></div>
+
+      <h2>Malli</h2>
+      <div class="card stack">
+        <p id="model-status" class="muted">Tarkistetaan…</p>
+        <progress id="model-progress" max="1" value="0" hidden></progress>
+        <div class="buttons">
+          <button id="model-download" type="button">Lataa malli</button>
+          <button id="model-delete" type="button" class="secondary">Poista malli</button>
+        </div>
+      </div>
+
+      <h2>Koe</h2>
+      <div class="card stack">
+        <label class="field">
+          <span>Kuva</span>
+          <input id="image-file" type="file" accept="image/*" />
+        </label>
+        <div class="buttons">
+          <button id="run" type="button">Aja koe</button>
+          <button id="cancel" type="button" class="secondary" hidden>Peruuta</button>
+        </div>
+        <progress id="run-progress" max="1" value="0" hidden></progress>
+        <p id="run-status" class="muted" aria-live="polite"></p>
+      </div>
+
+      <h2>Ajot</h2>
+      <div class="card stack">
+        <p id="runs-summary" class="muted"></p>
+        <div class="buttons">
+          <button id="export" type="button">Vie tulokset (JSON)</button>
+          <button id="clear-runs" type="button" class="secondary">Tyhjennä ajot</button>
+        </div>
+        <ul id="runs" class="plain log"></ul>
+      </div>
+
+      <h2>Loki</h2>
+      <div class="card stack">
+        <ul id="log" class="plain log"></ul>
+      </div>
+
+      <p class="muted"><a href="./">Takaisin kuittitestiin</a> · <a href="./THIRD-PARTY-NOTICES.txt">Lisenssit</a></p>
+    </main>
+  </body>
+</html>

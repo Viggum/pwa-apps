@@ -1,8 +1,12 @@
 /**
- * Recognition models of receipt-lab: download from this site, check size and
- * SHA-256 (TS-01), keep in the app's own Cache Storage cache (TS-04), and check
- * them again on every use. iOS may clear the cache; a missing model is then
- * downloaded again (VR-20). Receipt images are never stored here (TS-03).
+ * Recognition models of receipt-lab: download, check size and SHA-256 (TS-01), keep
+ * in the app's own Cache Storage cache (TS-04), and check them again on every use.
+ * iOS may clear the cache; a missing model is then downloaded again (VR-20). Receipt
+ * images are never stored here (TS-03).
+ *
+ * A model set (files + cache name) is generic, so the same code serves the M1 models
+ * from this site and the V7 experiment's models (decision 0010). Works in the page and
+ * in a worker (Cache Storage and crypto.subtle exist in both).
  */
 import { integrityProblem, type ExpectedFile } from '../../../shared/receipt-core/engines/model-integrity.ts';
 
@@ -12,7 +16,17 @@ export const MODEL_CACHE_PREFIX = 'receipt-lab-models-';
 export const MODEL_CACHE = `${MODEL_CACHE_PREFIX}${MODEL_SET_ID}`;
 
 export interface ModelFile extends ExpectedFile {
-  role: 'det' | 'rec' | 'dict';
+  role: string;
+  /** Absolute URL; when omitted the file is `name` under the environment's baseUrl. */
+  url?: string;
+}
+
+/** Files of one model set and the cache that holds them. */
+export interface ModelSet {
+  /** Every cache of this set starts with this; older versions are deleted after a download. */
+  cachePrefix: string;
+  cacheName: string;
+  files: readonly ModelFile[];
 }
 
 /** Same files, sizes and checksums as tools/models/manifest.ts (a test keeps them in step). */
@@ -38,6 +52,11 @@ export const MODEL_FILES: readonly ModelFile[] = [
 ];
 
 export const MODEL_TOTAL_BYTES = MODEL_FILES.reduce((sum, file) => sum + file.bytes, 0);
+
+/** The M1 (PaddleOCR) models served from this site. */
+export const M1_MODEL_SET: ModelSet = { cachePrefix: MODEL_CACHE_PREFIX, cacheName: MODEL_CACHE, files: MODEL_FILES };
+
+export const totalBytes = (set: ModelSet): number => set.files.reduce((sum, file) => sum + file.bytes, 0);
 
 export interface LoadedModels {
   det: ArrayBuffer;
@@ -74,20 +93,22 @@ export function defaultEnv(): ModelStoreEnv {
   };
 }
 
-const fileUrl = (env: ModelStoreEnv, file: ModelFile): string => new URL(file.name, env.baseUrl).href;
+const fileUrl = (env: ModelStoreEnv, file: ModelFile): string => file.url ?? new URL(file.name, env.baseUrl).href;
 
-export async function modelStatus(env: ModelStoreEnv = defaultEnv()): Promise<ModelStatus> {
-  const cache = await env.caches.open(MODEL_CACHE);
+export async function setStatus(set: ModelSet, env: ModelStoreEnv = defaultEnv()): Promise<ModelStatus> {
+  const cache = await env.caches.open(set.cacheName);
   let storedFiles = 0;
   let storedBytes = 0;
-  for (const file of MODEL_FILES) {
+  for (const file of set.files) {
     if (await cache.match(fileUrl(env, file))) {
       storedFiles++;
       storedBytes += file.bytes;
     }
   }
-  return { storedFiles, storedBytes, complete: storedFiles === MODEL_FILES.length };
+  return { storedFiles, storedBytes, complete: storedFiles === set.files.length };
 }
+
+export const modelStatus = (env: ModelStoreEnv = defaultEnv()): Promise<ModelStatus> => setStatus(M1_MODEL_SET, env);
 
 async function readBody(
   response: Response,
@@ -126,13 +147,16 @@ async function readBody(
  * stores it. Deletes this app's older model caches. A file that fails the check is
  * not stored.
  */
-export async function downloadModels(
-  options: { onProgress?: (progress: DownloadProgress) => void; signal?: AbortSignal; force?: boolean } = {},
-  env: ModelStoreEnv = defaultEnv(),
-): Promise<void> {
-  const cache = await env.caches.open(MODEL_CACHE);
+export interface DownloadOptions {
+  onProgress?: (progress: DownloadProgress) => void;
+  signal?: AbortSignal;
+  force?: boolean;
+}
+
+export async function downloadSet(set: ModelSet, options: DownloadOptions = {}, env: ModelStoreEnv = defaultEnv()): Promise<void> {
+  const cache = await env.caches.open(set.cacheName);
   const todo: ModelFile[] = [];
-  for (const file of MODEL_FILES) {
+  for (const file of set.files) {
     if (options.force || !(await cache.match(fileUrl(env, file)))) todo.push(file);
   }
   const totalBytes = todo.reduce((sum, file) => sum + file.bytes, 0);
@@ -150,19 +174,22 @@ export async function downloadModels(
     await cache.put(url, new Response(data, { headers: { 'Content-Type': 'application/octet-stream' } }));
   }
   for (const name of await env.caches.keys()) {
-    if (name.startsWith(MODEL_CACHE_PREFIX) && name !== MODEL_CACHE) await env.caches.delete(name);
+    if (name.startsWith(set.cachePrefix) && name !== set.cacheName) await env.caches.delete(name);
   }
 }
+
+export const downloadModels = (options: DownloadOptions = {}, env: ModelStoreEnv = defaultEnv()): Promise<void> =>
+  downloadSet(M1_MODEL_SET, options, env);
 
 /**
  * Reads the models from the cache and checks them (TS-01). Returns null when a file is
  * missing; a file that fails the check is removed and reported as an error, so the
  * next download replaces it.
  */
-export async function loadModels(env: ModelStoreEnv = defaultEnv()): Promise<LoadedModels | null> {
-  const cache = await env.caches.open(MODEL_CACHE);
-  const parts = new Map<ModelFile['role'], Uint8Array>();
-  for (const file of MODEL_FILES) {
+export async function loadSet(set: ModelSet, env: ModelStoreEnv = defaultEnv()): Promise<Map<string, Uint8Array<ArrayBuffer>> | null> {
+  const cache = await env.caches.open(set.cacheName);
+  const parts = new Map<string, Uint8Array<ArrayBuffer>>();
+  for (const file of set.files) {
     const url = fileUrl(env, file);
     const response = await cache.match(url);
     if (!response) return null;
@@ -174,16 +201,24 @@ export async function loadModels(env: ModelStoreEnv = defaultEnv()): Promise<Loa
     }
     parts.set(file.role, data);
   }
-  const buffer = (role: ModelFile['role']): ArrayBuffer => {
+  return parts;
+}
+
+export async function loadModels(env: ModelStoreEnv = defaultEnv()): Promise<LoadedModels | null> {
+  const parts = await loadSet(M1_MODEL_SET, env);
+  if (parts === null) return null;
+  const buffer = (role: string): ArrayBuffer => {
     const data = parts.get(role)!;
     return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
   };
   return { det: buffer('det'), rec: buffer('rec'), dict: new TextDecoder().decode(parts.get('dict')) };
 }
 
-/** Removes this app's model caches (all versions). */
-export async function deleteModels(env: ModelStoreEnv = defaultEnv()): Promise<void> {
+/** Removes the caches of a model set (all versions). */
+export async function deleteSet(set: ModelSet, env: ModelStoreEnv = defaultEnv()): Promise<void> {
   for (const name of await env.caches.keys()) {
-    if (name.startsWith(MODEL_CACHE_PREFIX)) await env.caches.delete(name);
+    if (name.startsWith(set.cachePrefix)) await env.caches.delete(name);
   }
 }
+
+export const deleteModels = (env: ModelStoreEnv = defaultEnv()): Promise<void> => deleteSet(M1_MODEL_SET, env);

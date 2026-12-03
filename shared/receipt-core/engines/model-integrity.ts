@@ -13,8 +13,10 @@ export interface ExpectedFile {
 }
 
 export async function sha256Hex(data: Uint8Array): Promise<string> {
-  // Copy into a plain ArrayBuffer view (digest does not accept shared buffers).
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(data)));
+  // digest does not accept views on shared buffers, so only those are copied: a model
+  // file of ~100 MB would otherwise exist twice in memory during the check.
+  const view = data.buffer instanceof ArrayBuffer ? (data as Uint8Array<ArrayBuffer>) : new Uint8Array(data);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', view));
   return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

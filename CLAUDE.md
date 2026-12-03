@@ -86,5 +86,6 @@ Node.js 24 LTS. Tarkemmin: `README.md`.
 | `npm run bench -- --run <ajo> --set dev [--tag pdf-text]` | Mittaus oikeita vastauksia vasten → `testdata/reports/` |
 | `npm run review` | Vastausten tarkistussivut → `testdata/review/` |
 | `npm run import-lab -- --file <vienti.json> --run <nimi>` | iPhonen vienti → `testdata/runs/<nimi>-<ajokerta>/` |
+| `npm run vlm-probe -- --receipt <id>` | V7:n muistikoe (Florence-2) Nodessa, vain kehitysjoukko |
 
 Mittaus ja testiaineisto: README, "Testiaineisto ja mittaus". Uusi sovellus: README, "Uuden sovelluksen lisääminen". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md`.

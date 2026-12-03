@@ -290,8 +290,19 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 
 ### V7 Selaimen kuva–kielimalli (M3), rajattu kokeilu
 
-- [ ] Muistikoe pienimmällä mallilla iPhonella
-- [ ] Tarkkuusmittaus (vain jos muistikoe läpäisty)
+- [x] Selvitys (ocr-specialist, lähteineen): pienin realistinen ehdokas Florence-2-base-ft (0,23 B, int8 noin 275 Mt, MIT, koulutettu englanniksi). Muut ehdokkaat (Granite-Docling, GLM-OCR, PaddleOCR-VL, Florence-2-large) liian suuria tai eivät tue suomea. ORT:n WebGPU-polulla tunnettuja kaatumisia iOS 26:lla. Selainprosessin muistiraja 4 Gt:n iPhonella arviolta 1,4–2 Gt (ei varmistettu lähteestä).
+- [x] Käyttäjän päätös 3.12.2026: pelkkä muistikoe, malli Hugging Facesta (päätös 0010)
+- [x] Muistikoe toteutettu: koesivu `receipt-lab/vlm.html` (oma CSP, ainoa ulkoinen yhteys), oma ohut toteutus ORT 1.31.1:n päälle (WASM, 1 säie), mallit omassa välimuistissa SHA-256-tarkistuksin, työsäie ajoa kohden, kaatumisen tunnistus. Ei uusia npm-paketteja — **T** yksikkötesteillä ja koonnilla
+- [x] Mittaus tietokoneella (**T**, kehitysjoukon kuvat r04, r05, r15): WebAssembly-muistin huippu 508 Mt (kuvaenkooderi), prosessin RSS enintään 1,0 Gt; kuvaenkooderi 12,6–13,7 s, dekooderi 25–28 ms/token, ajo yhteensä 18,5–23,5 s. Tekstin laatu heikko: 768 × 768 -venytys tekee kuitin pienestä tekstistä lukukelvotonta. Arvio iPhonelle 35–60 s kuvaa kohden
+- [x] Katselmointi (code-reviewer, tietoturva): hyväksytty huomautuksin, ei kriittisiä. Korjattu (**T** testeillä ja koonnilla):
+  - Koe vaatii valmiiksi ladatun mallin, ja ohje kehottaa käynnistämään sovelluksen uudelleen latauksen jälkeen, jotta latauksen muisti ei sekoitu mittaukseen.
+  - Ajo, jonka aikana sivu oli taustalla, kirjataan taustakeskeytykseksi (`background`) eikä virheeksi.
+  - `huggingface.co` rajattu lukitun revision polkuun. Uusi testi varmistaa, ettei kokeen työsäikeen koodi lataa mitään verkosta (työsäie ei saa sivun CSP:tä).
+  - Lopetusehto lasketaan viimeisistä viidestä loppuun asti kulkeneesta ajosta; perutut ja taustakeskeytykset eivät lasketa.
+  - Mallin poisto lukitsee sivun poiston ajaksi.
+  - Ei korjattu: roolien yleinen tyypitys (pieni) ja yhteinen loki pääsivun kanssa (tarkoituksellinen).
+- [ ] Muistikoe iPhonella (5 ajoa)
+- [ ] Tarkkuusmittaus (vain jos muistikoe läpäisty ja käyttäjä päättää erikseen)
 - [ ] **Lopetusehto:** kaatuminen tai uudelleenkäynnistys ≥ 2/5 ajossa
 - [ ] Tulos kirjattu
 - [ ] Käyttäjän hyväksyntä
@@ -341,6 +352,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
 | 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
 | 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | V7 vain muistikoe: Florence-2-base int8 Hugging Facesta lukitulla revisiolla, erillinen koesivu, ei uusia riippuvuuksia | docs/decisions/0010 |
 | 3.12.2026 | Tarkkuuskorjaukset: jäsentimen rivirakenteet, merkistön rajaus, yksikkökorjaus; toinen lukukerta hylätty | docs/decisions/0009 |
 | 3.12.2026 | Testisovellus iPhonella: mallit omalta sivustolta, CSP `'wasm-unsafe-eval'`, työsäie ajoa kohden, ajot laitteella enintään 24 h (hyväksytty V6:n mukana) | docs/decisions/0008 |
 | 3.12.2026 | Esikäsittely ja M1:n oletukset: kontrastin venytys, suikaloitu paikannus, heikoimman merkin luottamus ja kynnys 0,7 (hyväksytty V5:n mukana) | docs/decisions/0007 |
@@ -356,6 +368,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V7: selvitys, käyttäjän päätös (pelkkä muistikoe, malli Hugging Facesta), muistikoe toteutettu ja mitattu tietokoneella (WASM 508 Mt, 18–24 s); päätös 0010; versio 0.4.0 |
 | 3.12.2026 | Päätös 0009 hyväksytty; V7 aloitettu |
 | 3.12.2026 | Tarkkuuskorjausten iPhone-tarkistus (0.3.0): valokuvat 21/30 → 24/30 riviä, kuitit 0–1 korj. 3/7 → 4/7, kaikki virheet merkitty, ei kaatumisia; tietokoneella 26/30 (JPEG-purun ero) |
 | 3.12.2026 | Tarkkuuskorjaukset toteutettu ja katselmoitu: valokuvat 21/30 → 26/30 riviä, kuitit 0–1 korj. 3/7 → 6/7, aika ennallaan; päätös 0009 (ehdotus); versio 0.3.0; iPhone-tarkistus odottaa |

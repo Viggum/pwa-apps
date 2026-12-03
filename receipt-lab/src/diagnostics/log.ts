@@ -7,6 +7,8 @@
 
 export const LOG_KEY = 'receipt-lab:log';
 export const RUN_MARKER_KEY = 'receipt-lab:active-run';
+/** Run marker of the V7 experiment page, so the two pages never report each other's runs. */
+export const VLM_RUN_MARKER_KEY = 'receipt-lab:vlm-active-run';
 export const MAX_LOG_ENTRIES = 300;
 
 export type LogLevel = 'info' | 'warn' | 'error';
@@ -64,38 +66,38 @@ export interface RunMarker {
  * cancel). If the page starts while a marker exists, the previous run never ended:
  * the page crashed or iOS reloaded it (e.g. out of memory).
  */
-export function markRunStarted(store: KeyValueStore, receiptId: string, now: Date = new Date()): void {
+export function markRunStarted(store: KeyValueStore, receiptId: string, now: Date = new Date(), key: string = RUN_MARKER_KEY): void {
   try {
-    store.setItem(RUN_MARKER_KEY, JSON.stringify({ receiptId, startedAt: now.toISOString() } satisfies RunMarker));
+    store.setItem(key, JSON.stringify({ receiptId, startedAt: now.toISOString() } satisfies RunMarker));
   } catch {
     // Without storage, crash detection is not available.
   }
 }
 
 /** Notes on the active run's marker that the page went to the background. */
-export function markRunHidden(store: KeyValueStore): void {
+export function markRunHidden(store: KeyValueStore, key: string = RUN_MARKER_KEY): void {
   try {
-    const raw = store.getItem(RUN_MARKER_KEY);
+    const raw = store.getItem(key);
     if (raw === null) return;
-    store.setItem(RUN_MARKER_KEY, JSON.stringify({ ...(JSON.parse(raw) as RunMarker), hidden: true }));
+    store.setItem(key, JSON.stringify({ ...(JSON.parse(raw) as RunMarker), hidden: true }));
   } catch {
     // Ignore.
   }
 }
 
-export function markRunEnded(store: KeyValueStore): void {
+export function markRunEnded(store: KeyValueStore, key: string = RUN_MARKER_KEY): void {
   try {
-    store.removeItem(RUN_MARKER_KEY);
+    store.removeItem(key);
   } catch {
     // Ignore.
   }
 }
 
 /** Returns the interrupted run (and clears the marker), or null if the last run ended normally. */
-export function takeInterruptedRun(store: KeyValueStore): RunMarker | null {
-  const raw = store.getItem(RUN_MARKER_KEY);
+export function takeInterruptedRun(store: KeyValueStore, key: string = RUN_MARKER_KEY): RunMarker | null {
+  const raw = store.getItem(key);
   if (raw === null) return null;
-  markRunEnded(store);
+  markRunEnded(store, key);
   try {
     const parsed = JSON.parse(raw) as Partial<RunMarker>;
     return { receiptId: String(parsed.receiptId ?? '?'), startedAt: String(parsed.startedAt ?? '?'), hidden: parsed.hidden === true };
