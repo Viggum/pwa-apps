@@ -44,6 +44,13 @@ describe.each(Object.entries(pages))('page %s', (_path, html) => {
   });
 });
 
+it('allows WebAssembly compilation only in receipt-lab', () => {
+  for (const [path, html] of Object.entries(pages)) {
+    const allowed = path === '/receipt-lab/index.html';
+    expect(cspOf(html).includes("'wasm-unsafe-eval'"), path).toBe(allowed);
+  }
+});
+
 it('portal is not installable', () => {
   const portal = pages['/index.html'];
   expect(portal).toBeDefined();

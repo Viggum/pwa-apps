@@ -1,3 +1,106 @@
 @import '../shared/ui/base.css';
 
 /* Styles of the receipt-lab app. */
+.stack > * + * {
+  margin-top: 10px;
+}
+
+.stack > p {
+  margin-bottom: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--secondary);
+}
+
+.field input {
+  font: inherit;
+  font-size: 1rem; /* 16px or more: iOS does not zoom on focus */
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+
+.alert {
+  border-left: 4px solid #ff9500;
+  margin-top: 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 6px 4px 0;
+  border-bottom: 1px solid var(--separator);
+  overflow-wrap: anywhere;
+}
+
+th {
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+tr.flagged td {
+  background: color-mix(in srgb, #ff9500 15%, transparent);
+}
+
+.flags {
+  color: var(--secondary);
+  font-size: 0.75rem;
+}
+
+ul.log li {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.75rem;
+}
+
+li.warn {
+  color: #c93400;
+}
+
+li.error {
+  color: #d70015;
+}
+
+@media (prefers-color-scheme: dark) {
+  li.warn {
+    color: #ffb340;
+  }
+
+  li.error {
+    color: #ff6961;
+  }
+}

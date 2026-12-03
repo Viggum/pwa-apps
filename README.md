@@ -43,6 +43,7 @@ Rakenteen perustelut: [docs/decisions/0001-repository-and-pwa-structure.md](docs
 | `npm run recognize -- --method M1 --run <ajo>` | Ajaa tunnistuksen (M1 PaddleOCR, M2 Tesseract, M4 liitetty teksti, M5 PDF) kuitteihin ja tallentaa tulokset kansioon `testdata/runs/<ajo>/` (ks. alla) |
 | `npm run bench -- --run <ajo>` | Mittaa ajon tulokset oikeita vastauksia vasten (ks. alla) |
 | `npm run review` | Tekee vastausten tarkistussivut kansioon `testdata/review/` |
+| `npm run import-lab -- --file <vienti.json> --run <nimi>` | Purkaa Kuittitestin (iPhone) viennin ajoiksi `testdata/runs/<nimi>-1/`, `-2/`… mittausta varten (ks. "Testaus iPhonella") |
 
 ## Paikallinen kehitys
 
@@ -102,7 +103,15 @@ Testaus tehdään aina julkaistusta versiosta kotinäytöltä avattuna. Kotinäy
 
 Safarissa (ei kotinäytöllä) molemmat sovellukset näkevät toistensa tiedot, koska alkuperä on sama; diagnostiikkalista merkitsee ne. Tämä on odotettua.
 
-Lokin lukeminen: Safarin etävianetsintä vaatii Macin, joten `receipt-lab` saa oman lokinäkymän ja tulosten viennin vaiheessa V6.
+**V6:n tunnistustesti (Kuittitesti):** Safarin etävianetsintä vaatii Macin, joten sovelluksessa on oma loki, kaatumisen tunnistus ja tulosten vienti (päätös 0008).
+
+1. Siirrä kuittitiedostot puhelimen Tiedostot-sovellukseen sellaisinaan (esim. iCloud Drive tai USB). Käytä samoja tiedostoja kuin tietokoneella (`testdata/receipts/original/rNN.*` ja PDF:t), jotta tavut ovat samat. Kuvakirjastosta valittu kuva voi muuttua (HEIC → JPEG, pienennys).
+2. Avaa Kuittitesti kotinäytöltä. Ensimmäinen tunnistus lataa mallit (noin 13 Mt); voit ladata ne myös etukäteen.
+3. Kirjoita kuitin tunniste (esim. `r05`), valitse tiedosto ja paina **Tunnista**. Aja jokainen kuitti vähintään kolme kertaa. Vain onnistuneet ajot saavat ajokertanumeron (1, 2, 3…). "Tyhjennä ajot" aloittaa numeroinnin alusta, joten vie tulokset ennen tyhjennystä.
+4. **Vie tulokset (JSON)** → jaa tiedosto tietokoneelle (esim. iCloud Drive tai sähköposti itselle). Tulokset säilyvät puhelimessa enintään 24 tuntia. Vientitiedosto sisältää kuittien rivit: tallenna se kansioon `testdata/`, ei repositorioon.
+5. Tietokoneella: `npm run import-lab -- --file testdata/<vienti>.json --run iphone` (uusi vienti uudella nimellä, olemassa olevaa ajoa ei korvata) ja sen jälkeen `npm run bench -- --run iphone-1 --set dev` (sekä `-2` ja `-3`). Ajat ja muisti: `testdata/runs/iphone-timings.json`.
+
+Jos sivu kaatuu tai iOS lataa sen uudelleen kesken ajon, seuraava avaus näyttää ilmoituksen ja kirjaa ajon kaatuneeksi.
 
 ## Julkaisu ja päivitys
 
@@ -113,7 +122,7 @@ Lokin lukeminen: Safarin etävianetsintä vaatii Macin, joten `receipt-lab` saa 
 
 **Julkaisu:** push `main`-haaraan käynnistää työnkulun [.github/workflows/deploy.yml](.github/workflows/deploy.yml): `npm ci` → `npm test` → `npm run build` → julkaisu. Epäonnistunut testi estää julkaisun.
 
-**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION`. Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
+**Yhden sovelluksen päivitys:** muuta sovelluksen koodia ja kasvata sen `public/<sovellus>/sw.js`:n `VERSION` (Kuittitestissä myös `receipt-lab/src/app-version.ts`; testi pitää ne samoina). Käyttäjä saa päivitysilmoituksen vain siinä sovelluksessa. Sivu haetaan aina ensin verkosta, joten koodimuutokset näkyvät verkossa ollessa myös ilman versionnostoa; versionnosto kuitenkin tarvitaan, sillä vain se siivoaa sovelluksen välimuistin (ilman sitä vanhat koontitiedostot jäävät välimuistiin) ja näyttää uuden version numeron. GitHub Pagesin HTTP-välimuisti voi viivästää muutoksen näkymistä noin 10 minuuttia.
 
 **Ennen jokaista committia:** `git status` – ei `testdata/`-sisältöä, oikeita kuitteja, henkilötietoja eikä salaisuuksia.
 

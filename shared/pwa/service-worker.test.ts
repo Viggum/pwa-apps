@@ -35,6 +35,7 @@ function loadServiceWorker(
   source: string,
   existingCaches: string[] = [],
   networkResponse: FakeResponse = response(),
+  putFails = false,
 ) {
   const listeners = new Map<string, Listener>();
   const stores = new Map<string, Map<string, FakeResponse>>(existingCaches.map((name) => [name, new Map()]));
@@ -44,7 +45,10 @@ function loadServiceWorker(
       stores.set(name, store);
       return {
         match: async (request: FakeRequest) => store.get(request.url),
-        put: async (request: FakeRequest, response: FakeResponse) => void store.set(request.url, response),
+        put: async (request: FakeRequest, response: FakeResponse) => {
+          if (putFails) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+          store.set(request.url, response);
+        },
       };
     },
     keys: async () => [...stores.keys()],
@@ -62,11 +66,13 @@ function loadServiceWorker(
   return {
     stores,
     /** Dispatches a fetch event; resolves to true if the service worker handled it. */
+    /** The response the service worker gave for the last handled fetch. */
+    lastResponse: undefined as unknown,
     async fetch(url: string, init: Partial<FakeRequest> = {}): Promise<boolean> {
       let handled: Promise<unknown> | undefined;
       const request: FakeRequest = { url, method: 'GET', mode: 'no-cors', ...init };
       listeners.get('fetch')!({ request, respondWith: (p: Promise<unknown>) => (handled = p) });
-      if (handled) await handled;
+      if (handled) this.lastResponse = await handled;
       return handled !== undefined;
     },
     async activate(): Promise<void> {
@@ -107,6 +113,7 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
     ['PDF', `${ORIGIN}/pwa-apps/${appId}/receipt.pdf`, {}],
     ['image in assets', `${ORIGIN}/pwa-apps/assets/photo-AbC123.png`, {}],
     ['model file', `${ORIGIN}/pwa-apps/assets/model-AbC123.onnx`, {}],
+    ['model in the app directory', `${ORIGIN}/pwa-apps/${appId}/models/pp-ocrv5-mobile/PP-OCRv5_mobile_det.onnx`, {}],
     ['blob URL', `blob:${ORIGIN}/0b7c5f1e-1111-2222-3333-444455556666`, {}],
     ['data URL', 'data:image/png;base64,AAAA', {}],
     ['another app', `${ORIGIN}/pwa-apps/other-app/`, { mode: 'navigate' }],
@@ -117,6 +124,25 @@ describe.each(apps)('$appId/sw.js', ({ appId, source }) => {
     const sw = loadServiceWorker(appId, source);
     expect(await sw.fetch(url, init)).toBe(false);
     expect(sw.cachedUrls()).toEqual([]);
+  });
+
+  it('caches the WebAssembly runtime only in receipt-lab', async () => {
+    const sw = loadServiceWorker(appId, source);
+    const wasm = `${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.wasm`;
+    const glue = `${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.mjs`;
+    const expected = appId === 'receipt-lab';
+    expect(await sw.fetch(wasm)).toBe(expected);
+    expect(await sw.fetch(glue)).toBe(expected);
+    expect(sw.cachedUrls().sort()).toEqual(expected ? [glue, wasm].sort() : []);
+  });
+
+  it.runIf(appId === 'receipt-lab')('serves the response even when storing it fails', async () => {
+    const network = response();
+    const sw = loadServiceWorker(appId, source, [], network, true);
+    expect(await sw.fetch(`${ORIGIN}/pwa-apps/assets/ort-wasm-simd-threaded-AbC123.wasm`)).toBe(true);
+    expect(sw.lastResponse).toBe(network);
+    expect(await sw.fetch(`${ORIGIN}/pwa-apps/${appId}/`, { mode: 'navigate' })).toBe(true);
+    expect(sw.lastResponse).toBe(network);
   });
 
   it.each([

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
@@ -20,8 +20,78 @@
     <main>
       <h1>Kuittitunnistuksen testi</h1>
       <p class="muted">
-        Prototyypin testisovellus. Tunnistus lisätään vaiheissa V3–V6. Asenna: Jaa → Lisää Koti-valikkoon.
+        Prototyypin testisovellus (V6). Tunnistus tehdään kokonaan tällä laitteella; kuvaa ei lähetetä eikä
+        tallenneta. Asenna: Jaa → Lisää Koti-valikkoon.
       </p>
+
+      <div id="crash" class="card alert" role="alert" hidden></div>
+
+      <h2>Tunnistusmallit</h2>
+      <div class="card stack">
+        <p id="model-status" class="muted">Tarkistetaan…</p>
+        <progress id="model-progress" max="1" value="0" hidden></progress>
+        <div class="buttons">
+          <button id="model-download" type="button">Lataa mallit</button>
+          <button id="model-delete" type="button" class="secondary">Poista mallit</button>
+        </div>
+      </div>
+
+      <h2>Tunnistus</h2>
+      <div class="card stack">
+        <label class="field">
+          <span>Kuitin tunniste</span>
+          <input id="receipt-id" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="esim. r05" />
+        </label>
+        <label class="field">
+          <span>Kuva tai PDF</span>
+          <input id="receipt-file" type="file" accept="image/*,application/pdf,.pdf" />
+        </label>
+        <p class="muted">
+          Kuvaa kuitti suoraan ylhäältä hyvässä valossa niin, että se täyttää kuvan. Vertailuajoissa valitse
+          sama tiedosto kuin tietokoneella (Tiedostot-sovelluksesta), jotta kuva on tavulleen sama.
+        </p>
+        <div class="buttons">
+          <button id="run" type="button">Tunnista</button>
+          <button id="cancel" type="button" class="secondary" hidden>Peruuta</button>
+        </div>
+        <progress id="run-progress" max="1" value="0" hidden></progress>
+        <p id="run-status" class="muted" aria-live="polite"></p>
+      </div>
+
+      <div id="result" hidden>
+        <h2>Tulos</h2>
+        <div class="card stack">
+          <p id="result-summary"></p>
+          <div class="table-wrap">
+            <table id="result-rows">
+              <thead>
+                <tr><th>Tuote</th><th>Määrä</th><th class="num">€</th><th>Liput</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <ul id="result-warnings" class="plain"></ul>
+          <ul id="result-timings" class="plain"></ul>
+        </div>
+      </div>
+
+      <h2>Ajot</h2>
+      <div class="card stack">
+        <p id="runs-summary" class="muted"></p>
+        <div class="buttons">
+          <button id="export" type="button">Vie tulokset (JSON)</button>
+          <button id="clear-runs" type="button" class="secondary">Tyhjennä ajot</button>
+        </div>
+        <ul id="runs" class="plain"></ul>
+      </div>
+
+      <h2>Loki</h2>
+      <div class="card stack">
+        <ul id="log" class="plain log"></ul>
+        <div class="buttons">
+          <button id="clear-log" type="button" class="secondary">Tyhjennä loki</button>
+        </div>
+      </div>
 
       <h2>Versio</h2>
       <div class="card">
@@ -34,7 +104,7 @@
         <ul id="storage" class="plain"></ul>
       </div>
 
-      <p class="muted"><a href="../">Sovellusportaali</a></p>
+      <p class="muted"><a href="../">Sovellusportaali</a> · <a href="./THIRD-PARTY-NOTICES.txt">Lisenssit</a></p>
     </main>
   </body>
 </html>

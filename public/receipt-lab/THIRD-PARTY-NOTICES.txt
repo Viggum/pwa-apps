@@ -1,0 +1,54 @@
+Kolmannen osapuolen ohjelmistot ja mallit – Kuittitunnistuksen testi (receipt-lab)
+=================================================================================
+
+Tämä sovellus sisältää seuraavat kolmannen osapuolen osat. Niiden lisenssit
+eivät aiheuta kustannuksia; ne edellyttävät tekijänoikeus- ja lisenssitekstin
+säilyttämistä.
+
+
+1. ONNX Runtime Web 1.31.1 (onnxruntime-web, onnxruntime-common)
+-----------------------------------------------------------------
+
+Tunnistusmallien ajo selaimessa (JavaScript ja WebAssembly).
+Lähde: https://github.com/microsoft/onnxruntime
+
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ONNX Runtimen WebAssembly-osaan käännettyjen kirjastojen ilmoitukset ovat
+ONNX Runtimen lähdekoodivaraston tiedostossa ThirdPartyNotices.txt (versio 1.31.1).
+
+
+2. pdf.js (pdfjs-dist 6.5.438)
+------------------------------
+
+PDF-kuittien tekstikerroksen luku. Lähde: https://github.com/mozilla/pdf.js
+Copyright Mozilla Foundation and contributors. Apache License 2.0;
+lisenssiteksti: models/pp-ocrv5-mobile/LICENSE (sama Apache 2.0 -teksti).
+
+
+3. PaddleOCR PP-OCRv5 -tunnistusmallit
+--------------------------------------
+
+Copyright PaddlePaddle Authors. Apache License 2.0.
+Tiedostot, lähteet ja lisenssiteksti: models/pp-ocrv5-mobile/NOTICE.md ja
+models/pp-ocrv5-mobile/LICENSE.

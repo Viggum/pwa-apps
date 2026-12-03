@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V5 hyväksytty, V6 seuraavana |
-| **Seuraava vaihe** | **V6 Testisovellus iPhonella** |
+| Ohjelmointi | 🔄 V6 toteutettu, iPhone-testit odottavat |
+| **Seuraava vaihe** | **V6:n testaus selaimessa ja iPhonella** |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -26,7 +26,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ✅ | 3.12.2026 |
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ✅ | 3.12.2026 |
 | V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
-| V6 | Testisovellus iPhonella | ⏳ | – |
+| V6 | Testisovellus iPhonella | 🟡 | – |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ⏳ | – |
 | V8 | Tulosraportti ja päätös | ⏳ | – |
 
@@ -218,14 +218,33 @@ Toteutuksen ja katselmoinnin havainnot:
 
 ### V6 Testisovellus iPhonella
 
-- [ ] Tunnistus työsäikeessä, edistyminen, keskeytys
-- [ ] Ajanotot (mallin ensilataus ja tunnistus erikseen)
-- [ ] Lokinäkymä ja kaatumisen tunnistus
-- [ ] Mallien tallennustilan näkymä, poisto ja uudelleenlataus
-- [ ] Tulosten vienti JSON-tiedostona
+- [x] Tunnistus työsäikeessä (uusi säie ajoa kohden), edistyminen vaiheittain, keskeytys lopettaa säikeen heti, jumiutumisvahti 120 s: `receipt-lab/src/recognition/` — **T** yksikkötesteillä (viestien tarkistus, asetukset, vaiheajat, ajo valemoottorilla, säikeen lopetus kaikilla poluilla valetyösäikeellä) ja koonnilla; selaimessa ajamatta
+- [x] PDF-kuitit (M5) selaimessa: pdf.js:n moderni koonti ja sen worker omasta koonnista, ladataan vasta PDF:lle (päätös 0005:n avoin kohta) — **T** koonnilla; selaimessa ajamatta
+- [x] Ajanotot: mallien lataus (`modelDownloadMs`), luku välimuistista (`modelReadMs`), mallien käynnistys (`loadMs`) ja tunnistuksen vaiheet erikseen; WebAssembly-muisti — toteutettu; selaimessa ajamatta
+- [x] Lokinäkymä (localStorage, ei kuittisisältöä) ja kaatumisen tunnistus (ajomerkintä, kaatunut ajo kirjataan virheeksi) — **T** yksikkötesteillä
+- [x] Mallit omalta sivustolta (`public/receipt-lab/models/`, lisenssi ja lähdetiedot), tila ja koko, poisto ja uudelleenlataus, SHA-256 joka käytöllä — **T** yksikkötesteillä oikeilla mallitiedostoilla
+- [x] Tulosten vienti JSON-tiedostona (jakovalikko tai lataus) ja `npm run import-lab` → mittaustyökalu; ajot säilyvät laitteella enintään 24 h — **T** yksikkötesteillä
+- [x] CSP `'wasm-unsafe-eval'` vain receipt-labiin, service worker 0.2.0 tallentaa `.wasm`/`.mjs`:n, ei malleja eikä kuvia — **T** yksikkötesteillä
+- [x] Kolmannen osapuolen ilmoitukset (`public/receipt-lab/THIRD-PARTY-NOTICES.txt`), päätös 0008, README:n testiohje
+- [ ] Selaintesti tietokoneella (`npm run preview`): mallien lataus, kuva- ja PDF-tunnistus, peruutus, vienti
 - [ ] **Hyväksymiskriteeri (i):** jokainen kuitti ajettu ≥ 3 kertaa, tulokset vastaavat tietokoneen tuloksia
-- [ ] code-reviewer-katselmointi
+- [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
 - [ ] Käyttäjän hyväksyntä
+
+Testit 3.12.2026 (**T**): `npm test` 434/434 läpi (1 vain receipt-labia koskeva testi ohitetaan counterissa), `npm run typecheck` ja `npm run build` onnistuvat. Koonnissa ei ole ulkoisia ajonaikaisia osoitteita eikä evalia; ONNX Runtimen WebAssembly 14,8 Mt (pakattuna 3,9 Mt), tunnistuksen työsäie 115 kt, pdf.js 444 kt + worker 1,3 Mt (ladataan vain PDF:lle). Kehitysjoukon M1-tulokset ennallaan muistimittauksen siirron jälkeen (valokuvat 21/30, WASM 132 Mt).
+
+Katselmoinnin havainnot ja käsittely (hyväksytty huomautuksin, ei kriittisiä):
+
+- 24 h laskettiin viimeisestä tallennuksesta, ei ajon alusta → ajokohtainen raja latauksessa, tallennuksessa ja ennen vientiä, testit. **Korjattu.**
+- Service worker: epäonnistunut välimuistiin kirjoitus (tila täynnä) kaatoi myös vastauksen (15 Mt:n WASM) → vastaus palautetaan aina, testi. **Korjattu.**
+- Kaatumisen tunnistus: päivityspainike ajon aikana ja iOS:n taustasulku näkyivät kaatumisina → päivitys estetty ajon ajaksi, taustalla olo kirjataan ja erotetaan kaatumisesta, testi. **Korjattu.**
+- Säikeen lopetus ilman testejä, ei aikakatkaisua → valetyösäietestit kaikille poluille, jumiutumisvahti 120 s ilman viestiä. **Korjattu** (ocr-specialist). Avoinna (i): taustalla olo voi laukaista vahdin turhaan.
+- Epäonnistuneet ajot kuluttivat ajokertanumeroita, tuonti korvasi aiemman ajon → vain onnistuneet numeroidaan, tuonti ei korvaa, README. **Korjattu.**
+- `'wasm-unsafe-eval'` luultavasti tarpeeton, koska meta-CSP ei koske työsäiettä → kirjattu päätökseen 0008, säilytetään, kokeillaan myöhemmin. **Dokumentoitu.**
+- ONNX Runtimen WebAssemblyyn käännettyjen kirjastojen ilmoitusliite puuttuu (GitHub ei ole tavoitettavissa kehitysympäristöstä) → **avoinna**, lisätään ennen lopullista sovellusta.
+- Kommentit (`sw.js`, `protocol.ts`). **Korjattu.**
+
+Avoinna: hylättyjen esikäsittelyvaihtoehtojen asetukset ovat yhä ydinkoodissa (mittaustyökalu käyttää niitä); karsinta V8:ssa, jos ratkaisu valitaan.
 
 ### V7 Selaimen kuva–kielimalli (M3), rajattu kokeilu
 
@@ -288,6 +307,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V6 katselmointi käsitelty (24 h ajokohtaisesti, SW-tallennusvirhe, kaatumisen tunnistus, säikeen testit ja vahti, numerointi) |
+| 3.12.2026 | V6 toteutettu tietokoneen tasolla: tunnistus työsäikeessä, PDF selaimessa, mallit omalta sivustolta, loki, kaatumisen tunnistus, vienti ja `import-lab`; päätös 0008 (ehdotus); iPhone-testit odottavat |
+| 3.12.2026 | V6 aloitettu: CSP `'wasm-unsafe-eval'` ja mallien tarjoilu omalta sivustolta (käyttäjän hyväksyntä), työsäie delegoitu ocr-specialistille |
 | 3.12.2026 | V5 hyväksytty; päätös 0007 hyväksytty |
 | 3.12.2026 | V5 toteutettu: esikäsittelyn oletukset (kontrasti, suikaloitu paikannus), merkintöjen kalibrointi; valokuvat 21/30, kattavuus 10/10, WASM-muisti 132 Mt; katselmointi käsitelty; päätös 0007 |
 | 3.12.2026 | V5 aloitettu: esikäsittelykokeet M1:llä delegoitu ocr-specialistille (muisti, koko ja pienennystapa, kontrasti, suoristus, rajaus, kynnysten kalibrointi) |

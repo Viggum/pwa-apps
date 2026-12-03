@@ -1,7 +1,7 @@
 /**
- * Reads the EXIF orientation tag (0x0112) of a JPEG (B4 "Esikäsittely" 1). Only the
- * orientation is read; no other metadata is kept. The browser's createImageBitmap
- * applies the orientation itself (imageOrientation: 'from-image'), so this is for Node.
+ * Reads the EXIF orientation tag (0x0112) and the stored size of a JPEG (B4 "Esikäsittely"
+ * 1). Nothing else is read; no metadata is kept. Node applies the orientation itself; the
+ * browser's createImageBitmap normally does it already (see orientationStillToApply).
  * Bounds-checked throughout: the file is untrusted input.
  */
 
@@ -65,4 +65,47 @@ function orientationFromTiff(tiff: Uint8Array): number | null {
     return value >= 1 && value <= 8 ? value : null;
   }
   return null;
+}
+
+/** Stored (unrotated) size from the JPEG frame header, or null when it cannot be read. */
+export function readJpegSize(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let pos = 2;
+  while (pos + 4 <= bytes.length) {
+    if (bytes[pos] !== 0xff) return null;
+    const marker = bytes[pos + 1]!;
+    if (marker === 0xd8 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01 || marker === 0xff) {
+      pos += marker === 0xff ? 1 : 2;
+      continue;
+    }
+    if (marker === 0xda || marker === 0xd9) return null;
+    const length = (bytes[pos + 2]! << 8) | bytes[pos + 3]!;
+    if (length < 2) return null;
+    // SOF0–SOF15 except DHT (C4), JPG (C8) and DAC (CC).
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      if (pos + 9 > bytes.length) return null;
+      const height = (bytes[pos + 5]! << 8) | bytes[pos + 6]!;
+      const width = (bytes[pos + 7]! << 8) | bytes[pos + 8]!;
+      return width > 0 && height > 0 ? { width, height } : null;
+    }
+    pos += 2 + length;
+  }
+  return null;
+}
+
+/**
+ * The EXIF orientation that is still to be applied after a browser decoded the image.
+ * Browsers apply it in createImageBitmap (imageOrientation 'from-image', the default), so
+ * normally nothing is left (1). Safety net for a browser that did not: a quarter turn
+ * (orientation 5–8) shows as a decoded size equal to the stored size of a non-square
+ * image, and then the orientation is returned to be applied once. A half turn or a
+ * mirror (2–4) cannot be told apart this way and is left as decoded.
+ */
+export function orientationStillToApply(
+  exifOrientation: number,
+  stored: { width: number; height: number } | null,
+  decoded: { width: number; height: number },
+): number {
+  if (exifOrientation < 5 || exifOrientation > 8 || stored === null || stored.width === stored.height) return 1;
+  return decoded.width === stored.width && decoded.height === stored.height ? exifOrientation : 1;
 }

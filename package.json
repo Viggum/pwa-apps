@@ -16,7 +16,8 @@
     "review": "node tools/bench/review-cli.ts",
     "recognize": "node tools/bench/recognize-cli.ts",
     "models": "node tools/models/fetch-models.ts",
-    "icons": "node tools/icons/generate-icons.mjs"
+    "icons": "node tools/icons/generate-icons.mjs",
+    "import-lab": "node tools/bench/import-lab-cli.ts"
   },
   "devDependencies": {
     "fast-check": "4.11.0",

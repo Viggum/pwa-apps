@@ -25,6 +25,7 @@ import { extractPdfText } from '../../shared/receipt-core/engines/pdf-text.ts';
 import { pastedTextToBoxes } from '../../shared/receipt-core/engines/pasted-text.ts';
 import type { OcrEngine } from '../../shared/receipt-core/engines/engine.ts';
 import { createPaddleEngine, DEFAULT_PADDLE_OPTIONS, type PaddleOptions } from '../../shared/receipt-core/engines/paddle-ocr.ts';
+import { watchWasmMemory } from '../../shared/receipt-core/engines/wasm-memory.ts';
 import { verifiedModel } from '../../shared/receipt-core/engines/model-integrity.ts';
 import { parseCharacterDict } from '../../shared/receipt-core/engines/paddle-rec.ts';
 import { createTesseractEngine, DEFAULT_TESSERACT_OPTIONS, type TesseractLike } from '../../shared/receipt-core/engines/tesseract.ts';
@@ -197,28 +198,6 @@ async function readModel(path: string): Promise<Uint8Array> {
 }
 
 const NODE_MODULES = fileURLToPath(new URL('../../node_modules', import.meta.url));
-
-/**
- * Records the WebAssembly memories instantiated from now on (ONNX Runtime's heap), so the
- * run can report their size: the memory only grows, so its final size is its peak. Must
- * run before onnxruntime-web is imported. Bench-only instrumentation.
- */
-function watchWasmMemory(): () => number | null {
-  const memories = new Set<WebAssembly.Memory>();
-  const collect = (values: Iterable<unknown>): void => {
-    for (const v of values) if (v instanceof WebAssembly.Memory) memories.add(v);
-  };
-  const original = WebAssembly.instantiate;
-  const patched = async (source: BufferSource | WebAssembly.Module, imports?: WebAssembly.Imports): Promise<unknown> => {
-    for (const ns of Object.values(imports ?? {})) collect(Object.values(ns));
-    const result: unknown = await (original as (s: unknown, i?: unknown) => Promise<unknown>)(source, imports);
-    const instance = result instanceof WebAssembly.Instance ? result : (result as WebAssembly.WebAssemblyInstantiatedSource).instance;
-    collect(Object.values(instance.exports));
-    return result;
-  };
-  WebAssembly.instantiate = patched as typeof WebAssembly.instantiate;
-  return () => (memories.size === 0 ? null : [...memories].reduce((sum, m) => sum + m.buffer.byteLength, 0));
-}
 
 async function createEngine(opts: Options): Promise<OcrEngine> {
   if (opts.method === 'M1') {
