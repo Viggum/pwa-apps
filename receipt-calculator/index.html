@@ -87,11 +87,27 @@
           <p id="sum-note" class="muted"></p>
         </div>
 
+        <h2>Jako</h2>
+        <div class="card stack">
+          <p class="muted">Roskakori: rivi ei kuulu kaverille (se jää kuittiin). ½: rivi puoliksi. Muuten kaveri maksaa rivin kokonaan.</p>
+          <div class="buttons">
+            <button id="all-full" type="button" class="secondary">Kaikki kokonaan</button>
+            <button id="all-half" type="button" class="secondary">Kaikki puoliksi</button>
+            <button id="reset-shares" type="button" class="secondary">Palauta valinnat</button>
+            <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
+          </div>
+        </div>
+
         <p id="review-saved" class="muted"></p>
-        <p class="muted">Jako kaverin kanssa tulee seuraavassa versiossa.</p>
         <div class="buttons">
           <label class="button" for="file">Lue uusi kuitti</label>
           <button id="review-back" type="button" class="secondary">Alkuun</button>
+        </div>
+
+        <!-- Always visible while reviewing (VR-13, VR-14). -->
+        <div id="result-bar" class="result-bar">
+          <p id="result-headline" class="result-headline"></p>
+          <p id="result-detail" class="result-detail"></p>
         </div>
       </section>
 

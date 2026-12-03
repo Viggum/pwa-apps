@@ -377,3 +377,93 @@ dialog.viewer > p {
   width: 250%;
   max-width: none;
 }
+
+/* ---- Split choices on the rows (VR-09) ---- */
+.rows li.split-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 4px;
+}
+
+.share-toggle {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--secondary);
+  display: grid;
+  place-items: center;
+}
+
+.share-toggle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share-half {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.share-none[aria-pressed='true'] {
+  background: color-mix(in srgb, #ff3b30 15%, transparent);
+  color: #ff3b30;
+}
+
+.share-half[aria-pressed='true'] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Not the friend's: still on the receipt and in its total, so dimmed, not removed. */
+.rows li[data-share='none'] .row-button {
+  opacity: 0.45;
+}
+
+/* ---- Result bar (VR-13, VR-14) ---- */
+#view-review {
+  padding-bottom: 120px;
+}
+
+.result-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--surface);
+  border-top: 1px solid var(--separator);
+  text-align: center;
+}
+
+.result-headline {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-headline.problem {
+  font-size: 1.2rem;
+  color: #ff9500;
+}
+
+.result-detail {
+  margin: 2px 0 0;
+  color: var(--secondary);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The toast sits above the result bar while reviewing. */
+body:has(#view-review:not([hidden])) .toast {
+  bottom: calc(env(safe-area-inset-bottom) + 100px);
+}

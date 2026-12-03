@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S3 Tarkistus ja korjaus** 🟡 testattu tietokoneella, odottaa iPhone-tarkistusta ja hyväksyntää |
+| **Seuraava vaihe** | **S4 Jako ja tulos** 🟡 testattu tietokoneella, odottaa iPhone-tarkistusta ja hyväksyntää |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -37,8 +37,8 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 | S0 | Pohja ja yhteinen tunnistus | ✅ | 3.12.2026 |
 | S1 | Laskelman tila ja tallennus | ✅ | 3.12.2026 |
 | S2 | Syöttö ja tunnistus | ✅ | 3.12.2026 |
-| S3 | Tarkistus ja korjaus | 🟡 | – |
-| S4 | Jako ja tulos | ⏳ | – |
+| S3 | Tarkistus ja korjaus | ✅ | 3.12.2026 |
+| S4 | Jako ja tulos | 🟡 | – |
 | S5 | Käsin rajaus | ⏳ | – |
 | S6 | Viimeistely ja hyväksyntä | ⏳ | – |
 
@@ -421,14 +421,27 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Kumoa-painike vain ilmoituksissa, joihin liittyy kumottava toiminto; ilmoitus myös, kun ryhmäalennus poistetaan nollalla tai rivi poistuu ryhmästä.
   - Ilmoitus kotipalkin yläpuolelle; otsikko "Yhteensä (rivit ja alennukset)"; käyttämätön tyyppi ja päällekkäinen sisennys poistettu.
 - [x] Käyttäjän päätös 3.12.2026: uuden ryhmäalennuksen lisäystä ei tarvita nyt; puuttuvan ryhmäalennuksen voi kirjata ryhmän tuoterivin alennukseksi. Harkitaan käytön perusteella.
-- [ ] Avoin (C4): tarkistus sekä jako ja tulos samassa näkymässä vai omina osioinaan; ratkaistaan iPhone-kokeilun perusteella ennen S4:ää.
+- [x] C4: jako samassa tarkistusnäkymässä (käyttäjän ohje S4:n alussa).
 - [x] iPhone-tarkistus kotinäytön PWA:na 3.12.2026 (versio 0.3.0): korjaus, poisto ja kumoaminen, lisäys, loppusumma ja säilyminen toimivat (käyttäjä: "Kaikki vaikuttaa toimivan oikein"). — **i**
 - [x] iPhone-palaute 3.12.2026 ja muutokset (versio 0.4.0):
   - Rivin avaaminen avasi heti Tyyppi-valikon (iOS avaa valikon, kun se saa kohdistuksen). Kohdistus nyt otsikossa. — **T**
   - Summat rivien ja alennusten alle (käyttäjän valinta). — **T**
   - "Näytä kuitti": kuva tai PDF muistissa sovelluksen ollessa auki, ei tallennusta (käyttäjän päätös; suunnitelma C2, C5 ja C9 kohta 5 päivitetty). Kuva blob-osoitteesta (CSP `img-src 'self' blob:`, testi), PDF piirretään pdf.js:llä kankaalle ilman fontteja; suurennus; muisti vapautetaan suljettaessa. Uudelleenavauksen jälkeen kuvaa ei tarjota. — **T** (savutesti: PDF piirtyy tekstinä, kuva näkyy, vapautus, ei tarjota uudelleenlatauksen jälkeen)
 - [x] Katselmointi (code-reviewer, tietoturvaa koskeva muutos): hyväksytty huomautuksin, ei vakavia; kuva tai PDF ei päädy pysyvään tallennukseen ja CSP on rajattu. Korjattu: kankaiden muisti vapautetaan heti suljettaessa (leveys ja korkeus nollaan), piirtoleveys enintään 1600 px ja kaikki sivut yhteensä enintään 8 Mpx, käynnissä oleva piirto perutaan suljettaessa, tiedostoviite vapautetaan kun laskelma vaihtuu, otsikon kohdistusreunus pois. Ei korjattu: JPX/JBIG2-kuvia sisältävä PDF voi näkyä ilman kuvia (pdf.js:n wasm-purkajia ei ladata); sähköisissä kuiteissa teksti on tekstiä. — **T** (savutesti kahdella PDF:llä ja valokuvalla)
-- [ ] iPhone-tarkistus versiolle 0.4.0: tyyppivalikko ei aukea, summat alhaalla, "Näytä kuitti" kuvalle ja PDF:lle, suurennus ja vieritys.
+- [x] iPhone 3.12.2026, versio 0.4.0: "Toimii hyvin" (käyttäjä ei testannut kaikkia kohtia). — **i** (osittain)
+- [x] Käyttäjän hyväksyntä 3.12.2026 (tulkittu viestistä "Toimii hyvin" ja S4:n aloituspyynnöstä)
+
+### S4 Jako ja tulos
+
+- [x] Käyttäjän ohje 3.12.2026: "poisto ja puolitus tuoteriveille helposti ja minimalistisesti: roskis-toggle vasempaan reunaan ja ½ on/off oikeaan". Ratkaisee C4:n avoimen kysymyksen: jako tehdään samassa tarkistusnäkymässä.
+- [x] Jakovalinnat riveillä (VR-09): roskakori = "Poista" (rivi ei kuulu kaverille, jää kuittiin ja summiin, himmennetään), ½ = Puoliksi, kumpikin pois = Kokonaan (oletus). Valinnat poissulkevat; uusi painallus palauttaa Kokonaan. Myös pullonpalautuksille (A5). — **T**
+- [x] Ilmoitus Kumoa-painikkeella poiston ja puolituksen jälkeen; myös Kumoa-painike (VR-12). — **T**
+- [x] Pikatoiminnot (VR-10, VR-11): Kaikki kokonaan, Kaikki puoliksi, Palauta valinnat (korjaukset ja lisätyt rivit säilyvät), Tyhjennä laskelma (vahvistus, tallennus poistetaan, kumoamishistoria nollataan; VR-17 ja S1:n muistiinpano). — **T**
+- [x] Kiinteä tulospalkki alareunassa (VR-13, VR-14): "Kaveri maksaa X €" suurimpana, alla kuitin summa ja oma osuus; negatiivinen muodossa "Maksat kaverille X €"; mahdoton jako selitetään eikä lukua näytetä. Tulos aina laskentaytimestä (A5). — **T**
+- [x] Testit: tulospalkin tekstit kaikilla A5:n viidellä esimerkillä ja mahdoton jako; muuttumaton pikatoiminto palauttaa saman olion. Yhteensä 608 testiä läpi, tyyppitarkistus ja koonti onnistuvat. Versio 0.5.0.
+- [x] Savutesti tietokoneella (headless Chrome, iPhone-kokoinen näyttö): A5:n viisi esimerkkiä käsin syötettyinä antavat laskentaytimen testien tulokset (hyväksymisehto, **T**); painikkeet, kumoaminen, pikatoiminnot, mahdoton jako, valinnan säilyminen muokkauksessa ja uudelleenlatauksessa, tyhjennys. S3:n savutesti edelleen läpi. — **T**
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei vakavia. Korjattu: käsin aloitetussa, vielä tallentamattomassa laskelmassa pikatoiminto tai Tyhjennä ei enää korvaa eikä poista aiempaa tallennettua laskelmaa (muuttumaton pikatoiminto ei ole kumoamisaskel eikä tallennus; savutestissä); tulospalkki ei ole live-alue (VoiceOver ei lue sitä jokaisen muutoksen jälkeen); yliviivaus pois "ei kaverille" -riviltä (pelkkä himmennys); viides A5-esimerkki yksikkötesteihin. — **T**
+- [ ] iPhone-tarkistus kotinäytön PWA:na: A5:n esimerkkejä käsin, painikkeet ja tulospalkki.
 - [ ] Käyttäjän hyväksyntä
 
 ## Mittaustulokset
@@ -492,6 +505,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S3 hyväksytty; S4 toteutettu ja testattu tietokoneella (jakopainikkeet riveillä, tulospalkki, pikatoiminnot); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S3 iPhonella toimiva; palautteesta: tyyppivalikko, summat alas, "Näytä kuitti" (C5 muutettu käyttäjän luvalla), versio 0.4.0 |
 | 3.12.2026 | S3 toteutettu ja testattu tietokoneella (tarkistusnäkymä, muokkaus, alennukset, kumoaminen, käsin syöttö); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S2 testattu iPhonella ja hyväksytty; S3 aloitettu |

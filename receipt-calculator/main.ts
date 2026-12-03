@@ -118,7 +118,14 @@ function show(view: View): void {
   window.scrollTo(0, 0);
 }
 
-const review = createReview({ store, log });
+const review = createReview({
+  store,
+  log,
+  onCleared: () => {
+    readReceiptFile = null;
+    showStart();
+  },
+});
 
 function showStart(): void {
   currentFile = null;

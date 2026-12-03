@@ -78,3 +78,23 @@ export function groupLine(calc: Calculation, rowIds: readonly string[]): string 
   const names = rowIds.map((id) => calc.rows.find((r) => r.id === id)).filter((r) => r !== undefined).map(rowName);
   return `koskee rivejä: ${names.join(', ')}`;
 }
+
+/** The result bar (VR-13, VR-14): what the friend pays is the largest text. */
+export interface ResultView {
+  headline: string;
+  detail: string;
+}
+
+const SPLIT_PROBLEM_TEXTS: Record<NonNullable<CalculationSummary['splitProblem']>, string> = {
+  'purchase-discount': 'Koko ostoksen alennus on suurempi kuin tuoterivit. Tarkista alennus.',
+  'group-discount': 'Ryhmäalennus on suurempi kuin sen rivit. Tarkista alennus.',
+  rows: 'Rivien summia ei voi jakaa. Tarkista rivit.',
+};
+
+export function resultView(summary: CalculationSummary): ResultView {
+  if (summary.split === null) return { headline: 'Jakoa ei voi laskea', detail: SPLIT_PROBLEM_TEXTS[summary.splitProblem ?? 'rows'] };
+  const { friendCents, myCents, totalCents } = summary.split;
+  // A negative share means I owe the friend (A5), e.g. when only a bottle return is theirs.
+  const headline = friendCents >= 0 ? `Kaveri maksaa ${formatCents(friendCents)} €` : `Maksat kaverille ${formatCents(-friendCents)} €`;
+  return { headline, detail: `Kuitti ${formatCents(totalCents)} € · Oma osuus ${formatCents(myCents)} €` };
+}

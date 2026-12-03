@@ -274,6 +274,8 @@ export function setShare(calc: Calculation, id: string, share: Share): Calculati
 /** Kaikki kokonaan / Kaikki puoliksi (VR-10). */
 export function setAllShares(calc: Calculation, share: Share): Calculation {
   if (!SHARES.includes(share)) throw new RangeError('share is invalid');
+  // Nothing to change gives the same object, so it is no undo step and no save (S4 review).
+  if (calc.rows.every((r) => r.share === share)) return calc;
   return { ...calc, rows: calc.rows.map((r) => ({ ...r, share })) };
 }
 

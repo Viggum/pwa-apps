@@ -139,6 +139,10 @@ describe('split choices (VR-09–VR-11)', () => {
     expect(reset.rows[1]!.name).toBe('KORJATTU');
     expect(reset.rows.at(-1)!.name).toBe('LISÄTTY');
     expect(() => setShare(calc, 'r1', 'third' as never)).toThrow(RangeError);
+    // No change: the same object, so history and storage see nothing.
+    expect(setAllShares(reset, 'full')).toBe(reset);
+    const empty = emptyCalculation();
+    expect(resetShares(empty)).toBe(empty);
   });
 });
 

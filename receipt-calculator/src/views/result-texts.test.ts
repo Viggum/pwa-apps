@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { calculationFromDraft, markRowChecked } from '../state/calculation.ts';
+import { addRow, calculationFromDraft, emptyCalculation, markRowChecked, setPurchaseDiscount, setShare, type Calculation, type Share } from '../state/calculation.ts';
 import { summarize } from '../state/summary.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
-import { groupLine, issueText, nextIssueRow, resumeText, rowDetail, rowName, summaryView } from './result-texts.ts';
+import { groupLine, issueText, nextIssueRow, resultView, resumeText, rowDetail, rowName, summaryView } from './result-texts.ts';
 
 function sample(printedTotalCents: number | null) {
   return calculationFromDraft(
@@ -63,5 +63,34 @@ describe('result texts', () => {
   it('offers to continue with the time it was read', () => {
     const calc = sample(400);
     expect(resumeText(calc, summarize(calc))).toMatch(/^Edellinen kuitti luettu .+: 4 riviä, yhteensä 4,00 €\. Se säilyy 24 tuntia lukemisesta\.$/);
+  });
+});
+
+/** Rows entered by hand: [cents, share, type]. */
+function manual(rows: [number, Share, ('item' | 'bottle-return')?][], purchaseDiscountCents = 0): Calculation {
+  let calc = emptyCalculation();
+  for (const [cents, share, type] of rows) {
+    const added = addRow(calc, { name: 'RIVI', totalCents: cents, type });
+    calc = setShare(added.calc, added.id, share);
+  }
+  return setPurchaseDiscount(calc, purchaseDiscountCents);
+}
+
+describe('result bar (VR-13, VR-14)', () => {
+  it.each<[string, Calculation, string, string]>([
+    ['3,49 Kokonaan + 1,99 Puoliksi', manual([[349, 'full'], [199, 'half']]), 'Kaveri maksaa 4,48 €', 'Kuitti 5,48 € · Oma osuus 1,00 €'],
+    ['1,99 + 2,00 Puoliksi', manual([[199, 'half'], [200, 'half']]), 'Kaveri maksaa 1,99 €', 'Kuitti 3,99 € · Oma osuus 2,00 €'],
+    ['pullonpalautus −0,15 Puoliksi', manual([[-15, 'half', 'bottle-return']]), 'Maksat kaverille 0,08 €', 'Kuitti -0,15 € · Oma osuus -0,07 €'],
+    ['5,00 Kokonaan + pullonpalautus −1,20 Kokonaan', manual([[500, 'full'], [-120, 'full', 'bottle-return']]), 'Kaveri maksaa 3,80 €', 'Kuitti 3,80 € · Oma osuus 0,00 €'],
+    ['3,33 + 6,67 Poista, alennus −1,00', manual([[333, 'full'], [667, 'none']], -100), 'Kaveri maksaa 2,99 €', 'Kuitti 9,00 € · Oma osuus 6,01 €'],
+  ])('%s (A5)', (_label, calc, headline, detail) => {
+    expect(resultView(summarize(calc))).toEqual({ headline, detail });
+  });
+
+  it('explains instead of showing a wrong amount when the split is impossible', () => {
+    expect(resultView(summarize(manual([[100, 'full']], -200)))).toEqual({
+      headline: 'Jakoa ei voi laskea',
+      detail: 'Koko ostoksen alennus on suurempi kuin tuoterivit. Tarkista alennus.',
+    });
   });
 });

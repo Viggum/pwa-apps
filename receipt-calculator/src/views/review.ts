@@ -12,29 +12,50 @@ import {
   addRow,
   deleteGroupDiscount,
   deleteRow,
+  resetShares,
+  setAllShares,
   setGroupDiscount,
   setPrintedTotal,
   setPurchaseDiscount,
+  setShare,
   updateRow,
   type Calculation,
   type CalcRow,
+  type Share,
 } from '../state/calculation.ts';
 import { canUndo, commit, startHistory, undo, type History } from '../state/history.ts';
 import { rowIssues, summarize } from '../state/summary.ts';
-import { saveCalculation } from '../storage/calculation-store.ts';
+import { clearCalculation, saveCalculation } from '../storage/calculation-store.ts';
 import { byId, element } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
-import { groupLine, issueText, nextIssueRow, rowDetail, rowName, summaryView } from './result-texts.ts';
+import { groupLine, issueText, nextIssueRow, resultView, rowDetail, rowName, summaryView } from './result-texts.ts';
 import { emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
 
 export interface ReviewOptions {
   store: AppStore;
   log: (level: 'info' | 'warn' | 'error', message: string) => void;
+  /** After "Tyhjennä laskelma": the calculation and its saved data are gone (VR-17). */
+  onCleared: () => void;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A small trash can drawn with DOM calls (no markup strings). */
+function trashIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3']) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
 }
 
 const TOAST_MS = 6000;
 
-export function createReview({ store, log }: ReviewOptions) {
+export function createReview({ store, log, onCleared }: ReviewOptions) {
   const ui = {
     sumRows: byId('sum-rows'),
     sumPrinted: byId('sum-printed'),
@@ -78,6 +99,12 @@ export function createReview({ store, log }: ReviewOptions) {
     toastText: byId('toast-text'),
     toastUndo: byId<HTMLButtonElement>('toast-undo'),
     showReceipt: byId<HTMLButtonElement>('show-receipt'),
+    resultHeadline: byId('result-headline'),
+    resultDetail: byId('result-detail'),
+    allFull: byId<HTMLButtonElement>('all-full'),
+    allHalf: byId<HTMLButtonElement>('all-half'),
+    resetShares: byId<HTMLButtonElement>('reset-shares'),
+    clearCalculation: byId<HTMLButtonElement>('clear-calculation'),
     receiptDialog: byId<HTMLDialogElement>('receipt-dialog'),
     receiptStatus: byId('receipt-status'),
     receiptPages: byId('receipt-pages'),
@@ -87,6 +114,8 @@ export function createReview({ store, log }: ReviewOptions) {
 
   let history: History | null = null;
   let saved = true;
+  /** The calculation shown is the one in storage (false for a receipt typed by hand until its first change). */
+  let stored = false;
   /** Row being edited; null when adding a new row. */
   let editingId: string | null = null;
   /** Rows looked at in this "Tarkista seuraava" pass, or null when not in a pass. */
@@ -108,6 +137,7 @@ export function createReview({ store, log }: ReviewOptions) {
   }
 
   function persist(): void {
+    stored = true;
     const ok = saveCalculation(store, present());
     if (!ok && saved) log('warn', 'Laskelman tallennus epäonnistui.');
     saved = ok;
@@ -168,6 +198,11 @@ export function createReview({ store, log }: ReviewOptions) {
     ui.discounts.replaceChildren(...(discountItems.length === 0 ? [element('li', 'Ei alennuksia, jotka koskevat useaa riviä.', 'muted empty')] : discountItems));
     ui.addPurchaseDiscount.hidden = calc.purchaseDiscountCents !== 0;
 
+    const result = resultView(summary);
+    ui.resultHeadline.textContent = result.headline;
+    ui.resultDetail.textContent = result.detail;
+    ui.resultHeadline.classList.toggle('problem', summary.split === null);
+
     ui.saved.textContent = saved
       ? 'Laskelma säilyy tällä laitteella 24 tuntia kuitin lukemisesta. Kuvaa ei tallenneta.'
       : 'Laskelmaa ei voitu tallentaa (tallennustila täynnä?). Se katoaa, jos sovellus suljetaan.';
@@ -184,14 +219,46 @@ export function createReview({ store, log }: ReviewOptions) {
     return li;
   }
 
+  /** A row: the trash toggle (not the friend's), the row itself (tap to edit), the ½ toggle (VR-09). */
   function rowItem(row: CalcRow): HTMLLIElement {
     const li = tappable(rowName(row), `${formatCents(row.totalCents)} €`, rowDetail(row), rowIssues(row).length > 0, () => {
       pass = null;
       openRow(row.id);
     });
     li.dataset.rowId = row.id;
-    if (row.added) li.classList.add('added');
+    li.dataset.share = row.share;
+    li.classList.add('split-row');
+    // On a receipt typed by hand every row is added; the mark only helps on a read one.
+    if (row.added && present().source !== 'manual') li.classList.add('added');
+
+    const name = rowName(row);
+    const none = element('button', '', 'share-toggle share-none');
+    none.type = 'button';
+    none.append(trashIcon());
+    none.setAttribute('aria-label', `Ei kaverille: ${name}`);
+    none.setAttribute('aria-pressed', String(row.share === 'none'));
+    none.addEventListener('click', () => toggleShare(row.id, 'none'));
+
+    const half = element('button', '½', 'share-toggle share-half');
+    half.type = 'button';
+    half.setAttribute('aria-label', `Puoliksi: ${name}`);
+    half.setAttribute('aria-pressed', String(row.share === 'half'));
+    half.addEventListener('click', () => toggleShare(row.id, 'half'));
+
+    li.prepend(none);
+    li.append(half);
     return li;
+  }
+
+  /** Turns "none" or "half" on, or back to the default "full" (VR-09); undoable from the toast (VR-12). */
+  function toggleShare(id: string, share: Exclude<Share, 'full'>): void {
+    const row = present().rows.find((r) => r.id === id);
+    if (row === undefined) return;
+    const next: Share = row.share === share ? 'full' : share;
+    if (!tryApply(() => setShare(present(), id, next))) return;
+    if (next === 'none') showToast(`Ei kaverille: ${rowName(row)}`);
+    else if (next === 'half') showToast(`Puoliksi: ${rowName(row)}`);
+    else hideToast();
   }
 
   // ---- Toast with undo (VR-12) ----
@@ -380,6 +447,28 @@ export function createReview({ store, log }: ReviewOptions) {
     receiptUrl = null;
   }
 
+  // ---- Quick actions (VR-10, VR-11) ----
+
+  /** A quick action; a toast (with undo) only when something changed. */
+  function quickAction(change: (calc: Calculation) => Calculation, message: string): void {
+    const before = present();
+    const next = change(before);
+    if (next === before) return;
+    if (tryApply(() => next)) showToast(message);
+  }
+
+  ui.allFull.addEventListener('click', () => quickAction((c) => setAllShares(c, 'full'), 'Kaikki kokonaan kaverille.'));
+  ui.allHalf.addEventListener('click', () => quickAction((c) => setAllShares(c, 'half'), 'Kaikki puoliksi.'));
+  // Only the choices; corrections and added rows stay (VR-11).
+  ui.resetShares.addEventListener('click', () => quickAction(resetShares, 'Valinnat palautettu.'));
+  ui.clearCalculation.addEventListener('click', () => {
+    if (!confirm('Tyhjennetäänkö laskelma? Rivit, korjaukset ja valinnat poistetaan tältä laitteelta.')) return;
+    // A receipt typed by hand and not yet saved leaves the earlier saved calculation alone.
+    if (stored) clearCalculation(store);
+    log('info', 'Laskelma tyhjennetty.');
+    onCleared(); // closes the view, which also drops the undo history (S1 note)
+  });
+
   ui.showReceipt.addEventListener('click', () => void openReceipt());
   ui.receiptClose.addEventListener('click', () => {
     releaseReceiptView(); // at once; the close event below (also Escape) arrives later
@@ -493,6 +582,7 @@ export function createReview({ store, log }: ReviewOptions) {
       receiptFile = options.file ?? null;
       ui.showReceipt.hidden = receiptFile === null;
       saved = true;
+      stored = false;
       if (options.saveNow ?? true) persist();
       hideToast();
       render();
