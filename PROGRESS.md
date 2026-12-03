@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V6 ja tarkkuuskorjaukset hyväksytty, V7 käynnissä |
-| **Seuraava vaihe** | **V7 Selaimen kuva–kielimalli (M3), rajattu kokeilu** |
+| Ohjelmointi | 🔄 V0–V7 valmiit; V7 päätetty muistikokeeseen (M3 ei jatkoon) |
+| **Seuraava vaihe** | **V8 Tulosraportti ja päätös** (alkaa käyttäjän luvalla) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -27,7 +27,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ✅ | 3.12.2026 |
 | V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
 | V6 | Testisovellus iPhonella | ✅ | 3.12.2026 |
-| V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | 🔄 | – |
+| V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ✅ muistikoe tehty, M3 ei jatkoon | 3.12.2026 |
 | V8 | Tulosraportti ja päätös | ⏳ | – |
 
 ## Vaiheiden tarkistuslistat
@@ -301,13 +301,19 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Lopetusehto lasketaan viimeisistä viidestä loppuun asti kulkeneesta ajosta; perutut ja taustakeskeytykset eivät lasketa.
   - Mallin poisto lukitsee sivun poiston ajaksi.
   - Ei korjattu: roolien yleinen tyypitys (pieni) ja yhteinen loki pääsivun kanssa (tarkoituksellinen).
-- [ ] Muistikoe iPhonella (5 ajoa)
-- [ ] Tarkkuusmittaus (vain jos muistikoe läpäisty ja käyttäjä päättää erikseen)
-- [ ] **Lopetusehto:** kaatuminen tai uudelleenkäynnistys ≥ 2/5 ajossa
-- [ ] Tulos kirjattu
-- [ ] Käyttäjän hyväksyntä
+- [x] Muistikoe iPhonella (**i**, versio 0.4.0, 5 ajoa):
+  - Neljä ajoa onnistui, ja yksi (ajo 4) kaatui: sivu latautui uudelleen kesken ajon samalla kuvalla, jonka kolme aiempaa ajoa olivat kestäneet.
+  - WebAssembly-muistin huippu oli joka ajossa 508 Mt, sama kuin tietokoneella.
+  - Ajo kesti yhteensä 24,6–28,7 s. Siitä kuvaenkooderi vei 17,9–18,3 s, tekstienkooderi 2,2 s ja 64 tokenin tuotto 2,0 s (31 ms/token). Ensimmäinen ajo on hitaampi, koska istuntojen luonti vie silloin 3,6 s.
+  - Viides ajo tehtiin eri kuvalla. Muisti ja ajat eivät muuttuneet, koska malli skaalaa jokaisen kuvan kokoon 768 × 768.
+- [x] Tarkkuusmittaus: **ei tehdä** (käyttäjän päätös 3.12.2026). Syyt ovat kaatumisriski B7:n 20 ajon ehtoa vasten, hitaus ja heikko tekstin laatu (päätös 0010, "Tulos ja jatkopäätös").
+- [x] **Lopetusehto:** kaatuminen tai uudelleenkäynnistys ≥ 2/5 ajossa. **Ei täyttynyt (1/5).** B7:n pakollinen ehto (0 kaatumista 20 peräkkäisessä ajossa) ei kuitenkaan todennäköisesti täyttyisi: jos kaatumisen todennäköisyys on noin 1/5, 20 ajoa ilman kaatumista onnistuu noin 1 %:n todennäköisyydellä.
+- [x] Tulos kirjattu (Mittaustulokset)
+- [x] Käyttäjän hyväksyntä 3.12.2026: V7 päätetään muistikokeeseen
 
 ### V8 Tulosraportti ja päätös
+
+- [ ] Alussa: V7:n koesivu (`receipt-lab/vlm.html`, `vlm.ts`, `src/vlm/`), sen CSP-poikkeus ja testi, `vlm-probe`-työkalu sekä mallijoukko poistetaan (päätös 0010). Käyttäjiä ohjeistetaan poistamaan ladattu malli ennen sivun poistoa.
 
 - [ ] Mittarit testijoukolla
 - [ ] Vertailu B7:n kriteereihin
@@ -320,6 +326,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Vaihe | Menetelmä | Joukko | Kuitit 0–1 korj. | Rivitarkkuus | Merkintöjen kattavuus | Tunnistusaika iPhone | Kaatumiset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.12.2026 | V7 | M3 Florence-2-base int8, muistikoe iPhonella (WASM-huippu 508 Mt, ei tekstiä) | dev, 2 kuvaa | – | – | – | 24,6–28,7 s (enkooderit ja 64 tokenia) | **1/5** |
 | 3.12.2026 | V6+ | M1 iPhonella, versio 0.3.0 (päätös 0009) | dev, valokuvat (7) | 4/7 | 24/30 | 7/7 | mediaani 4,1 s, enintään 7,9 s | 0/16 |
 | 3.12.2026 | V6+ | M1 tietokoneella, versio 0.3.0 (`pc-v03`) | dev, valokuvat (7) | 6/7 | 26/30 | 4/4 | – | – |
 | 3.12.2026 | V6 | M5 PDF iPhonella (3 ajoa, kaikki samat) | dev, PDF (2) | 2/2 | 10/10 | – (0/0) | mediaani 0,1 s | 0/9 |
@@ -352,6 +359,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
 | 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
 | 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | V7 päätetty muistikokeeseen: M3 ei jatkoon (1/5 kaatui, 25–29 s ilman koko kuittia) | docs/decisions/0010 |
 | 3.12.2026 | V7 vain muistikoe: Florence-2-base int8 Hugging Facesta lukitulla revisiolla, erillinen koesivu, ei uusia riippuvuuksia | docs/decisions/0010 |
 | 3.12.2026 | Tarkkuuskorjaukset: jäsentimen rivirakenteet, merkistön rajaus, yksikkökorjaus; toinen lukukerta hylätty | docs/decisions/0009 |
 | 3.12.2026 | Testisovellus iPhonella: mallit omalta sivustolta, CSP `'wasm-unsafe-eval'`, työsäie ajoa kohden, ajot laitteella enintään 24 h (hyväksytty V6:n mukana) | docs/decisions/0008 |
@@ -368,6 +376,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V7 päätetty (käyttäjän päätös): M3 ei jatkoon, ei tarkkuusmittausta; päätös 0010 täydennetty |
+| 3.12.2026 | V7 muistikoe iPhonella: 4/5 onnistui, 1 kaatuminen (lopetusehto ≥ 2/5 ei täyttynyt), WASM 508 Mt, ajo 25–29 s |
 | 3.12.2026 | V7: selvitys, käyttäjän päätös (pelkkä muistikoe, malli Hugging Facesta), muistikoe toteutettu ja mitattu tietokoneella (WASM 508 Mt, 18–24 s); päätös 0010; versio 0.4.0 |
 | 3.12.2026 | Päätös 0009 hyväksytty; V7 aloitettu |
 | 3.12.2026 | Tarkkuuskorjausten iPhone-tarkistus (0.3.0): valokuvat 21/30 → 24/30 riviä, kuitit 0–1 korj. 3/7 → 4/7, kaikki virheet merkitty, ei kaatumisia; tietokoneella 26/30 (JPEG-purun ero) |

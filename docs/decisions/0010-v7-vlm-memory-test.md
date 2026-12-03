@@ -1,7 +1,7 @@
 # 0010 V7: kuva–kielimallin muistikoe Florence-2-basella, malli Hugging Facesta
 
 - Päivä: 2026-12-03
-- Tila: Hyväksytty 2026-12-03 (käyttäjän valinta: pelkkä muistikoe, malli Hugging Facesta)
+- Tila: Hyväksytty 2026-12-03 (käyttäjän valinta: pelkkä muistikoe, malli Hugging Facesta). Koe tehty; V7 päätetty ilman tarkkuusmittausta (käyttäjän päätös 2026-12-03).
 - Vaihe: V7
 - Vaatimukset: B2 (M3), B6 (V7 ja sen lopetusehto), B7, B8, TS-01, TS-03, TS-04
 
@@ -47,6 +47,24 @@ Malli on koulutettu englanniksi, WASM-polulla kuittiin kuluisi arviolta minuutte
 | Lopetus pelkän selvityksen perusteella | Ei lainkaan työtä | Muistiraja jää arvioksi; poikkeaa suunnitelmasta |
 | Täysi kokeilu Transformers.js:llä | Nopein tarkkuusmittaukseen | Raskaat riippuvuudet; hyöty epätodennäköinen |
 | Malli omalta sivustolta | Ei ulkoista alkuperää | 275 Mt pysyvästi julkiseen repositorioon |
+
+## Tulos ja jatkopäätös (3.12.2026)
+
+Muistikoe iPhone 11 Pro Maxilla kotinäytön PWA:na, versio 0.4.0:
+
+| | Tulos |
+| --- | --- |
+| Ajot | 4/5 onnistui, 1 kaatui (sivu latautui uudelleen kesken ajon samalla kuvalla, jonka aiemmat ajot kestivät) |
+| WebAssembly-muistin huippu | 508 Mt (sama kuin tietokoneella) |
+| Aika | 24,6–28,7 s; kuvaenkooderi noin 18 s, tekstienkooderi 2,2 s, 64 tokenia 2,0 s |
+
+Lopetusehto (≥ 2/5) ei täyttynyt. **Käyttäjä päätti kuitenkin päättää V7:n ilman tarkkuusmittausta.** Perusteet:
+- B7 vaatii 0 kaatumista 20 peräkkäisessä ajossa. Jos noin joka viides ajo kaatuu, se onnistuu vain noin 1 %:n todennäköisyydellä.
+- Koko kuitin lukeminen vaatisi satoja tokeneita ja kuvan pilkkomista, koska 768 × 768 -skaalaus tekee pienestä tekstistä lukukelvotonta. Silloin yksi kuitti kestäisi minuutteja ja vaatisi enemmän muistia.
+- Tekstin laatu oli tietokoneella heikko, ja malli on koulutettu englanniksi.
+- M1 lukee iPhonella 24/30 riviä noin 4 sekunnissa ilman kaatumisia.
+
+M3 ei ole ehdokas V8:n päätökseen. Koesivu, sen CSP-poikkeus ja mallijoukko poistetaan V8:n alussa.
 
 ## Seuraukset
 
