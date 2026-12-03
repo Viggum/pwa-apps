@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V6 toteutettu, iPhone-testit odottavat |
-| **Seuraava vaihe** | **V6:n testaus selaimessa ja iPhonella** |
+| Ohjelmointi | 🔄 V6 hyväksytty, V7 seuraavana |
+| **Seuraava vaihe** | **V7 Selaimen kuva–kielimalli (M3), rajattu kokeilu** |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -26,7 +26,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ✅ | 3.12.2026 |
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ✅ | 3.12.2026 |
 | V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
-| V6 | Testisovellus iPhonella | 🟡 | – |
+| V6 | Testisovellus iPhonella | ✅ | 3.12.2026 |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ⏳ | – |
 | V8 | Tulosraportti ja päätös | ⏳ | – |
 
@@ -55,7 +55,7 @@ iPhone-testi 3.12.2026 (**i**, iPhone 11 Pro Max, kotinäytön PWA:t, käyttäj�
 - Molemmat sovellukset asentuivat kotinäytölle erikseen omilla kuvakkeillaan.
 - Tietojen eristys: Kuittitestin tallennustilassa ei näkynyt Laskurin tietoja ("Ei tallennettuja tietoja.").
 - Päivitysten eristys: Laskuri 0.1.0 → 0.1.1 julkaistiin yksinään. Laskuri tarjosi päivitystä, versio nousi 0.1.1:een, lukema säilyi ja vanha välimuisti `counter-shell-0.1.0` poistui. Kuittitesti pysyi versiossa 0.1.0 ilman päivitysilmoitusta.
-- Ei vielä testattu iPhonella: toiminta ilman verkkoyhteyttä, WebAssemblyn CSP-asetukset (V3–V6).
+- Ei vielä testattu iPhonella: toiminta ilman verkkoyhteyttä. WebAssembly CSP:n kanssa, moduulityösäikeet ja pdf.js toimivat (V6, **i**).
 
 Testit 3.12.2026 (**T**): `npm test` 50/50 läpi, `npm run typecheck` ja `npm run build` onnistuvat. Service workerin välimuistisäännöt ja manifestin tunnisteet todennettu myös mutaatiokokeella (testi kaatuu virheelliseen koodiin). Sivuja ei ole vielä ajettu oikeassa selaimessa (service workerin rekisteröinti, päivitysilmoitus).
 
@@ -226,10 +226,10 @@ Toteutuksen ja katselmoinnin havainnot:
 - [x] Tulosten vienti JSON-tiedostona (jakovalikko tai lataus) ja `npm run import-lab` → mittaustyökalu; ajot säilyvät laitteella enintään 24 h — **T** yksikkötesteillä
 - [x] CSP `'wasm-unsafe-eval'` vain receipt-labiin, service worker 0.2.0 tallentaa `.wasm`/`.mjs`:n, ei malleja eikä kuvia — **T** yksikkötesteillä
 - [x] Kolmannen osapuolen ilmoitukset (`public/receipt-lab/THIRD-PARTY-NOTICES.txt`), päätös 0008, README:n testiohje
-- [ ] Selaintesti tietokoneella (`npm run preview`): mallien lataus, kuva- ja PDF-tunnistus, peruutus, vienti
-- [ ] **Hyväksymiskriteeri (i):** jokainen kuitti ajettu ≥ 3 kertaa, tulokset vastaavat tietokoneen tuloksia
+- [x] Selaintesti: ohitettu tietokoneella, testattu suoraan iPhonella (mallien lataus, kuva- ja PDF-tunnistus, vienti jakovalikolla) — **i**. Peruutusta, mallien poistoa ja kaatumisilmoitusta ei raportoitu erikseen testatuiksi
+- [x] **Hyväksymiskriteeri (i):** jokainen kuitti ajettu ≥ 3 kertaa, tulokset vastaavat tietokoneen tuloksia — **i** 3.12.2026: kaikki 16 kuittia × 3 (13 kuvaa, 3 PDF:ää), 48 ajoa, 0 virhettä; ks. alla
 - [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
-- [ ] Käyttäjän hyväksyntä
+- [x] Käyttäjän hyväksyntä 3.12.2026
 
 Testit 3.12.2026 (**T**): `npm test` 434/434 läpi (1 vain receipt-labia koskeva testi ohitetaan counterissa), `npm run typecheck` ja `npm run build` onnistuvat. Koonnissa ei ole ulkoisia ajonaikaisia osoitteita eikä evalia; ONNX Runtimen WebAssembly 14,8 Mt (pakattuna 3,9 Mt), tunnistuksen työsäie 115 kt, pdf.js 444 kt + worker 1,3 Mt (ladataan vain PDF:lle). Kehitysjoukon M1-tulokset ennallaan muistimittauksen siirron jälkeen (valokuvat 21/30, WASM 132 Mt).
 
@@ -243,6 +243,16 @@ Katselmoinnin havainnot ja käsittely (hyväksytty huomautuksin, ei kriittisiä)
 - `'wasm-unsafe-eval'` luultavasti tarpeeton, koska meta-CSP ei koske työsäiettä → kirjattu päätökseen 0008, säilytetään, kokeillaan myöhemmin. **Dokumentoitu.**
 - ONNX Runtimen WebAssemblyyn käännettyjen kirjastojen ilmoitusliite puuttuu (GitHub ei ole tavoitettavissa kehitysympäristöstä) → **avoinna**, lisätään ennen lopullista sovellusta.
 - Kommentit (`sw.js`, `protocol.ts`). **Korjattu.**
+
+iPhone-testi 3.12.2026 (**i**, iPhone 11 Pro Max, kotinäytön PWA, versio 0.2.0; selaimen tunniste kertoo Safari 27.2:n): 13 kuvakuittia × 3 = 39 ajoa, 0 epäonnistumista, 0 kaatumista. Tunnistus kokonaisuudessaan mediaani 4,1 s ja enintään 9,0 s (enimmäisaika ensimmäisellä ajolla, kun mallit käynnistyivät kylmiltään 4,0 s; muuten mallien käynnistys 0,4 s). WebAssembly-muisti enintään 126 Mt. Käyttäjän arvio: nopeus hyvä, saa olla hitaampikin, jos tarkkuus paranee.
+
+PDF-kuitit (**i**, sama päivä): 3 × 3 ajoa, 0 virhettä, PDF:n luku mediaani 0,1 s (ensimmäisellä kerralla pdf.js:n lataus 0,7 s, yhteensä 1,4 s). Kaikki 9 ajoa täsmälleen samat kuin tietokoneella (ajo `pc-v6-m5`); kehitysjoukon PDF:t 10/10 riviä.
+
+Vertailu tietokoneeseen (sama koodi, ajo `pc-v6`):
+
+- Saman kuitin kolme iPhone-ajoa olivat keskenään täsmälleen samat kaikissa 13 kuitissa (deterministinen).
+- PNG-kuvat (kuvakaappaukset) täsmäsivät tietokoneeseen tavulleen. JPEG-valokuvista osa poikkesi muutaman rivin osalta (kehitysjoukko: 12/27 ajoa täsmälleen samat; testijoukko vain koostetusti: 0/12 täsmälleen samat, rivejä samat 84/114). Todennäköinen syy on JPEG-purku: selain (Safari) ja tietokoneen jpeg-js tuottavat hieman eri pikselit.
+- Tarkkuus on sama: kehitysjoukon valokuvat iPhone 21/30 riviä (kaikki kolme ajoa) ja tietokone 21/30, kuitit 0–1 korjauksella 3/7 molemmissa, merkintöjen kattavuus 11/11 ja 10/10, väärät hälytykset 8/19 ja 9/19; kuvakaappaukset 15/15 molemmissa.
 
 Avoinna: hylättyjen esikäsittelyvaihtoehtojen asetukset ovat yhä ydinkoodissa (mittaustyökalu käyttää niitä); karsinta V8:ssa, jos ratkaisu valitaan.
 
@@ -267,6 +277,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Vaihe | Menetelmä | Joukko | Kuitit 0–1 korj. | Rivitarkkuus | Merkintöjen kattavuus | Tunnistusaika iPhone | Kaatumiset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.12.2026 | V6 | M5 PDF iPhonella (3 ajoa, kaikki samat) | dev, PDF (2) | 2/2 | 10/10 | – (0/0) | mediaani 0,1 s | 0/9 |
+| 3.12.2026 | V6 | M1 PaddleOCR iPhonella (3 ajoa, kaikki samat) | dev, valokuvat (7) | 3/7 | 21/30 | 11/11 | mediaani 4,1 s, enintään 9,0 s | 0/39 |
+| 3.12.2026 | V6 | M1 PaddleOCR tietokoneella (`pc-v6`) | dev, valokuvat (7) | 3/7 | 21/30 | 10/10 | – | – |
 | 3.12.2026 | V5 | M1 PaddleOCR, V5-oletukset | dev, kuvat (9) | 5/9 | 36/45 | 10/10 | – | – |
 | 3.12.2026 | V3 | M5 PDF | dev, PDF (2) | 2/2 | 10/10 | – (0/0) | – | – |
 | 3.12.2026 | V4 | M1 PaddleOCR, alkuperäiset | dev, kuvat (9) | 5/9 | 34/45 | 5/16 | – | – |
@@ -294,6 +307,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
 | 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
 | 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | Testisovellus iPhonella: mallit omalta sivustolta, CSP `'wasm-unsafe-eval'`, työsäie ajoa kohden, ajot laitteella enintään 24 h (hyväksytty V6:n mukana) | docs/decisions/0008 |
 | 3.12.2026 | Esikäsittely ja M1:n oletukset: kontrastin venytys, suikaloitu paikannus, heikoimman merkin luottamus ja kynnys 0,7 (hyväksytty V5:n mukana) | docs/decisions/0007 |
 | 3.12.2026 | Kuvantunnistus: M1 PaddleOCR omalla putkella pääehdokkaaksi, M2 vertailukohta (hyväksytty V4:n mukana) | docs/decisions/0006 |
 | 3.12.2026 | V4-riippuvuudet onnxruntime-web, tesseract.js, jpeg-js; M1 ilman valmista PaddleOCR-kirjastoa | IMPLEMENTATION_PLAN B2, B4 |
@@ -307,6 +321,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V6 hyväksytty; päätös 0008 hyväksytty |
+| 3.12.2026 | V6 iPhone-testi valmis: 16 kuittia × 3 (48 ajoa), ei kaatumisia; kuvat mediaani 4,1 s ja tarkkuus sama kuin tietokoneella, PDF:t täsmälleen samat |
+| 3.12.2026 | V6 iPhone-testi: 13 kuvakuittia × 3, ei kaatumisia, mediaani 4,1 s, tarkkuus sama kuin tietokoneella; PDF:t ajamatta |
 | 3.12.2026 | V6 katselmointi käsitelty (24 h ajokohtaisesti, SW-tallennusvirhe, kaatumisen tunnistus, säikeen testit ja vahti, numerointi) |
 | 3.12.2026 | V6 toteutettu tietokoneen tasolla: tunnistus työsäikeessä, PDF selaimessa, mallit omalta sivustolta, loki, kaatumisen tunnistus, vienti ja `import-lab`; päätös 0008 (ehdotus); iPhone-testit odottavat |
 | 3.12.2026 | V6 aloitettu: CSP `'wasm-unsafe-eval'` ja mallien tarjoilu omalta sivustolta (käyttäjän hyväksyntä), työsäie delegoitu ocr-specialistille |

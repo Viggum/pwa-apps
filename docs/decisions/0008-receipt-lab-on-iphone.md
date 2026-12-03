@@ -1,7 +1,7 @@
 # 0008 Testisovellus iPhonella: mallit omalta sivustolta, WebAssembly-CSP, työsäie ajoa kohden
 
 - Päivä: 2026-12-03
-- Tila: Ehdotus (hyväksytään V6:n hyväksynnän yhteydessä)
+- Tila: Hyväksytty 2026-12-03 (V6:n hyväksynnän yhteydessä)
 - Vaihe: V6
 - Vaatimukset: B3, B8, VR-15, VR-18, VR-19, VR-20, EV-06, TS-01–TS-04, PR-03, PR-04, A5
 
