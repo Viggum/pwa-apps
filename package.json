@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "bench": "node tools/bench/cli.ts",
     "review": "node tools/bench/review-cli.ts",
+    "recognize": "node tools/bench/recognize-cli.ts",
     "icons": "node tools/icons/generate-icons.mjs"
   },
   "devDependencies": {
@@ -21,5 +22,8 @@
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
   }
 }

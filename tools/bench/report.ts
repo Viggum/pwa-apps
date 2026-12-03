@@ -19,6 +19,8 @@ export interface ReportGroup {
 export interface BenchReport {
   run: string;
   set: SetChoice;
+  /** Tag filter the answers were selected with; null = none. */
+  tag: string | null;
   generatedAt: string;
   includeUnverified: boolean;
   unverifiedIncluded: number;
@@ -31,6 +33,8 @@ export interface BuildOptions {
   run: string;
   set: SetChoice;
   includeUnverified: boolean;
+  /** Tag filter already applied to `answers` (reported only). */
+  tag?: string | null;
   generatedAt: string;
   /** Unverified answers that were left out because includeUnverified is false. */
   unverifiedExcluded: number;
@@ -68,6 +72,7 @@ export function buildReport(
   return {
     run: opts.run,
     set: opts.set,
+    tag: opts.tag ?? null,
     generatedAt: opts.generatedAt,
     includeUnverified: opts.includeUnverified,
     unverifiedIncluded,
@@ -128,7 +133,7 @@ function groupLines(g: ReportGroup, detail: boolean): string[] {
 /** Markdown report. `detail` adds the per-receipt breakdown of the dev set (file output only). */
 export function renderMarkdown(report: BenchReport, detail: boolean): string {
   const lines = [
-    `# Mittausraportti: ajo ${report.run}, joukko ${report.set}`,
+    `# Mittausraportti: ajo ${report.run}, joukko ${report.set}${report.tag === null ? '' : `, merkintä ${report.tag}`}`,
     '',
     `Aikaleima: ${report.generatedAt}`,
     '',

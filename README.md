@@ -39,6 +39,7 @@ Rakenteen perustelut: [docs/decisions/0001-repository-and-pwa-structure.md](docs
 | `npm run build` | Tyyppitarkistus ja tuotantokoonti hakemistoon `dist/` |
 | `npm run preview` | Tuotantokoonnin esikatselu: <http://localhost:4173/pwa-apps/> (service worker käytössä) |
 | `npm run icons` | Generoi sovellusten kuvakkeet uudelleen |
+| `npm run recognize -- --method M5 --run <ajo>` | Ajaa tunnistuksen (M5 PDF, M4 liitetty teksti) kuitteihin ja tallentaa tulokset kansioon `testdata/runs/<ajo>/` (ks. alla) |
 | `npm run bench -- --run <ajo>` | Mittaa ajon tulokset oikeita vastauksia vasten (ks. alla) |
 | `npm run review` | Tekee vastausten tarkistussivut kansioon `testdata/review/` |
 
@@ -72,12 +73,15 @@ testdata/receipts/        kuittien kuvat ja PDF:t
 testdata/answers/<id>.json  oikeat vastaukset (muoto: tools/bench/answer.ts)
 testdata/runs/<ajo>/      tunnistusajon tulokset, yksi <id>.json kuittia kohden
 testdata/reports/         mittausraportit
+testdata/livetext/        Live Text -tekstit kuvakuiteista, <id>.txt (M4; ohje kansion README:ssä)
 testdata/review/          vastausten tarkistussivut
 ```
 
 **Vastausten tarkistus:** `npm run review` ja avaa `testdata/review/README.md` VS Codessa esikatseluna (Ctrl+Shift+V). Jokaisella sivulla on kuitti ja luetut rivit rinnakkain sekä tarkistettavat kohdat. Kun vastaus täsmää kuittiin, muuta sen JSON-tiedostossa `"verified": false` → `true`. Vain tarkistettuja vastauksia käytetään mittauksissa.
 
-**Mittaus:** `npm run bench -- --run <ajo> [--set dev|test|all] [--include-unverified]`. Oletuksena kehitysjoukko (`dev`). Testijoukosta raportoidaan vain koostetut luvut, jotta tunnistusta ei viritetä sen mukaan. `--run truth` vertaa vastauksia itseensä ja todentaa, että työkalu toimii: rivi- ja kenttämittareiden pitää olla 100 %, ja loppusumman täsmäys näyttää, kuinka moni vastaus summautuu kuittiin tulostettuun loppusummaan. Mittarit ja niiden määritelmät: suunnitelman kohta B5; tulokset lukumäärinä ja 95 %:n luottamusvälein (Wilson).
+**Tunnistusajo:** `npm run recognize -- --method M5 --run <ajo> [--set dev|test|all]`. M5 lukee PDF-kuittien tekstikerroksen, M4 kansion `testdata/livetext/` tekstit. Konsoliin ei tulosteta tuotenimiä, ja testijoukosta tulostetaan vain koostetut luvut. Yksittäisen kuitin virhe ei keskeytä ajoa.
+
+**Mittaus:** `npm run bench -- --run <ajo> [--set dev|test|all] [--include-unverified] [--tag <merkintä>]`. `--tag` rajaa mittauksen merkinnän mukaan (esim. `--tag pdf-text`), ja se on sallittu vain kehitysjoukolle. Oletuksena kehitysjoukko (`dev`). Testijoukosta raportoidaan vain koostetut luvut, jotta tunnistusta ei viritetä sen mukaan. `--run truth` vertaa vastauksia itseensä ja todentaa, että työkalu toimii: rivi- ja kenttämittareiden pitää olla 100 %, ja loppusumman täsmäys näyttää, kuinka moni vastaus summautuu kuittiin tulostettuun loppusummaan. Mittarit ja niiden määritelmät: suunnitelman kohta B5; tulokset lukumäärinä ja 95 %:n luottamusvälein (Wilson).
 
 ## Testaus iPhonella
 

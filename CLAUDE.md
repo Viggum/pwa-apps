@@ -81,5 +81,8 @@ Node.js 24 LTS. Tarkemmin: `README.md`.
 | `npm run build` | Tyyppitarkistus + koonti `dist/` |
 | `npm run preview` | Koonnin esikatselu `http://localhost:4173/pwa-apps/` (service worker käytössä) |
 | `npm run icons` | Kuvakkeiden generointi |
+| `npm run recognize -- --method M5 --run <ajo> --set dev` | Tunnistusajo → `testdata/runs/<ajo>/` |
+| `npm run bench -- --run <ajo> --set dev [--tag pdf-text]` | Mittaus oikeita vastauksia vasten → `testdata/reports/` |
+| `npm run review` | Vastausten tarkistussivut → `testdata/review/` |
 
-Mittaustyökalun komento lisätään vaiheessa V2. Uusi sovellus: README, "Uuden sovelluksen lisääminen". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md`.
+Mittaus ja testiaineisto: README, "Testiaineisto ja mittaus". Uusi sovellus: README, "Uuden sovelluksen lisääminen". Rakenne: `docs/decisions/0001-repository-and-pwa-structure.md`.

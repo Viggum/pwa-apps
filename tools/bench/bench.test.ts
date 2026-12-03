@@ -339,7 +339,8 @@ describe('validation', () => {
 
 describe('parseArgs', () => {
   it('defaults and options', () => {
-    expect(parseArgs(['--run', 'truth'])).toEqual({ run: 'truth', set: 'dev', includeUnverified: false, dataDir: null });
+    expect(parseArgs(['--run', 'truth'])).toEqual({ run: 'truth', set: 'dev', includeUnverified: false, tag: null, dataDir: null });
+    expect(parseArgs(['--run', 'a', '--tag', 'pdf-text']).tag).toBe('pdf-text');
     expect(parseArgs(['--run', 'a', '--set', 'all', '--include-unverified']).includeUnverified).toBe(true);
   });
 
@@ -348,6 +349,12 @@ describe('parseArgs', () => {
     expect(() => parseArgs(['--run', 'a', '--set', 'foo'])).toThrow(BenchError);
     expect(() => parseArgs(['--run', '../x'])).toThrow(BenchError);
     expect(() => parseArgs(['--run', 'a', '--bogus'])).toThrow(BenchError);
+    expect(() => parseArgs(['--run', 'a', '--tag', 'nope'])).toThrow(BenchError);
+  });
+
+  it('allows --tag only for the dev set (decision 0004)', () => {
+    expect(() => parseArgs(['--run', 'a', '--set', 'test', '--tag', 'faded'])).toThrow(BenchError);
+    expect(() => parseArgs(['--run', 'a', '--set', 'all', '--tag', 'faded'])).toThrow(BenchError);
   });
 });
 

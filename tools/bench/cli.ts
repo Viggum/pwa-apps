@@ -40,16 +40,18 @@ function main(opts: CliOptions): void {
   const unverifiedExcluded = opts.includeUnverified ? 0 : all.filter((a) => !a.verified).length;
   const answers = all
     .filter((a) => opts.includeUnverified || a.verified)
-    .filter((a) => opts.set === 'all' || a.set === opts.set);
+    .filter((a) => opts.set === 'all' || a.set === opts.set)
+    .filter((a) => opts.tag === null || a.tags.includes(opts.tag));
   if (answers.length === 0) {
     throw new BenchError(
-      `Ei yhtään vastausta (joukko ${opts.set}, tarkistamattomat ${opts.includeUnverified ? 'mukana' : 'pois; käytä --include-unverified'}).`,
+      `Ei yhtään vastausta (joukko ${opts.set}${opts.tag === null ? '' : `, merkintä ${opts.tag}`}, tarkistamattomat ${opts.includeUnverified ? 'mukana' : 'pois; käytä --include-unverified'}).`,
     );
   }
   const now = new Date();
   const report = buildReport(answers, loadPredictions(dir, opts.run, answers), {
     run: opts.run,
     set: opts.set,
+    tag: opts.tag,
     includeUnverified: opts.includeUnverified,
     generatedAt: now.toISOString(),
     unverifiedExcluded,
@@ -58,7 +60,7 @@ function main(opts: CliOptions): void {
   process.stdout.write(`${renderMarkdown(report, false)}\n`);
   const reportsDir = join(dir, 'reports');
   mkdirSync(reportsDir, { recursive: true });
-  const base = join(reportsDir, `${opts.run}-${opts.set}-${timestamp(now)}`);
+  const base = join(reportsDir, `${opts.run}-${opts.set}${opts.tag === null ? '' : `-${opts.tag}`}-${timestamp(now)}`);
   writeFileSync(`${base}.md`, renderMarkdown(report, true), 'utf8');
   writeFileSync(`${base}.json`, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   process.stdout.write(`Raportti kirjoitettu: ${base}.md ja .json\n`);

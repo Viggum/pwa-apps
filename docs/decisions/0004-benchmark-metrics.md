@@ -36,7 +36,7 @@ Määrä ja yksikkö ovat erillisiä kenttiä (2 korjausta, jos molemmat vääri
 
 **Vastausten tarkistus:** jokainen vastaus ajetaan laskentaytimen (`splitReceipt`) läpi, joten vastaukset noudattavat samoja sääntöjä kuin laskenta.
 
-**Testijoukon suoja (B5):** testijoukosta raportoidaan vain koostetut lukumäärät; kuittikohtainen erittely vain kehitysjoukosta ja vain tiedostoon `testdata/reports/`. Konsoliin ei tulosteta tuotenimiä. Tunnistusta kehittävä agentti (ocr-specialist) ei lue testijoukon vastauksia, tarkistussivuja eikä raporttien testijoukon osia.
+**Testijoukon suoja (B5):** testijoukosta raportoidaan vain koostetut lukumäärät; kuittikohtainen erittely vain kehitysjoukosta ja vain tiedostoon `testdata/reports/`. Konsoliin ei tulosteta tuotenimiä. Tunnistusta kehittävä agentti (ocr-specialist) ei lue testijoukon vastauksia, tarkistussivuja eikä raporttien testijoukon osia. Merkintäsuodatin `--tag` on sallittu vain kehitysjoukolle, koska se voisi rajata testijoukon yhteen kuittiin (lisäys 3.12.2026, V3, käyttäjä hyväksynyt). Ajotyökalu (`npm run recognize`) tulostaa testijoukosta vain koostetut luvut.
 
 ## Seuraukset
 

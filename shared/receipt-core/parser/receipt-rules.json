@@ -1,0 +1,63 @@
+{
+  "$comment": "General Finnish receipt vocabulary and price formats (IMPLEMENTATION_PLAN B4). Patterns are JavaScript regular expressions matched against a line label (the line text without its trailing amount); they are case-insensitive and Unicode-aware, except trailingCodes, which is case-sensitive. Chain-specific rules do not belong here unless the dev set shows the general rule is not enough; add them as a chain profile instead.",
+  "money": "^(?<lead>[-−–])?€?(?<int>\\d{1,3}(?:\\.\\d{3})+|\\d{1,6})[,.](?<dec>\\d{2})€?(?<trail>[-−–])?$",
+  "digitCorrections": { "O": "0", "o": "0", "Q": "0", "D": "0", "l": "1", "I": "1", "|": "1", "S": "5", "B": "8" },
+  "trailingCodes": "^(?:[A-F]|\\*|#)$",
+  "unitTokens": "^(?:l|dl|cl|ml|kg|g|kpl|rl|pss|prk|pkt)\\.?$",
+  "currencyTokens": "^(?:€|eur|euro)$",
+  "separator": "^[-=_*.~ ]{3,}$",
+  "quantity": [
+    {
+      "unit": "kg",
+      "pattern": "^(?<qty>\\d{1,3}[,.]\\d{1,3}) ?kg ?(?:x|\\*|à|a)? ?(?<price>\\d{1,5}[,.]\\d{2}) ?(?:€|eur)? ?(?:/ ?kg)?$"
+    },
+    {
+      "unit": "pcs",
+      "pattern": "^(?<qty>\\d{1,3}) ?(?:kpl|x|\\*|pcs)\\.? ?(?:x|\\*|à|a)? ?(?<price>\\d{1,5}[,.]\\d{2}) ?(?:€|eur)? ?(?:/ ?kpl)?$"
+    }
+  ],
+  "keywords": {
+    "total": "^(?:yhteensä|yhteensa|välisumma|valisumma|loppusumma|summa|maksettava|total)(?![\\p{L}])",
+    "payment": "^(?:korttimaksu|kortti|pankkikortti|luottokortti|lahjakortti|käteinen|kateinen|käteismaksu|vaihtoraha|takaisin|maksettu|maksu|visa|mastercard|debit|credit|bonus|bonuskuponki|bonusmaksu|mobilepay|epassi|edenred|smartum)(?![\\p{L}])",
+    "vat": "^(?:alv|arvonlisävero|veroton|verollinen|vero)(?![\\p{L}])",
+    "rounding": "(?<![\\p{L}])(?:pyöristys|pyoristys|käteispyöristys)",
+    "deposit": "pantti",
+    "bottleReturn": "(?:pullonpalautus|pullopalautus|panttipalautus|pantin ?palautus|palautuspullo|tyhjät|palautus)",
+    "purchaseDiscount": "(?:ostosalennus|ostoksen alennus|kokonaisalennus|loppusumma-?alennus|alennus ostoksesta|koko ostoksesta)",
+    "groupHeader": "(?:tasaerä|tasaera|(?<count>\\d{1,2}) ?kpl ?/ ?(?<price>\\d{1,5}[,.]\\d{2}))"
+  },
+  "chains": [
+    {
+      "name": "K-Citymarket",
+      "pattern": "k-? ?citymarket"
+    },
+    {
+      "name": "K-Supermarket",
+      "pattern": "k-? ?supermarket"
+    },
+    {
+      "name": "K-Market",
+      "pattern": "(?<![\\p{L}])k-? ?market(?![\\p{L}])"
+    },
+    {
+      "name": "Prisma",
+      "pattern": "(?<![\\p{L}])prisma(?![\\p{L}])"
+    },
+    {
+      "name": "S-market",
+      "pattern": "(?<![\\p{L}])s-? ?market(?![\\p{L}])"
+    },
+    {
+      "name": "Alepa",
+      "pattern": "(?<![\\p{L}])alepa(?![\\p{L}])"
+    },
+    {
+      "name": "Sale",
+      "pattern": "(?<![\\p{L}])sale(?![\\p{L}])"
+    },
+    {
+      "name": "Lidl",
+      "pattern": "(?<![\\p{L}])lidl(?![\\p{L}])"
+    }
+  ]
+}
