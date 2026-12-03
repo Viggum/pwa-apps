@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S2 Syöttö ja tunnistus** 🟡 testattu tietokoneella, odottaa iPhone-tarkistusta ja hyväksyntää |
+| **Seuraava vaihe** | **S3 Tarkistusnäkymä** 🔄 käynnissä |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -36,7 +36,7 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 | --- | --- | --- | --- |
 | S0 | Pohja ja yhteinen tunnistus | ✅ | 3.12.2026 |
 | S1 | Laskelman tila ja tallennus | ✅ | 3.12.2026 |
-| S2 | Syöttö ja tunnistus | 🟡 | – |
+| S2 | Syöttö ja tunnistus | ✅ | 3.12.2026 |
 | S3 | Tarkistus ja korjaus | ⏳ | – |
 | S4 | Jako ja tulos | ⏳ | – |
 | S5 | Käsin rajaus | ⏳ | – |
@@ -399,8 +399,8 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - `try` alkaa heti varatun tilan jälkeen; Keskeytä näyttää "Keskeytetään…"; päivityspainike asettaa varatun tilan; OOM tunnistetaan muistivirheeksi.
   - Tiedostonvalinnan painikkeet näyttävät estetyiltä varattuna; kosketusalue vähintään 44 px.
 - [ ] Muistiin S6:een (katselmointi): tiedostonvalinnan label-painikkeiden VoiceOver-roolit; edistymispalkki alkaa nollasta mallien latauksen jälkeen (oma vaiheensa).
-- [ ] iPhone-tarkistus kotinäytön PWA:na (hyväksymisehto): kuva ja PDF tunnistuvat, keskeytys ja uudelleenyritys toimivat. Lisäksi tiedostovalikko, "Poista mallit" -vahvistus, uudelleenyritys Kuvista valitulla tiedostolla ja taustalta palaaminen kesken luvun.
-- [ ] Käyttäjän hyväksyntä
+- [x] iPhone-tarkistus kotinäytön PWA:na 3.12.2026 (hyväksymisehto): päivitys 0.2.0:aan, kuva mallien latauksella, PDF, keskeytys ja uudelleenyritys sekä "Jatka edellistä" uudelleenavauksen jälkeen toimivat (käyttäjä: "Kaikki toimii"). — **i**
+- [x] Käyttäjän hyväksyntä 3.12.2026
 
 ## Mittaustulokset
 
@@ -463,6 +463,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S2 testattu iPhonella ja hyväksytty; S3 aloitettu |
 | 3.12.2026 | S2 toteutettu ja testattu tietokoneella (syöttö, tunnistus, keskeytys, virheet, kaatumisen tunnistus, asetukset); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S1 hyväksytty; 24 h lasketaan kuitin lukemisesta (käyttäjän päätös) |
 | 3.12.2026 | S0 hyväksytty; S1 toteutettu tietokoneen tasolla (tila, kumoaminen, yhteenveto, 24 h tallennus, testit) |
