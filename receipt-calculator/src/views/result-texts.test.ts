@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addRow, calculationFromDraft, emptyCalculation, markRowChecked, setPurchaseDiscount, setShare, type Calculation, type Share } from '../state/calculation.ts';
 import { summarize } from '../state/summary.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
-import { groupLine, issueText, nextIssueRow, resultView, resumeText, rowDetail, rowName, summaryView } from './result-texts.ts';
+import { groupLine, issueCountText, issueText, resultView, resumeText, rowDetail, rowName, summaryView } from './result-texts.ts';
 
 function sample(printedTotalCents: number | null) {
   return calculationFromDraft(
@@ -21,16 +21,17 @@ function sample(printedTotalCents: number | null) {
 }
 
 describe('result texts', () => {
-  it('describes each row with what to check', () => {
+  it('describes each row briefly, without what to check (that is the mark and the editor)', () => {
     const calc = sample(400);
-    expect(calc.rows.map(rowDetail)).toEqual([
-      '0,456 kg × 1,99 € · Tarkista: tunnistus epävarma',
-      'alennus -0,50 € · pantti 0,10 €',
-      'pullonpalautus',
-      'Tarkista: nimi puuttuu',
-    ]);
+    expect(calc.rows.map(rowDetail)).toEqual(['0,456 kg × 1,99 €', 'alennus -0,50 € · pantti 0,10 €', 'pullonpalautus', '']);
     expect(rowName(calc.rows[3]!)).toBe('(nimetön rivi)');
-    expect(rowDetail(markRowChecked(calc, 'r1').rows[0]!)).toBe('0,456 kg × 1,99 €');
+  });
+
+  it('counts the rows to check next to the heading (VR-08)', () => {
+    const calc = sample(400);
+    expect(issueCountText(summarize(calc).rowsWithIssues)).toBe('2 tarkistettavaa');
+    expect(issueCountText(summarize(markRowChecked(calc, 'r1')).rowsWithIssues)).toBe('1 tarkistettava');
+    expect(issueCountText(0)).toBe('');
   });
 
   it('shows the difference to the printed total without changing anything (A5, VR-08)', () => {
@@ -42,16 +43,10 @@ describe('result texts', () => {
     expect(sample(450).rows.map((r) => r.totalCents)).toEqual([91, 249, -15, 100]);
   });
 
-  it('goes through the rows to check once each, in receipt order', () => {
+  it('tells in the editor why a row is marked', () => {
     const calc = sample(400);
-    const seen = new Set<string>();
-    const order: string[] = [];
-    for (let row = nextIssueRow(calc, seen); row !== null; row = nextIssueRow(calc, seen)) {
-      order.push(row.id);
-      seen.add(row.id);
-    }
-    expect(order).toEqual(['r1', 'r4']);
     expect(issueText(calc.rows[0]!)).toBe('Tarkista: tunnistus epävarma.');
+    expect(issueText(calc.rows[3]!)).toBe('Tarkista: nimi puuttuu.');
     expect(issueText(calc.rows[1]!)).toBe('');
   });
 

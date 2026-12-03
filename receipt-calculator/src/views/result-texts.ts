@@ -14,7 +14,10 @@ const ISSUE_TEXTS: Record<RowIssue, string> = {
 
 export const rowName = (row: CalcRow): string => (row.name.trim() === '' ? '(nimetön rivi)' : row.name);
 
-/** The line under a row: quantity, discount, deposit, bottle return and what to check. */
+/**
+ * The line under a row: quantity, discount, deposit, bottle return. What to check is shown
+ * by the row's mark and in the editor, not here (user feedback 3.12.2026: less text).
+ */
 export function rowDetail(row: CalcRow): string {
   const parts: string[] = [];
   if (row.type === 'bottle-return') parts.push('pullonpalautus');
@@ -22,9 +25,12 @@ export function rowDetail(row: CalcRow): string {
   if (quantity !== '') parts.push(row.unitPriceCents === null ? quantity : `${quantity} × ${formatCents(row.unitPriceCents)} €`);
   if (row.discountCents !== 0) parts.push(`alennus ${formatCents(row.discountCents)} €`);
   if (row.depositCents !== 0) parts.push(`pantti ${formatCents(row.depositCents)} €`);
-  const issues = rowIssues(row);
-  if (issues.length > 0) parts.push(`Tarkista: ${issues.map((i) => ISSUE_TEXTS[i]).join(', ')}`);
   return parts.join(' · ');
+}
+
+/** Next to the rows heading (VR-08): how many rows are marked to check; '' when none. */
+export function issueCountText(count: number): string {
+  return count === 0 ? '' : count === 1 ? '1 tarkistettava' : `${count} tarkistettavaa`;
 }
 
 /** "ke 12.34": the calculation is at most 24 h old, so the weekday is enough. */
@@ -67,11 +73,6 @@ export function summaryView(summary: CalculationSummary): SummaryView {
 export function issueText(row: CalcRow): string {
   const issues = rowIssues(row);
   return issues.length === 0 ? '' : `Tarkista: ${issues.map((i) => ISSUE_TEXTS[i]).join(', ')}.`;
-}
-
-/** The first row with an issue that has not been looked at in this pass. */
-export function nextIssueRow(calc: Calculation, seen: ReadonlySet<string>): CalcRow | null {
-  return calc.rows.find((row) => !seen.has(row.id) && rowIssues(row).length > 0) ?? null;
 }
 
 export function groupLine(calc: Calculation, rowIds: readonly string[]): string {

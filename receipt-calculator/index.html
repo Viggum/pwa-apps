@@ -57,17 +57,21 @@
       </section>
 
       <section id="view-review" class="stack" hidden>
-        <div class="buttons">
-          <button id="next-issue" type="button">Tarkista seuraava</button>
-          <button id="undo" type="button" class="secondary">Kumoa</button>
-          <button id="show-receipt" type="button" class="secondary">Näytä kuitti</button>
-        </div>
-
-        <h2 id="rows-heading">Ostosrivit</h2>
+        <h2 class="rows-heading"><span id="rows-heading">Ostosrivit</span><span id="rows-issues" class="issue-count"></span></h2>
         <div class="card">
           <ul id="review-rows" class="rows"></ul>
           <button id="add-row" type="button" class="secondary wide">+ Lisää rivi</button>
         </div>
+
+        <!-- The receipt as chosen, below the rows to compare them; in memory only while the app is open (TS-03, C5). -->
+        <details id="receipt-panel" class="card receipt-panel" hidden>
+          <summary id="receipt-summary">Näytä kuitti</summary>
+          <div class="receipt-bar">
+            <p id="receipt-status" class="muted"></p>
+            <button id="receipt-zoom" type="button" class="secondary">Suurenna</button>
+          </div>
+          <div id="receipt-pages" class="receipt-pages"></div>
+        </details>
 
         <h2>Alennukset</h2>
         <div class="card">
@@ -180,17 +184,6 @@
             <button id="amount-remove" type="button" class="danger"></button>
           </div>
         </form>
-      </dialog>
-
-      <!-- The receipt as chosen, kept in memory only while the app is open (TS-03, C5). -->
-      <dialog id="receipt-dialog" class="viewer" aria-labelledby="receipt-title">
-        <div class="viewer-bar">
-          <h3 id="receipt-title" tabindex="-1" autofocus>Kuitti</h3>
-          <button id="receipt-zoom" type="button" class="secondary">Suurenna</button>
-          <button id="receipt-close" type="button">Sulje</button>
-        </div>
-        <p id="receipt-status" class="muted"></p>
-        <div id="receipt-pages" class="viewer-pages"></div>
       </dialog>
 
       <div id="toast" class="toast" role="status" hidden>

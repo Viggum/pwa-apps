@@ -1,8 +1,9 @@
 /**
- * The review view (VR-06–VR-08): summary with the difference to the printed total, the
- * rows with what to check, the row editor, discounts, undo. Every change goes through the
- * pure state functions, is recorded for undo and saved at once (C5). Amounts are only
- * ever what the user typed; nothing is recomputed to match the total.
+ * The review view (VR-06–VR-08): the rows (rows to check marked, their count next to the
+ * heading), the receipt below them, the row editor, discounts, the sums. Every change
+ * goes through the pure state functions and is saved at once (C5); deleting a row and the
+ * quick actions can be undone from the toast. Amounts are only ever what the user typed;
+ * nothing is recomputed to match the total.
  */
 import type { AppStore } from '../../../shared/pwa/app-storage.ts';
 import { isPdf } from '../../../shared/receipt-browser/recognition/pdf.ts';
@@ -28,7 +29,7 @@ import { rowIssues, summarize } from '../state/summary.ts';
 import { clearCalculation, saveCalculation } from '../storage/calculation-store.ts';
 import { byId, element } from './dom.ts';
 import { centsInput, parseEuroCents } from './input-parse.ts';
-import { groupLine, issueText, nextIssueRow, resultView, rowDetail, rowName, summaryView } from './result-texts.ts';
+import { groupLine, issueCountText, issueText, resultView, rowDetail, rowName, summaryView } from './result-texts.ts';
 import { emptyRowForm, parseRowForm, quantityHint, rowFormValues, type RowField, type RowFormValues } from './row-form.ts';
 
 export interface ReviewOptions {
@@ -63,9 +64,8 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     sumDifferenceLine: byId('sum-difference-line'),
     sumDifference: byId('sum-difference'),
     sumNote: byId('sum-note'),
-    nextIssue: byId<HTMLButtonElement>('next-issue'),
-    undo: byId<HTMLButtonElement>('undo'),
     rowsHeading: byId('rows-heading'),
+    rowsIssues: byId('rows-issues'),
     rows: byId('review-rows'),
     addRow: byId<HTMLButtonElement>('add-row'),
     discounts: byId('review-discounts'),
@@ -98,18 +98,17 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     toast: byId('toast'),
     toastText: byId('toast-text'),
     toastUndo: byId<HTMLButtonElement>('toast-undo'),
-    showReceipt: byId<HTMLButtonElement>('show-receipt'),
     resultHeadline: byId('result-headline'),
     resultDetail: byId('result-detail'),
     allFull: byId<HTMLButtonElement>('all-full'),
     allHalf: byId<HTMLButtonElement>('all-half'),
     resetShares: byId<HTMLButtonElement>('reset-shares'),
     clearCalculation: byId<HTMLButtonElement>('clear-calculation'),
-    receiptDialog: byId<HTMLDialogElement>('receipt-dialog'),
+    receiptPanel: byId<HTMLDetailsElement>('receipt-panel'),
+    receiptSummary: byId('receipt-summary'),
     receiptStatus: byId('receipt-status'),
     receiptPages: byId('receipt-pages'),
     receiptZoom: byId<HTMLButtonElement>('receipt-zoom'),
-    receiptClose: byId<HTMLButtonElement>('receipt-close'),
   };
 
   let history: History | null = null;
@@ -118,8 +117,6 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
   let stored = false;
   /** Row being edited; null when adding a new row. */
   let editingId: string | null = null;
-  /** Rows looked at in this "Tarkista seuraava" pass, or null when not in a pass. */
-  let pass: Set<string> | null = null;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   /** The receipt as chosen, in memory only while the app is open (TS-03); null when not available. */
   let receiptFile: File | null = null;
@@ -175,11 +172,8 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     ui.sumDifferenceLine.className = `summary-line difference ${view.state}`;
     ui.sumNote.textContent = view.note;
 
-    const issues = summary.rowsWithIssues;
-    ui.nextIssue.hidden = issues === 0;
-    ui.nextIssue.textContent = `Tarkista seuraava (${issues})`;
-    ui.undo.disabled = !canUndo(history!);
     ui.rowsHeading.textContent = `Ostosrivit (${calc.rows.length})`;
+    ui.rowsIssues.textContent = issueCountText(summary.rowsWithIssues);
 
     ui.rows.replaceChildren(
       ...(calc.rows.length === 0
@@ -221,10 +215,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
 
   /** A row: the trash toggle (not the friend's), the row itself (tap to edit), the ½ toggle (VR-09). */
   function rowItem(row: CalcRow): HTMLLIElement {
-    const li = tappable(rowName(row), `${formatCents(row.totalCents)} €`, rowDetail(row), rowIssues(row).length > 0, () => {
-      pass = null;
-      openRow(row.id);
-    });
+    const li = tappable(rowName(row), `${formatCents(row.totalCents)} €`, rowDetail(row), rowIssues(row).length > 0, () => openRow(row.id));
     li.dataset.rowId = row.id;
     li.dataset.share = row.share;
     li.classList.add('split-row');
@@ -250,18 +241,19 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     return li;
   }
 
-  /** Turns "none" or "half" on, or back to the default "full" (VR-09); undoable from the toast (VR-12). */
+  /**
+   * Turns "none" or "half" on, or back to the default "full" (VR-09). Tapping again is the
+   * undo (VR-12), so no toast (user feedback 3.12.2026: less text).
+   */
   function toggleShare(id: string, share: Exclude<Share, 'full'>): void {
     const row = present().rows.find((r) => r.id === id);
     if (row === undefined) return;
     const next: Share = row.share === share ? 'full' : share;
-    if (!tryApply(() => setShare(present(), id, next))) return;
-    if (next === 'none') showToast(`Ei kaverille: ${rowName(row)}`);
-    else if (next === 'half') showToast(`Puoliksi: ${rowName(row)}`);
-    else hideToast();
+    hideToast();
+    tryApply(() => setShare(present(), id, next));
   }
 
-  // ---- Toast with undo (VR-12) ----
+  // ---- Toast with undo: deleting a row and the quick actions ----
 
   function showToast(text: string, undoable = true): void {
     ui.toastText.textContent = text;
@@ -321,7 +313,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     editingId = id;
     const row = id === null ? null : (present().rows.find((r) => r.id === id) ?? null);
     if (id !== null && row === null) return;
-    ui.rowTitle.textContent = row === null ? 'Lisää rivi' : pass !== null ? 'Tarkista rivi' : 'Muokkaa riviä';
+    ui.rowTitle.textContent = row === null ? 'Lisää rivi' : 'Muokkaa riviä';
     ui.rowIssue.textContent = row === null ? '' : issueText(row);
     ui.rowDelete.hidden = row === null;
     fillForm(row === null ? emptyRowForm() : rowFormValues(row));
@@ -330,7 +322,6 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
   }
 
   function closeRow(): void {
-    pass = null;
     if (ui.rowDialog.open) ui.rowDialog.close();
   }
 
@@ -348,17 +339,6 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
       return;
     }
     const leftGroup = groupedRows(present()) < groupedBefore;
-    if (pass !== null) {
-      if (id !== null) pass.add(id);
-      const next = nextIssueRow(present(), pass);
-      if (next !== null) {
-        openRow(next.id);
-        return;
-      }
-      closeRow();
-      showToast('Tarkistettavat rivit käyty läpi.', false);
-      return;
-    }
     closeRow();
     if (leftGroup) showToast('Rivi poistui ryhmäalennuksesta, koska pullonpalautukselle ei jaeta alennusta.');
   }
@@ -369,11 +349,6 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
   });
   ui.rowForm.addEventListener('input', updateHint);
   ui.rowCancel.addEventListener('click', closeRow);
-  // Escape or the system back gesture. Not the 'close' event: it arrives later as a task and
-  // would end a pass that was started right after the previous editor closed.
-  ui.rowDialog.addEventListener('cancel', () => {
-    pass = null;
-  });
   ui.rowDelete.addEventListener('click', () => {
     const id = editingId;
     if (id === null) return;
@@ -383,29 +358,18 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     showToast(`Poistettu: ${name}`);
   });
 
-  ui.nextIssue.addEventListener('click', () => {
-    pass = new Set();
-    const next = nextIssueRow(present(), pass);
-    if (next !== null) openRow(next.id);
-  });
-  ui.addRow.addEventListener('click', () => {
-    pass = null;
-    openRow(null);
-  });
-  ui.undo.addEventListener('click', undoLast);
+  ui.addRow.addEventListener('click', () => openRow(null));
   ui.toastUndo.addEventListener('click', undoLast);
 
-  // ---- The receipt itself (user's decision 3.12.2026, C5) ----
+  // ---- The receipt itself, below the rows (user's decisions 3.12.2026, C5) ----
 
-  async function openReceipt(): Promise<void> {
+  async function showReceipt(): Promise<void> {
     const file = receiptFile;
     if (file === null) return;
-    hideToast();
-    ui.receiptPages.replaceChildren();
+    releaseReceiptView();
     ui.receiptPages.classList.remove('zoomed');
     ui.receiptZoom.textContent = 'Suurenna';
     ui.receiptStatus.textContent = '';
-    ui.receiptDialog.showModal();
     if (!isPdf(file)) {
       receiptUrl = URL.createObjectURL(file);
       const image = element('img');
@@ -437,7 +401,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     }
   }
 
-  /** Frees the picture or canvases as soon as the viewer closes. */
+  /** Frees the picture or canvases as soon as the receipt is folded away. */
   function releaseReceiptView(): void {
     receiptAbort?.abort();
     receiptAbort = null;
@@ -469,12 +433,12 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     onCleared(); // closes the view, which also drops the undo history (S1 note)
   });
 
-  ui.showReceipt.addEventListener('click', () => void openReceipt());
-  ui.receiptClose.addEventListener('click', () => {
-    releaseReceiptView(); // at once; the close event below (also Escape) arrives later
-    ui.receiptDialog.close();
+  // The toggle event arrives as a task; it follows the state the panel has by then.
+  ui.receiptPanel.addEventListener('toggle', () => {
+    ui.receiptSummary.textContent = ui.receiptPanel.open ? 'Piilota kuitti' : 'Näytä kuitti';
+    if (ui.receiptPanel.open) void showReceipt();
+    else releaseReceiptView();
   });
-  ui.receiptDialog.addEventListener('close', releaseReceiptView);
   ui.receiptZoom.addEventListener('click', () => {
     const zoomed = ui.receiptPages.classList.toggle('zoomed');
     ui.receiptZoom.textContent = zoomed ? 'Pienennä' : 'Suurenna';
@@ -580,7 +544,9 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     open(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean; file?: File | null } = {}): void {
       history = startHistory(calc);
       receiptFile = options.file ?? null;
-      ui.showReceipt.hidden = receiptFile === null;
+      ui.receiptPanel.open = false;
+      releaseReceiptView();
+      ui.receiptPanel.hidden = receiptFile === null;
       saved = true;
       stored = false;
       if (options.saveNow ?? true) persist();
@@ -592,7 +558,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     close(): void {
       closeRow();
       if (ui.amountDialog.open) ui.amountDialog.close();
-      if (ui.receiptDialog.open) ui.receiptDialog.close();
+      ui.receiptPanel.open = false;
       releaseReceiptView();
       hideToast();
       history = null;

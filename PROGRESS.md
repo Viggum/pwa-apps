@@ -455,6 +455,12 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] PWA- ja iOS-tarkistuslista (IMPLEMENTATION_PLAN, liite) Kuittilaskurille: base-polku, oma manifest (id, start_url, scope, standalone, kuvakkeet), apple-touch-icon ja otsikko, service worker omasta hakemistosta omalla scopella, välimuistit sovelluksen tunnisteella ja vain omien vanhojen poisto, ei kuvia/PDF:iä/blob:-osoitteita välimuistiin, mallien versioitu välimuisti koolla ja poistolla, localStorage-avaimet etuliitteellä (ei IndexedDB:tä), CSP ja WebAssembly testattu iPhonella (S2), textContent, portaalin asennusohje, kotinäytöltä testattu, päivityspolku testattu iPhonella (0.2.0 → 0.4.0). — **T**, osin **i**
 - [x] Katselmointi (code-reviewer): ei vakavia havaintoja. Korjattu: lukuaika vain kuvista (PDF alle sekunnin vääristi mediaania) ja koko odotusaika ilman ensimmäistä mallien latausta (EV-05); kaatuminen ja taustalla sulkeutuminen erikseen, hyväksymisehto "Kaatumisia: 0"; luvut ilman lopputulosta näkyvät ("kesken tai tuntematon"); virheteksti asetetaan vasta näkymän avautuessa (VoiceOver lukee ilmoituksen); lukuvaiheen teksti päivittyy vain vaiheen vaihtuessa (ei jatkuvaa luentaa); piilotettu tiedostokenttä `aria-hidden`; lopputestin ohjeeseen versiotarkistus, A5-esimerkki käsin ja tilastotekstin lähetys. — **T** (VoiceOver-kohdat vaativat iPhonen)
 - [x] Testit 611 läpi, tyyppitarkistus ja koonti onnistuvat; S3:n ja S4:n savutestit läpi katselmoinnin korjausten jälkeen (lukutilasto: "… onnistui 2. Kaatumisia: 0. Kuvan lukuaika …"). Versio 0.6.0. — **T**
+- [x] Käyttäjän palaute iPhonelta ennen lopputestiä (3.12.2026, suunnitelma C9 kohta 6), versio 0.7.0:
+  - "Tarkista: …" poistettu riviltä. Oranssi merkki ja otsikon vieressä "N tarkistettavaa"; syy näkyy rivin muokkauksessa.
+  - "Tarkista seuraava", "Kumoa" ja "Näytä kuitti" poistettu yläreunasta. Kuitti avautuu rivien alle ("Näytä kuitti" / "Piilota kuitti"), ja kuva tai sivut vapautetaan, kun kuitti piilotetaan tai näkymästä poistutaan.
+  - Jakopainikkeista ei enää näytetä ilmoitusta, koska uusi napautus perii valinnan (VR-12). Rivin poistosta ja pikatoiminnoista näytetään edelleen Kumoa-ilmoitus.
+  - Merkityt ja merkitsemättömät rivit ovat nyt linjassa: merkki piirretään reunaan siirtämättä sisältöä.
+  - Testit 612 läpi. Savutestit läpi iPhone-kokoisella näytöllä: rivit linjassa, kuitti rivien ja alennusten välissä, PDF piirtyy, kuvan blob-osoite vapautuu ja lukutilasto toimii. Kuvakaappaukset tarkistettu. — **T**
 - [ ] Lopputesti iPhonella (EV-04): vähintään 10 kuittia koko polku läpi ilman kesken luvun sulkeutumista; mukana PDF, kuvakaappaus ja valokuvia. Ohje: README, "Kuittilaskurin lopputesti".
 - [ ] Käyttäjän hyväksyntä käyttöön
 
@@ -519,6 +525,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S6:n käyttöliittymäpalaute (0.7.0): ei tarkistustekstejä riveillä, lukumäärä otsikon vieressä, yläreunan painikkeet pois, kuitti rivien alle; testattu tietokoneella |
 | 3.12.2026 | S4 hyväksytty, S5 siirretty käyttöönoton jälkeen; S6 toteutettu ja testattu tietokoneella (lukutilasto, saavutettavuus, siirtymät, README, tarkistuslista); odottaa lopputestiä iPhonella |
 | 3.12.2026 | S3 hyväksytty; S4 toteutettu ja testattu tietokoneella (jakopainikkeet riveillä, tulospalkki, pikatoiminnot); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S3 iPhonella toimiva; palautteesta: tyyppivalikko, summat alas, "Näytä kuitti" (C5 muutettu käyttäjän luvalla), versio 0.4.0 |
