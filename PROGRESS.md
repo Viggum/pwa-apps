@@ -256,6 +256,34 @@ Vertailu tietokoneeseen (sama koodi, ajo `pc-v6`):
 
 Avoinna: hylättyjen esikäsittelyvaihtoehtojen asetukset ovat yhä ydinkoodissa (mittaustyökalu käyttää niitä); karsinta V8:ssa, jos ratkaisu valitaan.
 
+### Tarkkuusanalyysi V6:n jälkeen (käyttäjän pyyntö 3.12.2026, ennen V7:ää)
+
+Kehitysjoukon valokuvat (7 kuittia, 30 riviä, ajo `pc-v6`; iPhonen tarkkuus sama). Virheellisiä vastausrivejä 9; kaikki oli merkitty tarkistettaviksi.
+
+| Syy | Rivejä | Vaikuttaa summaan | Esimerkki virhetyypistä |
+| --- | --- | --- | --- |
+| Tekstin paikannus ei löytänyt riviä | 0 | – | kaikki teksti löytyi tekstilaatikoista |
+| Jäsennin: hinnan perässä luettu ALV-koodi esti hinnan tunnistuksen | 1 | kyllä (hinta puuttui) | ALV-kirjain luettiin numeroksi |
+| Jäsennin: nimi omalla rivillään, määrä ja hinta seuraavalla rivillä (`1 @ hinta`), loppusumman arvo eri rivillä kuin otsikko | 1 (+1 ylimääräinen rivi) | kyllä (maksurivi tulkittiin tuotteeksi) | toinen kauppaketju kuin aiemmissa |
+| Merkkien luku: l ↔ 1 yksiköissä (ml, l, rl) | 3 | ei | |
+| Merkkien luku: suomen kirjain luettu vieraaksi merkiksi (ä → ã) | 1 | ei | |
+| Merkkien luku: yksittäinen merkki väärin tai alku puuttuu (rypistynyt kuitti) | 2 | ei | |
+| Haalistunut rivi: nimi lukukelvoton myös vastauksessa, hinta luettiin väärin | 1 | kyllä (hinta puuttui) | |
+
+Johtopäätökset: paikannus ei ole pullonkaula, joten isompi paikannusmalli ei ole perusteltu. 7/9 virhettä on nimissä ja hinta on oikein; 3/9 vaikuttaa summaan. Ehdotetut korjaukset (odottavat käyttäjän päätöstä): jäsentimen yleiset rivirakenteet, tunnistuksen merkistön rajaus suomen/ruotsin/englannin merkkeihin, yksikkösanojen korjaus numeron perässä, epävarmojen rivien toinen lukukerta vaihtoehtoisella rajauksella.
+
+Toteutus 3.12.2026 (päätös 0009, ehdotus): korjaukset 1–3 oletuksiksi, toinen lukukerta hylätty ja poistettu. Kehitysjoukko (**T**, ajo `pc-acc2`): valokuvat 26/30 riviä (oli 21/30), korjauksia 5 (oli 13), kuitit 0–1 korjauksella 6/7 (oli 3/7), merkintöjen kattavuus 4/4, väärät hälytykset 13/17, loppusumma täsmää 5/7; kuvakaappaukset 15/15; PDF 10/10. Aika ennallaan (mediaani 2,6 s tietokoneella), WebAssembly-muisti 132 Mt. Testit 467/467 (1 ohitettu), typecheck ja build läpi. Sovellusversio 0.3.0. iPhonella ajamatta.
+
+Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
+
+- Tärkeä: merkistön rajaus muutti à:n ä:ksi ja rikkoi määrärivit (`2 KPL à 1,04`) → à ja muut kuittimerkit sallittu, testi purusta jäsentimeen. **Korjattu.**
+- Yläosasta yhdistetty nimi ilman merkintää → uusi merkintä `name-from-header`. **Korjattu.**
+- ALV-koodisääntö liian laaja → `^[48]$`. **Korjattu.**
+- Toisen lukukerran vikoja ja ylläpitokuorma → poistettu kokonaan. **Korjattu.**
+- Työsäie hyväksyi tuntemattoman merkistöasetuksen → vain tunnetut arvot, testi. **Korjattu.**
+- Testeissä oli kehitysjoukon kuittien arvoja (pääagentin vuototarkistus) → korvattu keksityillä. **Korjattu.**
+- Jo ennestään ollut: ensimmäinen tuoterivi saattoi kadota hiljaa, jos hinta oli vähän sarakkeen vieressä (pääagentin löytö) → hinta hyväksytään merkinnällä `price-off-column`, testit. **Korjattu.**
+
 ### V7 Selaimen kuva–kielimalli (M3), rajattu kokeilu
 
 - [ ] Muistikoe pienimmällä mallilla iPhonella
@@ -321,6 +349,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | Tarkkuuskorjaukset toteutettu ja katselmoitu: valokuvat 21/30 → 26/30 riviä, kuitit 0–1 korj. 3/7 → 6/7, aika ennallaan; päätös 0009 (ehdotus); versio 0.3.0; iPhone-tarkistus odottaa |
+| 3.12.2026 | Tarkkuustyö ennen V7:ää aloitettu (käyttäjän päätös): virheanalyysi tehty, korjaukset 1–4 delegoitu ocr-specialistille |
 | 3.12.2026 | V6 hyväksytty; päätös 0008 hyväksytty |
 | 3.12.2026 | V6 iPhone-testi valmis: 16 kuittia × 3 (48 ajoa), ei kaatumisia; kuvat mediaani 4,1 s ja tarkkuus sama kuin tietokoneella, PDF:t täsmälleen samat |
 | 3.12.2026 | V6 iPhone-testi: 13 kuvakuittia × 3, ei kaatumisia, mediaani 4,1 s, tarkkuus sama kuin tietokoneella; PDF:t ajamatta |

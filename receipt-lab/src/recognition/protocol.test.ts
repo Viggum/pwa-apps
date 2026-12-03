@@ -29,6 +29,17 @@ describe('isRecognitionSettings', () => {
     expect(isRecognitionSettings({ paddle: { db: 1 } })).toBe(false);
     expect(isRecognitionSettings({ paddle: [] })).toBe(false);
   });
+
+  it('accepts only the known values of text options', () => {
+    expect(isRecognitionSettings({ paddle: { charset: 'receipt' } })).toBe(true);
+    expect(isRecognitionSettings({ paddle: { charset: 'all' } })).toBe(true);
+    expect(isRecognitionSettings({ paddle: { charset: 'latin' } })).toBe(false);
+    expect(isRecognitionSettings({ paddle: { charset: '' } })).toBe(false);
+    expect(isRecognitionSettings({ paddle: { deskew: 'image' } })).toBe(true);
+    expect(isRecognitionSettings({ paddle: { deskew: 'sideways' } })).toBe(false);
+    expect(isRecognitionSettings({ paddle: { boxConfidence: 'max' } })).toBe(false);
+    expect(isRecognitionSettings({ prepare: { resample: 'nearest' } })).toBe(false);
+  });
 });
 
 describe('isRecognizeRequest', () => {

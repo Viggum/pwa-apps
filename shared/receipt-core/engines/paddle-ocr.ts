@@ -31,7 +31,19 @@ import {
   type DetSizeLimits,
   type StripBox,
 } from './paddle-det.ts';
-import { ctcClasses, ctcDecode, cropGeometry, fillRecTensor, recContentWidth, REC_HEIGHT, REC_MAX_WIDTH, type DecodedText } from './paddle-rec.ts';
+import {
+  classFilter,
+  ctcClasses,
+  ctcDecode,
+  cropGeometry,
+  fillRecTensor,
+  RECEIPT_CHARSET,
+  recContentWidth,
+  REC_HEIGHT,
+  REC_MAX_WIDTH,
+  type ClassFilter,
+  type DecodedText,
+} from './paddle-rec.ts';
 
 type OrtModule = typeof Ort;
 
@@ -99,6 +111,11 @@ export interface PaddleOptions {
    * the lowest one flagged all wrong dev rows (see ValidationOptions.minConfidence).
    */
   boxConfidence: 'mean' | 'min';
+  /**
+   * Characters the recognition may output: `receipt` = Finnish, Swedish and English
+   * receipt characters (RECEIPT_CHARSET), `all` = the whole model dictionary.
+   */
+  charset: 'receipt' | 'all';
 }
 
 /**
@@ -126,12 +143,15 @@ export const DEFAULT_PADDLE_OPTIONS: PaddleOptions = {
   cpuArena: true,
   minTextConfidence: 0.5,
   boxConfidence: 'min',
+  charset: 'receipt',
 };
 
 interface Loaded {
   det: Ort.InferenceSession;
   rec: Ort.InferenceSession;
   classes: string[];
+  /** Restriction to the charset; null = all classes. */
+  filter: ClassFilter | null;
 }
 
 /** Text area margin around the quick-pass boxes, in median box heights. */
@@ -225,13 +245,14 @@ export function createPaddleEngine(
         await det.release();
         throw err;
       }
-      loaded = { det, rec, classes: ctcClasses(models.dictionary) };
+      const classes = ctcClasses(models.dictionary);
+      loaded = { det, rec, classes, filter: options.charset === 'receipt' ? classFilter(classes, RECEIPT_CHARSET) : null };
       call.onProgress?.({ stage: 'load', fraction: 1 });
     },
 
     async recognize(input: RasterImage, call: EngineCallOptions = {}): Promise<RecognitionResult> {
       if (!loaded) throw new Error('M1 engine is not loaded.');
-      const { det, rec, classes } = loaded;
+      const { det, rec, classes, filter } = loaded;
       const { signal, onProgress } = call;
       signal?.throwIfAborted();
 
@@ -289,7 +310,7 @@ export function createPaddleEngine(
         }
         const probs = output.data as Float32Array;
         batch.forEach((s, slot) => {
-          texts[s.index] = ctcDecode(probs, slot * steps * classCount, steps, classes);
+          texts[s.index] = ctcDecode(probs, slot * steps * classCount, steps, classes, filter);
         });
         output.dispose();
         onProgress?.({ stage: 'recognize', fraction: Math.min(1, (from + batch.length) / order.length) });

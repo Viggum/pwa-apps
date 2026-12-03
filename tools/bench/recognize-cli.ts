@@ -62,7 +62,7 @@ const USAGE = `Käyttö: node tools/bench/recognize-cli.ts --method M1|M2|M4|M5 
   Kuva (M1, M2): [--max-side <px>] [--min-short-side <px>] [--max-pixels <px>] [--resample area|bilinear] [--sharpen <0–3>] [--gray on|off] [--contrast on|off] [--contrast-clip <0–0,2>] [--binarize on|off]
   M1: [--det-max-side <px, 0 = ei rajaa>] [--det-max-pixels <px, 0 = ei rajaa>] [--det-max-width <px, 0 = ei rajaa>] [--strip-height <px, 0 = ei suikaleita>] [--strip-overlap <px>]
       [--deskew off|boxes|image] [--auto-crop on|off] [--rotate-tall on|off] [--mem-pattern on|off] [--cpu-arena on|off]
-      [--box-confidence mean|min] [--unclip <1–4>] [--rec-min-width <px>] [--rec-batch <n>]
+      [--box-confidence mean|min] [--charset receipt|all] [--unclip <1–4>] [--rec-min-width <px>] [--rec-batch <n>]
   M2: [--psm <n>] [--dpi <n>]
   npm run recognize -- --method M1 --run m1-v5 --set dev`;
 
@@ -136,6 +136,7 @@ function parseOptions(argv: readonly string[]): Options {
     else if (a === '--mem-pattern') paddle.memoryPattern = onOff();
     else if (a === '--cpu-arena') paddle.cpuArena = onOff();
     else if (a === '--box-confidence') paddle.boxConfidence = choice(['mean', 'min'] as const);
+    else if (a === '--charset') paddle.charset = choice(['receipt', 'all'] as const);
     else if (a === '--unclip') {
       const v = value();
       if (!/^\d(?:\.\d{1,2})?$/.test(v) || Number(v) < 1 || Number(v) > 4) throw new BenchError(`Virheellinen --unclip "${v}" (1–4).`);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Quad } from '../types.ts';
 import { createRaster } from '../preprocess/image.ts';
-import { cropGeometry, ctcClasses, ctcDecode, fillRecTensor, parseCharacterDict, recContentWidth, REC_HEIGHT } from './paddle-rec.ts';
+import { classFilter, cropGeometry, ctcClasses, ctcDecode, RECEIPT_CHARSET, fillRecTensor, parseCharacterDict, recContentWidth, REC_HEIGHT } from './paddle-rec.ts';
 
 const rect = (x0: number, y0: number, x1: number, y1: number): Quad => [
   { x: x0, y: y0 },
@@ -94,5 +94,45 @@ describe('fillRecTensor', () => {
     expect(t[base + 95]).toBeCloseTo(-1);
     expect(t[base + 96]).toBe(0); // padding
     expect(t.subarray(0, base).every((v) => v === 0)).toBe(true); // slot 0 untouched
+  });
+});
+
+describe('charset restriction', () => {
+  /** One step per entry: class probabilities given as [class index, probability] pairs. */
+  function decode(classes: string[], steps: [number, number][][], charset: string | null) {
+    const probs = new Float32Array(steps.length * classes.length);
+    steps.forEach((step, t) => step.forEach(([c, p]) => (probs[t * classes.length + c] = p)));
+    return ctcDecode(probs, 0, steps.length, classes, charset === null ? null : classFilter(classes, charset));
+  }
+
+  it('reads a foreign accented letter as the allowed letter with a mark on the same base', () => {
+    const classes = ctcClasses(['a', 'ã', 'ä', 'å', 'x']); // ['', a, ã, ä, å, x, ' ']
+    // ã wins, then plain a, then ä: the mark was seen, so ä (not a) is read.
+    const step: [number, number][] = [[2, 0.5], [1, 0.3], [3, 0.15], [4, 0.05]];
+    expect(decode(classes, [step], null).text).toBe('ã');
+    const out = decode(classes, [step], 'aäåx');
+    expect(out.text).toBe('ä');
+    expect(out.confidence).toBeCloseTo(0.15, 5);
+  });
+
+  it('falls back to the best allowed character otherwise, never to the blank', () => {
+    const classes = ctcClasses(['o', 'ø', '•', 'x']); // ['', o, ø, •, x, ' ']
+    expect(decode(classes, [[[3, 0.6], [0, 0.3], [4, 0.1]]], 'ox').text).toBe('x');
+    expect(decode(classes, [[[2, 0.7], [1, 0.2], [0, 0.1]]], 'ox').text).toBe('o'); // ø has no mark in NFD
+  });
+
+  it('keeps allowed text unchanged and merges substituted repeats', () => {
+    const classes = ctcClasses(['a', 'ã', 'ä']);
+    expect(decode(classes, [[[1, 0.9]], [[2, 0.6], [3, 0.3]], [[2, 0.6], [3, 0.3]], [[1, 0.9]]], 'aä').text).toBe('aäa');
+  });
+
+  it('reads nothing when no character is allowed', () => {
+    const classes = ctcClasses(['ã']);
+    expect(decode(classes, [[[1, 0.9]]], '').text).toBe('');
+  });
+
+  it('allows Finnish, Swedish and English receipt characters only', () => {
+    for (const c of 'AZaz09ÅÄÖåäöŠšŽžÉéÜüàÀ€−×%,.-*/’®') expect(RECEIPT_CHARSET).toContain(c);
+    for (const c of 'ãâáõôñçøß•·—²µ') expect(RECEIPT_CHARSET).not.toContain(c);
   });
 });

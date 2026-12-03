@@ -40,6 +40,71 @@ export function ctcClasses(dictionary: readonly string[]): string[] {
   return ['', ...dictionary, ' '];
 }
 
+/**
+ * Characters of Finnish, Swedish and English receipts. The latin model knows over 800
+ * characters, and a worn or crumpled print is easily read as a foreign look-alike
+ * (ä as ã). Kept:
+ * - digits and the English alphabet;
+ * - å ä ö (Finnish, Swedish), š ž (Finnish loanword letters), é è ü (product names:
+ *   café, crème, müsli), and à (quantity lines "2 KPL à 1,04");
+ * - the printable ASCII punctuation, € − × ° % (currency, minus sign, the multiplication
+ *   sign of quantity lines, degrees), apostrophes and quotes (’ ‘ ´ “ ” „ « »),
+ *   ® ™ © ½ and the ellipsis, which appear in product names.
+ * Left out on purpose, since the model's version could break an amount or a quantity
+ * line: other dashes (— ‒ ― ‐ ‑; a minus sign must stay one of - − – for the parser),
+ * the middle dot, low comma and primes (decimal separators), superscript digits, µ and
+ * the other accented letters (look-alikes of the letters above). They are read as the
+ * most probable allowed character instead (see classFilter).
+ */
+export const RECEIPT_CHARSET =
+  '0123456789' +
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' +
+  'ÅÄÖåäöŠšŽžÉéÈèÜüÀà' +
+  ' !"#$%&\'()*+,-./:;<=>?@[\]^_`{|}~' +
+  '€−×°' +
+  '’‘´“”„«»®™©½…';
+
+/**
+ * Letters a foreign accented letter may be read as (the Finnish and Swedish letters and
+ * the loanword letters). Not à: on a receipt a mark over an a is almost always ä or å.
+ */
+export const RECEIPT_SUBSTITUTE_LETTERS = 'ÅÄÖåäöŠšŽžÉéÈèÜü';
+
+/** Restriction of the CTC classes to a charset (classFilter). */
+export interface ClassFilter {
+  /** 1 for the blank and every class whose character is in the charset, 0 otherwise. */
+  allowed: Uint8Array;
+  /**
+   * For a class outside the charset: the allowed classes it is read as. An accented
+   * letter goes to the substitute letters with a mark on the same base letter (ã, â →
+   * ä, å; õ → ö), since the mark was seen; anything else to every allowed class (empty list).
+   */
+  substitutes: readonly (readonly number[])[];
+}
+
+const baseLetter = (c: string): string => c.normalize('NFD').replace(/\p{M}+/gu, '');
+const hasMark = (c: string): boolean => /\p{M}/u.test(c.normalize('NFD'));
+
+/**
+ * Builds the class filter of `charset`; `substituteLetters` (a subset of it) are the
+ * accented letters that foreign accented letters may become. The dictionary may list a
+ * character twice; both are kept.
+ */
+export function classFilter(classes: readonly string[], charset: string, substituteLetters: string = RECEIPT_SUBSTITUTE_LETTERS): ClassFilter {
+  const set = new Set(charset);
+  const targets = new Set(substituteLetters);
+  const allowed = Uint8Array.from(classes, (c, i) => (i === 0 || set.has(c) ? 1 : 0));
+  const marked = new Map<string, number[]>();
+  classes.forEach((c, i) => {
+    if (allowed[i] === 1 && i > 0 && targets.has(c) && hasMark(c)) {
+      const base = baseLetter(c);
+      marked.set(base, [...(marked.get(base) ?? []), i]);
+    }
+  });
+  const substitutes = classes.map((c, i) => (allowed[i] === 1 || !hasMark(c) ? [] : (marked.get(baseLetter(c)) ?? [])));
+  return { allowed, substitutes };
+}
+
 export interface CropGeometry {
   /** Corners of the strip in the image: origin, along the text, across the text. */
   origin: Point;
@@ -147,8 +212,18 @@ export interface DecodedText {
 /**
  * Greedy CTC decoding of one sequence: the best class per time step, repeats merged,
  * blanks (class 0) removed. `probs` holds `steps × classes.length` values from `offset`.
+ * With a `filter` (classFilter), a step whose best class is a character outside the
+ * charset takes the most probable of its substitutes instead (a character was seen
+ * there, so the blank is not an option); its own probability is reported. Ties go to
+ * the lower class index, so the result is deterministic.
  */
-export function ctcDecode(probs: Float32Array, offset: number, steps: number, classes: readonly string[]): DecodedText {
+export function ctcDecode(
+  probs: Float32Array,
+  offset: number,
+  steps: number,
+  classes: readonly string[],
+  filter: ClassFilter | null = null,
+): DecodedText {
   const n = classes.length;
   let text = '';
   let sum = 0;
@@ -165,6 +240,28 @@ export function ctcDecode(probs: Float32Array, offset: number, steps: number, cl
         bestP = p;
         best = c;
       }
+    }
+    if (filter !== null && filter.allowed[best] === 0) {
+      const substitutes = filter.substitutes[best] ?? [];
+      bestP = -1;
+      if (substitutes.length > 0) {
+        for (const c of substitutes) {
+          const p = probs[row + c]!;
+          if (p > bestP) {
+            bestP = p;
+            best = c;
+          }
+        }
+      } else {
+        for (let c = 1; c < n; c++) {
+          const p = probs[row + c]!;
+          if (filter.allowed[c] === 1 && p > bestP) {
+            bestP = p;
+            best = c;
+          }
+        }
+      }
+      if (bestP < 0) best = 0; // no allowed character at all: nothing is read here
     }
     if (best !== 0 && best !== previous) {
       text += classes[best]!;

@@ -70,7 +70,18 @@ export type WorkerResponse =
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Overrides must name known options with the type of their default value. */
+/**
+ * Allowed values of the text options. A text option missing here accepts nothing, so a
+ * new one must be listed before the worker takes it.
+ */
+const CHOICES: Readonly<Record<string, readonly string[]>> = {
+  resample: ['area', 'bilinear'] satisfies readonly PrepareOptions['resample'][],
+  deskew: ['off', 'boxes', 'image'] satisfies readonly PaddleOptions['deskew'][],
+  boxConfidence: ['mean', 'min'] satisfies readonly PaddleOptions['boxConfidence'][],
+  charset: ['receipt', 'all'] satisfies readonly PaddleOptions['charset'][],
+};
+
+/** Overrides must name known options with the type of their default value; text options one of CHOICES. */
 function validOverrides(value: unknown, defaults: object): boolean {
   if (value === undefined) return true;
   if (!isRecord(value)) return false;
@@ -80,6 +91,7 @@ function validOverrides(value: unknown, defaults: object): boolean {
     const d = base[key];
     if (isRecord(d)) return validOverrides(v, d);
     if (typeof d === 'number') return isFiniteNumber(v);
+    if (typeof d === 'string') return typeof v === 'string' && (CHOICES[key]?.includes(v) ?? false);
     return typeof v === typeof d;
   });
 }

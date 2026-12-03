@@ -476,3 +476,131 @@ YHTEENSÄ 2,40`));
     expect(rows(d)).toEqual([item('Kahvisuodatin', 240, { quantity: 2, unit: 'pcs', unitPriceCents: 120 })]);
   });
 });
+
+describe('row structures after V6 (invented values)', () => {
+  it('reads a price followed by a VAT code read as a digit', () => {
+    const d = draftFromBoxes(printed(`TUOTE KOLMONEN            13,47 4
+TUOTE NELONEN              2,08 B
+YHTEENSÄ                  15,55`));
+    expect(rows(d)).toEqual([item('TUOTE KOLMONEN', 1347), item('TUOTE NELONEN', 208)]);
+  });
+
+  it('takes only 4 and 8 (A and B misread) as VAT codes after a price', () => {
+    const d = draftFromBoxes(printed(`TUOTE KOLMONEN            13,47 7
+TUOTE NELONEN              2,08 8
+YHTEENSÄ                  15,55`));
+    expect(rows(d)).toEqual([item('TUOTE KOLMONEN 13,47 7', 0, { flags: ['missing-price'] }), item('TUOTE NELONEN', 208)]);
+  });
+
+  it('keeps a lone digit line of pasted text', () => {
+    const d = draftFromBoxes(pasted('Tuote viitonen\n4\n6,13\nYHTEENSÄ 6,13'));
+    expect(d.printedTotalCents).toBe(613);
+    expect(rows(d)).toHaveLength(1);
+  });
+
+  it('joins a name without a price to the quantity line with the row total, also as the first item', () => {
+    const d = draftFromBoxes(printed(`ESIMERKKIKAUPPA
+KUITTI
+LAATIKKO ISO
+1 @ 6.17                   6.17
+KORI PIENI
+2 x 1.04                   2.08
+Tuotteita kpl: 3
+YHTEENSÄ                   8.25`));
+    expect(rows(d)).toEqual([
+      // Taken from before the item region: it could be header text, so it is flagged.
+      item('LAATIKKO ISO', 617, { quantity: 1, unit: 'pcs', unitPriceCents: 617, flags: ['name-from-header'] }),
+      item('KORI PIENI', 208, { quantity: 2, unit: 'pcs', unitPriceCents: 104 }),
+    ]);
+    expect(d.printedTotalCents).toBe(825);
+  });
+
+  it('takes the total from the next line when its label has no amount; payment lines after it are not items', () => {
+    const d = draftFromBoxes(printed(`TUOTE KUUTONEN             5.31
+Yhteensä
+                           5.31
+VISA                       5.31`));
+    expect(rows(d)).toEqual([item('TUOTE KUUTONEN', 531)]);
+    expect(d.printedTotalCents).toBe(531);
+    expect(d.warnings).not.toContain('total-not-found');
+  });
+
+  it('does not take a total from a later line with text', () => {
+    const d = draftFromBoxes(printed(`TUOTE SEITSEMÄN            5.31
+Yhteensä
+VISA                       5.31`));
+    expect(d.printedTotalCents).toBeNull();
+  });
+});
+
+describe('unit misreads in names (invented values)', () => {
+  it('corrects names of priced rows only, never prices or quantities', () => {
+    const d = draftFromBoxes(printed(`SAIPPUA 85m1               3,27
+JUOMA 1,51
+TALOUSPAPERI 12r1          4,63
+YHTEENSÄ                   7,90`));
+    expect(rows(d).map((r) => [r.name, r.totalCents])).toEqual([
+      ['SAIPPUA 85ml', 327],
+      ['JUOMA 1,51', 0],
+      ['TALOUSPAPERI 12rl', 463],
+    ]);
+  });
+});
+
+describe('prices beside the price column (invented values)', () => {
+  it('keeps a first item whose price is a little left of the column, flagged', () => {
+    const d = draftFromBoxes(printed(`SAIPPUA                  3,27
+TALOUSPAPERI               4,63
+YHTEENSÄ                   7,90`));
+    expect(rows(d)).toEqual([item('SAIPPUA', 327, { flags: ['price-off-column'] }), item('TALOUSPAPERI', 463)]);
+  });
+
+  it('flags the same offset on a later row, and a price a little right of the column', () => {
+    const d = draftFromBoxes(printed(`TALOUSPAPERI               4,63
+SAIPPUA                  3,27
+KYNTTILÄ                     1,15
+YHTEENSÄ                   9,05`));
+    expect(rows(d)).toEqual([
+      item('TALOUSPAPERI', 463),
+      item('SAIPPUA', 327, { flags: ['price-off-column'] }),
+      item('KYNTTILÄ', 115, { flags: ['price-off-column'] }),
+    ]);
+  });
+
+  it('keeps a number far from the column in the name', () => {
+    const d = draftFromBoxes(printed(`TALOUSPAPERI               4,63
+SAIPPUA 3,27
+KYNTTILÄ                   1,15
+YHTEENSÄ                   9,05`));
+    expect(rows(d)[1]).toEqual(item('SAIPPUA 3,27', 0, { flags: ['missing-price'] }));
+  });
+
+  it('keeps a first line with an unreadable price at the column as a flagged row, not as header', () => {
+    const d = draftFromBoxes(printed(`ESIMERKKIKAUPPA
+SAIPPUA                    3,27 7
+TALOUSPAPERI               4,63
+KYNTTILÄ                   1,15
+YHTEENSÄ                   9,05`));
+    expect(rows(d)).toEqual([item('SAIPPUA 3,27 7', 0, { flags: ['missing-price'] }), item('TALOUSPAPERI', 463), item('KYNTTILÄ', 115)]);
+  });
+
+  it('leaves header lines with a time or a number far from the column in the header', () => {
+    const d = draftFromBoxes(printed(`ESIMERKKIKAUPPA
+KASSA 4 KLO 16.50 1.2.2030
+Aukioloaika 9,15
+TALOUSPAPERI               4,63
+YHTEENSÄ                   4,63`));
+    expect(rows(d)).toEqual([item('TALOUSPAPERI', 463)]);
+  });
+});
+
+describe('quantity lines with à', () => {
+  it('reads "2 KPL à 1,04" and "2 à 1,04" as quantity lines', () => {
+    for (const q of ['2 KPL à 1,04', '2 à 1,04']) {
+      const d = draftFromBoxes(printed(`KUVITELTU MEHU             2,08
+${q}
+YHTEENSÄ                   2,08`));
+      expect(rows(d)).toEqual([item('KUVITELTU MEHU', 208, { quantity: 2, unit: 'pcs', unitPriceCents: 104 })]);
+    }
+  });
+});

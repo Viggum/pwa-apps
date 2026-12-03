@@ -37,6 +37,14 @@ export const ROW_FLAGS = [
    * recognition. Set on that row and on the item above it, which the discount belongs to.
    */
   'unsigned-discount',
+  /** The price is beside the column of the other prices (a few characters off); check it. */
+  'price-off-column',
+  /**
+   * The name came from the line above the first item, before the item region began
+   * (a name printed without a price, its quantity and total on the next line). That
+   * line may be header text instead, e.g. the seller's name.
+   */
+  'name-from-header',
 ] as const;
 export type RowFlag = (typeof ROW_FLAGS)[number];
 

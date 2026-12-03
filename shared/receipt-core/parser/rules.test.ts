@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileRules,
+  correctName,
   DEFAULT_RULES,
   detectChain,
   extendedPriceCents,
@@ -114,5 +115,22 @@ describe('compileRules', () => {
     const data = structuredClone(rulesJson) as unknown as RulesData;
     delete (data.keywords as Partial<RulesData['keywords']>).total;
     expect(() => compileRules(data)).toThrow(/total/);
+  });
+});
+
+describe('correctName (invented names)', () => {
+  it.each([
+    ['Saippua 85m1 Mint', 'Saippua 85ml Mint'],
+    ['Siirappi 4d1', 'Siirappi 4dl'],
+    ['Viini 75cI', 'Viini 75cl'],
+    ['MEHU 33C1', 'MEHU 33CL'],
+    ['Talouspaperi 12r1', 'Talouspaperi 12rl'],
+    ['Juoma Kirsikka 1,51', 'Juoma Kirsikka 1,5l'],
+  ])('%s -> %s', (name, fixed) => {
+    expect(correctName(name)).toBe(fixed);
+  });
+
+  it.each(['Juoma 1,51 Kirsikka', 'Tuote 12', 'Vitamiini B12', 'Paristo AA 4', 'Juoma 0,75l', 'Mehu 1'])('leaves %s alone', (name) => {
+    expect(correctName(name)).toBe(name);
   });
 });

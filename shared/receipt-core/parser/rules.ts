@@ -10,16 +10,18 @@ export interface RulesData {
   money: string;
   digitCorrections: Record<string, string>;
   trailingCodes: string;
+  trailingCodeMisreads: string;
   unitTokens: string;
   currencyTokens: string;
   separator: string;
+  nameCorrections: { pattern: string; replacement: string; lastTokenOnly: boolean }[];
   quantity: { unit: QuantityUnit; pattern: string }[];
   keywords: Record<KeywordClass, string>;
   chains: { name: string; pattern: string }[];
 }
 
 export const KEYWORD_CLASSES = [
-  'total', 'payment', 'vat', 'rounding', 'deposit', 'bottleReturn', 'purchaseDiscount', 'groupHeader', 'discount',
+  'total', 'payment', 'vat', 'rounding', 'deposit', 'bottleReturn', 'purchaseDiscount', 'groupHeader', 'discount', 'itemCount',
 ] as const;
 export type KeywordClass = (typeof KEYWORD_CLASSES)[number];
 
@@ -28,10 +30,14 @@ export interface Rules {
   digitCorrections: ReadonlyMap<string, string>;
   /** VAT codes printed after a price (case-sensitive: "1,23 B"). */
   trailingCodes: RegExp;
+  /** A VAT code read as a digit ("1,23 4"); accepted only directly after a price. */
+  trailingCodeMisreads: RegExp;
   /** Units ("0,25 l"): a number before a unit is never a price. */
   unitTokens: RegExp;
   currencyTokens: RegExp;
   separator: RegExp;
+  /** Misread units in item names ("75m1" -> "75ml"), whole tokens, case-sensitive. */
+  nameCorrections: { pattern: RegExp; replacement: string; lastTokenOnly: boolean }[];
   quantity: { unit: QuantityUnit; pattern: RegExp }[];
   keywords: Record<KeywordClass, RegExp>;
   chains: { name: string; pattern: RegExp }[];
@@ -51,9 +57,11 @@ export function compileRules(data: RulesData): Rules {
     money: new RegExp(data.money, 'u'),
     digitCorrections: new Map(Object.entries(data.digitCorrections)),
     trailingCodes: new RegExp(data.trailingCodes, 'u'),
+    trailingCodeMisreads: new RegExp(data.trailingCodeMisreads, 'u'),
     unitTokens: re(data.unitTokens),
     currencyTokens: re(data.currencyTokens),
     separator: re(data.separator),
+    nameCorrections: data.nameCorrections.map((c) => ({ pattern: new RegExp(c.pattern, 'u'), replacement: c.replacement, lastTokenOnly: c.lastTokenOnly })),
     quantity: data.quantity.map((q) => ({ unit: q.unit, pattern: re(q.pattern) })),
     keywords,
     chains: data.chains.map((c) => ({ name: c.name, pattern: re(c.pattern) })),
@@ -129,6 +137,21 @@ export function parseQuantity(label: string, rules: Rules = DEFAULT_RULES): Quan
 /** Quantity × unit price in cents, rounded half up, using integers only. */
 export function extendedPriceCents(q: QuantityInfo): number {
   return Math.floor((q.quantityMilli * q.unitPriceCents + 500) / 1000);
+}
+
+/**
+ * Corrects misread units in an item name token by token (the first matching rule per
+ * token). Names only: prices and quantities are parsed before and never changed.
+ */
+export function correctName(name: string, rules: Rules = DEFAULT_RULES): string {
+  const tokens = name.split(' ');
+  return tokens
+    .map((token, i) => {
+      const last = i === tokens.length - 1;
+      const rule = rules.nameCorrections.find((c) => (last || !c.lastTokenOnly) && c.pattern.test(token));
+      return rule ? token.replace(rule.pattern, rule.replacement) : token;
+    })
+    .join(' ');
 }
 
 export function matchesKeyword(label: string, kind: KeywordClass, rules: Rules = DEFAULT_RULES): boolean {

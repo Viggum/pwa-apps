@@ -1,11 +1,19 @@
 {
-  "$comment": "General Finnish receipt vocabulary and price formats (IMPLEMENTATION_PLAN B4). Patterns are JavaScript regular expressions matched against a line label (the line text without its trailing amount); they are case-insensitive and Unicode-aware, except trailingCodes, which is case-sensitive. Chain-specific rules do not belong here unless the dev set shows the general rule is not enough; add them as a chain profile instead.",
+  "$comment": "General Finnish receipt vocabulary and price formats (IMPLEMENTATION_PLAN B4). Patterns are JavaScript regular expressions matched against a line label (the line text without its trailing amount); they are case-insensitive and Unicode-aware, except trailingCodes, which is case-sensitive. trailingCodeMisreads: a VAT code letter read as a digit after a price (A as 4, B as 8; only these look-alikes of the codes); accepted only directly after a price, so that a lone digit line of pasted text is kept. itemCount: a line counting the items (no price), not an item itself. nameCorrections: a unit after a number in an item name with its l read as 1 (75m1 -> 75ml, 16r1 -> 16rl), matched against whole name tokens (case-sensitive) and applied to item names only, never to prices or quantities, and not to rows without a price (their name may hold a stray price). The last rule (0,51 -> 0,5l) is for the last token only: a volume with one decimal ends a name. Chain-specific rules do not belong here unless the dev set shows the general rule is not enough; add them as a chain profile instead.",
   "money": "^(?<lead>[-−–])?€?(?<int>\\d{1,3}(?:\\.\\d{3})+|\\d{1,6})[,.](?<dec>\\d{2})€?(?<trail>[-−–])?$",
   "digitCorrections": { "O": "0", "o": "0", "Q": "0", "D": "0", "l": "1", "I": "1", "|": "1", "S": "5", "B": "8" },
   "trailingCodes": "^(?:[A-F]|\\*|#)$",
+  "trailingCodeMisreads": "^[48]$",
   "unitTokens": "^(?:l|dl|cl|ml|kg|g|kpl|rl|pss|prk|pkt)\\.?$",
   "currencyTokens": "^(?:€|eur|euro)$",
   "separator": "^[-=_*.~ ]{3,}$",
+  "nameCorrections": [
+    { "pattern": "^(\\d+(?:[,.]\\d+)?)([mcd])[1I|]$", "replacement": "$1$2l", "lastTokenOnly": false },
+    { "pattern": "^(\\d+(?:[,.]\\d+)?)([MCD])[1I|]$", "replacement": "$1$2L", "lastTokenOnly": false },
+    { "pattern": "^(\\d+)r[1I|]$", "replacement": "$1rl", "lastTokenOnly": false },
+    { "pattern": "^(\\d+)R[1I|]$", "replacement": "$1RL", "lastTokenOnly": false },
+    { "pattern": "^(\\d[,.]\\d)1$", "replacement": "$1l", "lastTokenOnly": true }
+  ],
   "quantity": [
     {
       "unit": "kg",
@@ -13,7 +21,7 @@
     },
     {
       "unit": "pcs",
-      "pattern": "^(?<qty>\\d{1,3}) ?(?:kpl|x|×|\\*|@|pcs)\\.? ?(?:x|×|\\*|@|à|a)? ?(?<price>\\d{1,5}[,.]\\d{2}) ?(?:€|eur)? ?(?:/ ?kpl)?$"
+      "pattern": "^(?<qty>\\d{1,3}) ?(?:kpl|x|×|\\*|@|à|pcs)\\.? ?(?:x|×|\\*|@|à|a)? ?(?<price>\\d{1,5}[,.]\\d{2}) ?(?:€|eur)? ?(?:/ ?kpl)?$"
     }
   ],
   "keywords": {
@@ -25,7 +33,8 @@
     "bottleReturn": "(?:pullonpalautus|pullopalautus|panttipalautus|pantin ?palautus|palautuspullo|tyhjät|palautus)",
     "purchaseDiscount": "(?:ostosalennus|ostoksen alennus|kokonaisalennus|loppusumma-?alennus|alennus ostoksesta|koko ostoksesta)",
     "groupHeader": "(?:tasaerä|tasaera|(?<count>\\d{1,2}) ?kpl ?/ ?(?<price>\\d{1,5}[,.]\\d{2}))",
-    "discount": "(?:alenn|(?:etu|hyvitys|säästö\\p{L}{0,3})(?![\\p{L}])|(?<![\\p{L}])sääst[äi]t(?![\\p{L}]))"
+    "discount": "(?:alenn|(?:etu|hyvitys|säästö\\p{L}{0,3})(?![\\p{L}])|(?<![\\p{L}])sääst[äi]t(?![\\p{L}]))",
+    "itemCount": "^(?:tuotteita|tuotteet|ostoksia|ostokset|artikkeleita|artikkelit|tuotemäärä|kappalemäärä)(?![\\p{L}])"
   },
   "chains": [
     {

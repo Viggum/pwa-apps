@@ -8,12 +8,15 @@
  * line), then totals and payments. Payment words do not end the item region, because a
  * product name can contain them; a priced line starting with one is flagged instead.
  * Extra lines are attached to the item above them: quantity and weight lines, discounts
- * (negative amounts) and deposits (pantti).
+ * (negative amounts) and deposits (pantti). A name printed without a price is completed
+ * by a quantity line with the row total below it ("1 @ 2,49   2,49"), also as the first
+ * item. A total label without an amount takes the amount-only line right below it.
  */
 import type { DraftRow, GroupDiscount, ReceiptDraft } from '../types.ts';
 import { findPriceColumn, type LineToken, type PriceColumn, type TextLine } from '../layout/lines.ts';
 import type { RowFlag } from '../validate/flags.ts';
 import {
+  correctName,
   DEFAULT_RULES,
   detectChain,
   extendedPriceCents,
@@ -38,6 +41,11 @@ export interface LineInfo {
   confidence: number;
   /** The amount was paired from another line (pasted text). */
   reordered: boolean;
+  /**
+   * The line has no amount, but ends in a price-shaped token at the price column that
+   * could not be read as its price (e.g. "4,63 7": an unknown code after it).
+   */
+  strayPrice: boolean;
 }
 
 const SIGN_TOKENS = new Set(['-', '−', '–']);
@@ -78,7 +86,8 @@ export function trailingAmount(tokens: readonly AmountToken[], rules: Rules = DE
   let end = tokens.length - 1;
   if (end < 0) return null;
   const last = tokens[end]!.text;
-  const isTrailer = (rules.trailingCodes.test(last) || rules.currencyTokens.test(last)) && !rules.unitTokens.test(last);
+  const isTrailer =
+    (rules.trailingCodes.test(last) || rules.trailingCodeMisreads.test(last) || rules.currencyTokens.test(last)) && !rules.unitTokens.test(last);
   if (end >= 1 && isTrailer && parseMoney(tokens[end - 1]!.text, rules) !== null) end--;
   let sign = 1;
   let priceIndex = end;
@@ -124,29 +133,64 @@ export function joinSplitDecimals(tokens: readonly LineToken[]): LineToken[] {
   return out;
 }
 
-/** Splits lines into labels and amounts; amounts outside the price column stay in the label. */
+/**
+ * A trailing amount at most this many line heights beside the price column is still the
+ * line's price, flagged price-off-column (a crumpled or skewed receipt bends the column;
+ * without this the first item of a receipt could vanish into the header unnoticed).
+ * Farther away it is text, e.g. opening hours.
+ */
+const NEAR_COLUMN_LINE_HEIGHTS = 4;
+
+/**
+ * Splits lines into labels and amounts. Amounts in the price column are prices, amounts
+ * near it are flagged prices, and amounts farther away stay in the label.
+ */
 export function readLines(textLines: readonly TextLine[], rules: Rules = DEFAULT_RULES): LineInfo[] {
   const lines = textLines.map((l) => ({ ...l, tokens: joinSplitDecimals(l.tokens) }));
   const column: PriceColumn | null = findPriceColumn(lines, (l) => trailingAmount(l.tokens, rules)?.priceIndex ?? -1);
   return lines.map((line) => {
     const amount = trailingAmount(line.tokens, rules);
     const right = amount ? line.tokens[amount.priceIndex]!.right : null;
-    const inColumn = column === null || right === null || Math.abs(right - column.right) <= column.tolerance;
-    const kept = amount && inColumn ? amount : null;
+    const offset = column === null || right === null ? 0 : Math.abs(right - column.right);
+    const inColumn = column === null || offset <= column.tolerance;
+    const nearColumn = !inColumn && column !== null && offset <= NEAR_COLUMN_LINE_HEIGHTS * column.tolerance;
+    const kept = amount && (inColumn || nearColumn) ? amount : null;
     const labelTokens = kept ? line.tokens.slice(0, kept.start) : line.tokens;
     return {
       text: line.text,
       label: labelTokens.map((t) => t.text).join(' '),
       amountCents: kept ? kept.cents : null,
-      amountFlags: kept ? kept.flags : [],
+      amountFlags: kept ? (nearColumn ? [...kept.flags, 'price-off-column'] : kept.flags) : [],
       boxIndexes: line.boxIndexes,
       confidence: line.confidence,
       reordered: false,
+      strayPrice: kept === null && column !== null && hasStrayPrice(line.tokens, column, rules),
     };
   });
 }
 
 const hasLetters = (s: string, n: number): boolean => (s.match(/\p{L}/gu)?.length ?? 0) >= n;
+
+/**
+ * A price-shaped token at the price column, last on the line or followed by one short
+ * token (at most two characters), that trailingAmount did not take.
+ */
+function hasStrayPrice(tokens: readonly LineToken[], column: PriceColumn, rules: Rules): boolean {
+  const last = tokens.length - 1;
+  const at = (i: number): boolean => {
+    const t = tokens[i];
+    if (!t || t.right === null || parseMoney(t.text, rules) === null) return false;
+    return Math.abs(t.right - column.right) <= NEAR_COLUMN_LINE_HEIGHTS * column.tolerance;
+  };
+  return at(last) || (last >= 1 && tokens[last]!.text.length <= 2 && at(last - 1));
+}
+
+/** Lines that are never an item name: totals, VAT, payments, item counts and the like. */
+function isKeywordLine(label: string, rules: Rules): boolean {
+  return (['total', 'vat', 'payment', 'rounding', 'deposit', 'bottleReturn', 'purchaseDiscount', 'groupHeader', 'discount', 'itemCount'] as const).some(
+    (k) => matchesKeyword(label, k, rules),
+  );
+}
 
 function isSeparator(info: LineInfo, rules: Rules): boolean {
   return info.amountCents === null && (rules.separator.test(info.label) || !/[\p{L}\p{N}]/u.test(info.label));
@@ -467,6 +511,10 @@ export function parseLines(textLines: readonly TextLine[], options: Partial<Pars
   let headerText = '';
   let paymentSeen = false;
   let totalAfterDiscount = false;
+  /** A total label without an amount was the previous line; its amount may be on the next. */
+  let totalPending = false;
+  /** The previous header line, when it can be an item name printed without a price. */
+  let headerName: LineInfo | null = null;
 
   for (const lineInfo of infos) {
     let info = lineInfo;
@@ -475,14 +523,30 @@ export function parseLines(textLines: readonly TextLine[], options: Partial<Pars
     const is = (k: Parameters<typeof matchesKeyword>[1]): boolean => matchesKeyword(label, k, rules);
 
     if (phase === 'header') {
-      if (!isItemStart(info, rules) && !(amount === null && is('groupHeader'))) {
+      const quantityWithTotal = amount !== null && amount > 0 && parseQuantity(label, rules) !== null;
+      if (quantityWithTotal && headerName !== null) {
+        // The name line above the first quantity line; it may also be header text (a seller's name).
+        b.item({ ...headerName, amountFlags: [...headerName.amountFlags, 'name-from-header'] }, null);
+      } else if (!isItemStart(info, rules) && !(amount === null && is('groupHeader'))) {
         headerText += `${label}\n`;
+        headerName = amount === null && hasLetters(label, 3) && !isKeywordLine(label, rules) ? info : null;
         continue;
+      } else if (headerName !== null && headerName.strayPrice) {
+        // The line just above the first item has a price at the column that could not be
+        // read as its price (e.g. "4,63 7"): it is the first item, kept with missing-price
+        // as it would be anywhere else on the receipt.
+        b.item(headerName, null);
       }
       phase = 'items';
     }
 
     if (phase === 'after') {
+      const pending = totalPending;
+      totalPending = false;
+      if (pending && amount !== null && (label === '' || rules.currencyTokens.test(label))) {
+        printedTotalCents = amount;
+        continue;
+      }
       if (is('payment') || is('vat')) paymentSeen = true;
       else if (!paymentSeen && amount !== null && amount < 0 && is('purchaseDiscount')) {
         b.purchaseDiscountCents += amount;
@@ -509,12 +573,15 @@ export function parseLines(textLines: readonly TextLine[], options: Partial<Pars
     }
     if (is('total') || is('vat')) {
       b.closeGroup(null, null);
-      if (is('total')) printedTotalCents = amount;
-      else paymentSeen = true;
+      if (is('total')) {
+        printedTotalCents = amount;
+        totalPending = amount === null;
+      } else paymentSeen = true;
       phase = 'after';
       continue;
     }
     if (is('rounding')) continue;
+    if (amount === null && is('itemCount')) continue;
     if (amount === null) {
       if (is('groupHeader')) {
         b.closeGroup(null, null);
@@ -540,7 +607,8 @@ export function parseLines(textLines: readonly TextLine[], options: Partial<Pars
   const allText = infos.map((i) => i.label).join('\n');
   return {
     chain: detectChain(headerText, rules) ?? detectChain(allText, rules),
-    rows: b.rows,
+    // Unit misreads in names; a row without a price keeps its text (it may hold a stray price).
+    rows: b.rows.map((r) => (r.flags.includes('missing-price') ? r : { ...r, name: correctName(r.name, rules) })),
     groupDiscounts: b.groupDiscounts,
     purchaseDiscountCents: b.purchaseDiscountCents,
     printedTotalCents,
