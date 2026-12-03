@@ -18,7 +18,16 @@
   </head>
   <body>
     <main>
-      <h1>Kuittilaskuri</h1>
+      <header class="app-bar">
+        <!-- Shown while reviewing: back to the start, and the quick actions (VR-10). -->
+        <button id="review-back" type="button" class="icon-button" aria-label="Alkuun" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <h1>Kuittilaskuri</h1>
+        <button id="review-menu" type="button" class="icon-button" aria-label="Toiminnot" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+        </button>
+      </header>
 
       <!-- One file input for every view; its labels open the camera / photo / file menu (VR-01). -->
       <input id="file" class="visually-hidden" type="file" accept="image/*,application/pdf,.pdf" tabindex="-1" aria-hidden="true" />
@@ -91,21 +100,9 @@
           <p id="sum-note" class="muted"></p>
         </div>
 
-        <h2>Jako</h2>
-        <div class="card stack">
-          <p class="muted">Roskakori: rivi ei kuulu kaverille (se jää kuittiin). ½: rivi puoliksi. Muuten kaveri maksaa rivin kokonaan.</p>
-          <div class="buttons">
-            <button id="all-full" type="button" class="secondary">Kaikki kokonaan</button>
-            <button id="all-half" type="button" class="secondary">Kaikki puoliksi</button>
-            <button id="reset-shares" type="button" class="secondary">Palauta valinnat</button>
-            <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
-          </div>
-        </div>
-
         <p id="review-saved" class="muted"></p>
         <div class="buttons">
-          <label role="button" class="button" for="file">Lue uusi kuitti</label>
-          <button id="review-back" type="button" class="secondary">Alkuun</button>
+          <label role="button" class="button secondary" for="file">Lue uusi kuitti</label>
         </div>
 
         <!-- Always visible while reviewing (VR-13, VR-14). -->
@@ -184,6 +181,20 @@
             <button id="amount-remove" type="button" class="danger"></button>
           </div>
         </form>
+      </dialog>
+
+      <!-- Quick actions (VR-10, VR-11, VR-17), behind the ⋯ button. -->
+      <dialog id="menu-dialog" class="sheet" aria-labelledby="menu-title">
+        <div class="stack">
+          <h3 id="menu-title" tabindex="-1" autofocus>Toiminnot</h3>
+          <div class="menu-list">
+            <button id="all-full" type="button" class="secondary">Kaikki kokonaan</button>
+            <button id="all-half" type="button" class="secondary">Kaikki puoliksi</button>
+            <button id="reset-shares" type="button" class="secondary">Palauta valinnat</button>
+            <button id="clear-calculation" type="button" class="danger">Tyhjennä laskelma</button>
+            <button id="menu-close" type="button" class="secondary">Sulje</button>
+          </div>
+        </div>
       </dialog>
 
       <div id="toast" class="toast" role="status" hidden>

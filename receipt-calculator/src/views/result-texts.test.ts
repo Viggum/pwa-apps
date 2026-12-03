@@ -36,7 +36,7 @@ describe('result texts', () => {
 
   it('shows the difference to the printed total without changing anything (A5, VR-08)', () => {
     // Rows 91 + 249 − 15 + 100 = 425, group −20, purchase −5 → 400.
-    expect(summaryView(summarize(sample(400)))).toMatchObject({ rows: '4,00 €', printed: '4,00 €', difference: '0,00 €', state: 'ok' });
+    expect(summaryView(summarize(sample(400)))).toMatchObject({ rows: '4,00 €', printed: '4,00 €', difference: '0,00 €', state: 'ok', note: '' });
     expect(summaryView(summarize(sample(450)))).toMatchObject({ difference: '-0,50 €', state: 'off', note: expect.stringContaining('puuttuu') });
     expect(summaryView(summarize(sample(390)))).toMatchObject({ difference: '+0,10 €', state: 'off', note: expect.stringContaining('liikaa') });
     expect(summaryView(summarize(sample(null)))).toMatchObject({ printed: 'ei tiedossa', state: 'unknown' });

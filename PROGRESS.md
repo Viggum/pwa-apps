@@ -461,6 +461,11 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Jakopainikkeista ei enää näytetä ilmoitusta, koska uusi napautus perii valinnan (VR-12). Rivin poistosta ja pikatoiminnoista näytetään edelleen Kumoa-ilmoitus.
   - Merkityt ja merkitsemättömät rivit ovat nyt linjassa: merkki piirretään reunaan siirtämättä sisältöä.
   - Testit 612 läpi. Savutestit läpi iPhone-kokoisella näytöllä: rivit linjassa, kuitti rivien ja alennusten välissä, PDF piirtyy, kuvan blob-osoite vapautuu ja lukutilasto toimii. Kuvakaappaukset tarkistettu. — **T**
+- [x] Jatkopalaute (3.12.2026, suunnitelma C9 kohta 7), versio 0.8.0:
+  - "Alkuun" alareunasta korvattu ‹-painikkeella vasemmassa yläkulmassa.
+  - Jako-osio poistettu; pikatoiminnot (VR-10) ⋯-valikossa oikeassa yläkulmassa.
+  - Erotus-rivi vain, kun summat eroavat; täsmätessä ✓ loppusumman perässä.
+  - Testit 612 läpi. Savutestit läpi: ‹ vie alkuun ja piiloutuu; pikatoiminnot valikon kautta ja valikko sulkeutuu; Tyhjennä toimii; Erotus piilossa täsmätessä ja näkyvissä erotuksen kanssa. Kuvakaappaukset tarkistettu. — **T**
 - [ ] Lopputesti iPhonella (EV-04): vähintään 10 kuittia koko polku läpi ilman kesken luvun sulkeutumista; mukana PDF, kuvakaappaus ja valokuvia. Ohje: README, "Kuittilaskurin lopputesti".
 - [ ] Käyttäjän hyväksyntä käyttöön
 
@@ -525,6 +530,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S6:n jatkopalaute (0.8.0): ‹ yläkulmaan, Jako-osio ⋯-valikkoon, Erotus vain erotuksen kanssa; testattu tietokoneella |
 | 3.12.2026 | S6:n käyttöliittymäpalaute (0.7.0): ei tarkistustekstejä riveillä, lukumäärä otsikon vieressä, yläreunan painikkeet pois, kuitti rivien alle; testattu tietokoneella |
 | 3.12.2026 | S4 hyväksytty, S5 siirretty käyttöönoton jälkeen; S6 toteutettu ja testattu tietokoneella (lukutilasto, saavutettavuus, siirtymät, README, tarkistuslista); odottaa lopputestiä iPhonella |
 | 3.12.2026 | S3 hyväksytty; S4 toteutettu ja testattu tietokoneella (jakopainikkeet riveillä, tulospalkki, pikatoiminnot); odottaa iPhone-tarkistusta |

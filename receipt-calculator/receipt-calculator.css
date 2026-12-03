@@ -147,6 +147,61 @@ progress {
   margin-top: 24px;
 }
 
+/* ---- Top bar: ‹ back and ⋯ quick actions while reviewing ---- */
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 16px;
+}
+
+.app-bar h1 {
+  flex: 1;
+  margin: 0;
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.icon-button svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button svg circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The back arrow sits at the very edge, the title right after it. */
+#review-back {
+  margin-left: -12px;
+}
+
+.menu-list {
+  display: grid;
+  gap: 8px;
+}
+
+.menu-list button {
+  width: 100%;
+  min-height: 44px;
+}
+
 /* ---- Review (S3) ---- */
 button.link {
   background: none;
@@ -180,13 +235,27 @@ button.summary-edit {
   color: var(--text);
   border-radius: 0;
   border-top: 1px solid var(--separator);
-  border-bottom: 1px solid var(--separator);
   text-align: left;
   font-size: 1rem;
 }
 
+/* The line above "Erotus" belongs to it, so nothing is left over when it is hidden. */
+.summary-line.difference {
+  border-top: 1px solid var(--separator);
+}
+
 button.summary-edit .amount {
   color: var(--accent);
+}
+
+/* Rows match the printed total: a check mark instead of an "Erotus 0,00 €" line. */
+button.summary-edit.matches .amount::after {
+  content: ' ✓';
+  color: #34c759;
+}
+
+#sum-note:empty {
+  display: none;
 }
 
 .summary-line .amount {

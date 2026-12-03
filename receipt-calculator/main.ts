@@ -44,6 +44,7 @@ const ui = {
   errorManual: byId<HTMLButtonElement>('error-manual'),
   manual: byId<HTMLButtonElement>('manual'),
   reviewBack: byId<HTMLButtonElement>('review-back'),
+  reviewMenu: byId<HTMLButtonElement>('review-menu'),
   modelStatus: byId('model-status'),
   modelProgress: byId<HTMLProgressElement>('model-progress'),
   modelDownload: byId<HTMLButtonElement>('model-download'),
@@ -118,6 +119,9 @@ type View = keyof typeof ui.views;
 
 function show(view: View): void {
   for (const [name, section] of Object.entries(ui.views)) section.hidden = name !== view;
+  // The ‹ and ⋯ buttons in the top bar belong to the review.
+  ui.reviewBack.hidden = view !== 'review';
+  ui.reviewMenu.hidden = view !== 'review';
   window.scrollTo(0, 0);
 }
 

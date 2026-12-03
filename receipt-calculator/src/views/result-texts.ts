@@ -59,7 +59,8 @@ export function summaryView(summary: CalculationSummary): SummaryView {
   }
   const printed = `${formatCents(summary.printedTotalCents)} €`;
   const d = summary.differenceCents;
-  if (d === 0) return { rows, printed, difference: '0,00 €', state: 'ok', note: 'Rivit täsmäävät kuitin loppusummaan.' };
+  // A match needs no words: the total gets a check mark (user feedback 3.12.2026).
+  if (d === 0) return { rows, printed, difference: '0,00 €', state: 'ok', note: '' };
   return {
     rows,
     printed,

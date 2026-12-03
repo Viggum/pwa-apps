@@ -100,6 +100,9 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     toastUndo: byId<HTMLButtonElement>('toast-undo'),
     resultHeadline: byId('result-headline'),
     resultDetail: byId('result-detail'),
+    menuButton: byId<HTMLButtonElement>('review-menu'),
+    menuDialog: byId<HTMLDialogElement>('menu-dialog'),
+    menuClose: byId<HTMLButtonElement>('menu-close'),
     allFull: byId<HTMLButtonElement>('all-full'),
     allHalf: byId<HTMLButtonElement>('all-half'),
     resetShares: byId<HTMLButtonElement>('reset-shares'),
@@ -170,6 +173,9 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     ui.sumPrinted.textContent = view.printed;
     ui.sumDifference.textContent = view.difference;
     ui.sumDifferenceLine.className = `summary-line difference ${view.state}`;
+    // Only a real difference takes a line; a match is a check mark on the total (user feedback 3.12.2026).
+    ui.sumDifferenceLine.hidden = view.state !== 'off';
+    ui.sumPrintedButton.classList.toggle('matches', view.state === 'ok');
     ui.sumNote.textContent = view.note;
 
     ui.rowsHeading.textContent = `Ostosrivit (${calc.rows.length})`;
@@ -411,10 +417,11 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     receiptUrl = null;
   }
 
-  // ---- Quick actions (VR-10, VR-11) ----
+  // ---- Quick actions behind the ⋯ button (VR-10, VR-11) ----
 
   /** A quick action; a toast (with undo) only when something changed. */
   function quickAction(change: (calc: Calculation) => Calculation, message: string): void {
+    ui.menuDialog.close();
     const before = present();
     const next = change(before);
     if (next === before) return;
@@ -425,7 +432,13 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
   ui.allHalf.addEventListener('click', () => quickAction((c) => setAllShares(c, 'half'), 'Kaikki puoliksi.'));
   // Only the choices; corrections and added rows stay (VR-11).
   ui.resetShares.addEventListener('click', () => quickAction(resetShares, 'Valinnat palautettu.'));
+  ui.menuButton.addEventListener('click', () => {
+    hideToast();
+    ui.menuDialog.showModal();
+  });
+  ui.menuClose.addEventListener('click', () => ui.menuDialog.close());
   ui.clearCalculation.addEventListener('click', () => {
+    ui.menuDialog.close();
     if (!confirm('Tyhjennetäänkö laskelma? Rivit, korjaukset ja valinnat poistetaan tältä laitteelta.')) return;
     // A receipt typed by hand and not yet saved leaves the earlier saved calculation alone.
     if (stored) clearCalculation(store);
@@ -558,6 +571,7 @@ export function createReview({ store, log, onCleared }: ReviewOptions) {
     close(): void {
       closeRow();
       if (ui.amountDialog.open) ui.amountDialog.close();
+      if (ui.menuDialog.open) ui.menuDialog.close();
       ui.receiptPanel.open = false;
       releaseReceiptView();
       hideToast();
