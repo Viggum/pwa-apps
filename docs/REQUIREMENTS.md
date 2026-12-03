@@ -59,7 +59,7 @@ Käyttö etenee kolmessa vaiheessa: kuitti sisään, tiedot tarkistetaan ja korj
 | VR-03 | Syöttö | Käsin rajaaminen säädettävillä kulmilla on tarjolla, jos automaattinen esikäsittely epäonnistuu. |
 | VR-04 | Tunnistus | Tunnistuksen eteneminen näytetään, ja tunnistuksen voi keskeyttää. |
 | VR-05 | Tunnistus | Tunnistusta voi yrittää uudelleen, ja kuittikuvan voi vaihtaa. |
-| VR-06 | Korjaus | Tuotteen nimeä, määrää, painoa ja hintaa voi muokata. |
+| VR-06 | Korjaus | Tuotteen nimeä, määrää, painoa ja hintaa voi muokata, samoin koko ostoksen alennusta ja usean rivin yhteisiä alennuksia. |
 | VR-07 | Korjaus | Virheellisiä rivejä voi poistaa ja puuttuvia tuotteita lisätä käsin. |
 | VR-08 | Korjaus | Epävarmat rivit ja summien erotus näytetään selvästi. |
 | VR-09 | Jako | Jokaiselle riville voi valita Kokonaan, Puoliksi tai Poista; oletus on Kokonaan. |
@@ -227,4 +227,5 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 3.12.2026 | A8: repositorion nimi `apps` → `pwa-apps`, osoite `https://viggum.github.io/pwa-apps/` (pienet kirjaimet, koska scope ja id erottavat kirjainkoon) | Käyttäjä |
 | 3.12.2026 | A5: koko ostoksen alennuksen jakoperuste bᵢ on rivin hinta tuotekohtaisen alennuksen jälkeen (= aᵢ) | Käyttäjä |
 | 3.12.2026 | A5: usean rivin yhteinen alennus (ryhmäalennus) jaetaan ryhmän riveille niiden summien suhteessa | Käyttäjä |
+| 3.12.2026 | A4: VR-06 laajennettu: myös koko ostoksen alennus ja ryhmäalennukset ovat muokattavissa | Käyttäjä |
 | 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

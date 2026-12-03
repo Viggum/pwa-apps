@@ -1,13 +1,14 @@
 # CLAUDE.md – apps / Kuittilaskuri
 
-Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa (`/pwa-apps/`). Ensimmäinen sovellus on kuittilaskuri, joka jakaa yhden kuitin ostokset minun ja kaverin kesken. **Nyt työn alla on tunnistusprototyyppi (vaiheet V0–V8), ei lopullinen sovellus.**
+Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa (`/pwa-apps/`). Ensimmäinen sovellus on kuittilaskuri, joka jakaa yhden kuitin ostokset minun ja kaverin kesken. Tunnistusprototyyppi (V0–V8) on valmis (päätös 0011: paikallinen tunnistus luonnoksena, jonka käyttäjä tarkistaa). **Nyt työn alla on varsinainen sovellus `receipt-calculator` (vaiheet S0–S6).** Kuittitesti (`receipt-lab`) jää kehitystyökaluksi.
 
 ## Dokumentit
 
 | Tiedosto | Sisältö | Lue |
 | --- | --- | --- |
 | `docs/REQUIREMENTS.md` | Hyväksytyt vaatimukset A1–A11 (VR, TV, EV, PR, TS), laskentasäännöt A5 | Ennen jokaista vaihetta niiltä osin kuin vaihe koskee |
-| `docs/IMPLEMENTATION_PLAN.md` | Prototyypin suunnitelma B1–B10, vaiheet ja valmistumiskriteerit, PWA/iOS-tarkistuslista | Aina ennen toteutusta |
+| `docs/APP_IMPLEMENTATION_PLAN.md` | Sovelluksen suunnitelma C1–C9, vaiheet S0–S6 | Aina ennen toteutusta |
+| `docs/IMPLEMENTATION_PLAN.md` | Prototyypin suunnitelma B1–B10, PWA/iOS-tarkistuslista (liite) | Tarkistuslista ja mittaustyö |
 | `PROGRESS.md` | Tilanne, vaiheiden tarkistuslistat, avoimet kysymykset | Jokaisen istunnon alussa |
 | `docs/decisions/` | Tekniset päätösdokumentit | Ennen päätöstä, joka voi kumota aiemman |
 
@@ -38,7 +39,7 @@ Henkilökohtainen PWA-sovellusportaali GitHub Pagesissa (`/pwa-apps/`). Ensimmä
 ## Työskentelysäännöt
 
 1. Lue asiaankuuluvat projektidokumentit ennen toteutuksen aloittamista.
-2. Etene `IMPLEMENTATION_PLAN.md`:n mukaisesti yksi vaihe kerrallaan. **Älä siirry seuraavaan vaiheeseen ilman käyttäjän hyväksyntää.**
+2. Etene `APP_IMPLEMENTATION_PLAN.md`:n mukaisesti yksi vaihe kerrallaan. **Älä siirry seuraavaan vaiheeseen ilman käyttäjän hyväksyntää.**
 3. Tarkista jokaisen vaiheen hyväksymiskriteerit. Suorita tarvittavat testit ja korjaa havaitut virheet ennen kuin vaihe on valmis.
 4. Älä merkitse testaamattomia toiminnallisuuksia toimiviksi. Erottele "toteutettu", "testattu tietokoneella" ja "testattu iPhonella".
 5. Päivitä `PROGRESS.md` jokaisen merkittävän työvaiheen jälkeen.

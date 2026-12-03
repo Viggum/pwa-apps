@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **Lopullisen kuittilaskurin toteutussuunnitelma** (laaditaan ja hyväksytetään ennen toteutusta) |
+| **Seuraava vaihe** | **S0 Pohja ja yhteinen tunnistus** (`docs/APP_IMPLEMENTATION_PLAN.md`, hyväksytty 3.12.2026; alkaa käyttäjän luvalla) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -359,6 +359,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 3.12.2026 | Sovelluksen suunnitelma: `receipt-calculator`, ei UI-kehystä, alennukset muokattavissa, Kuittitesti jää kehitystyökaluksi | docs/APP_IMPLEMENTATION_PLAN.md |
 | 3.12.2026 | Prototyypin tulos: kuittilaskuri paikallisella tunnistuksella, tunnistus luonnoksena; EV-01 ja EV-02 tavoitteiksi | docs/decisions/0011, REQUIREMENTS A7 |
 | 3.12.2026 | Pilvitunnistusta (B9) ei oteta käyttöön; V8:n testijoukkoa ei ajeta iPhonella | docs/decisions/0011 |
 | 2.12.2026 | Paikallinen tunnistus ensisijainen; pilvi (Workers AI + Gemma 4) vain varasuunnitelma | IMPLEMENTATION_PLAN B9 |
@@ -386,6 +387,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | Kuittilaskurin toteutussuunnitelma (C1–C9, vaiheet S0–S6) hyväksytty; VR-06 laajennettu alennuksiin |
 | 3.12.2026 | V8 hyväksytty (vaihtoehto A), prototyyppi päättyi; EV-01 ja EV-02 muutettu tavoitteiksi |
 | 3.12.2026 | V8: iPhone-ajot jätetty pois ja pilvitunnistus hylätty (käyttäjän päätökset); raportti ja ehdotus päätöksenä 0011 |
 | 3.12.2026 | V8 aloitettu: V7:n koesivu poistettu ja pääsivulle lisätty sen jäänteiden siivous (0.5.0); testijoukko tietokoneella: 1/5 kuittia, 10/22 riviä, kattavuus 20/21 |
