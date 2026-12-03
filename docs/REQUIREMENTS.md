@@ -148,8 +148,8 @@ Tarkkuus ja vakaus menevät nopeuden edelle: 10 sekunnin tunnistusaika on tavoit
 
 | ID | Alue | Vaatimus |
 | --- | --- | --- |
-| EV-01 | Tarkkuus | Vähintään 90 % kuiteista on oikein ilman korjauksia tai yhdellä korjauksella. |
-| EV-02 | Tarkkuus | Vähintään 95 % tuoteriveistä on täysin oikein (nimi, määrä, hinta, alennus, pantti). |
+| EV-01 | Tarkkuus | Tavoite: vähintään 90 % kuiteista on oikein ilman korjauksia tai yhdellä korjauksella. Ei hyväksymisehto (päätös 0011); tunnistus on luonnos, jonka käyttäjä tarkistaa (VR-06–VR-08). |
+| EV-02 | Tarkkuus | Tavoite: vähintään 95 % tuoteriveistä on täysin oikein (nimi, määrä, hinta, alennus, pantti). Ei hyväksymisehto (päätös 0011). |
 | EV-03 | Laskenta | Laskentalogiikka toimii virheettömästi; kaikki A5:n testit menevät läpi. |
 | EV-04 | Vakaus | Sovellus ei kaadu eikä sulkeudu tunnistuksen aikana. |
 | EV-05 | Suorituskyky | Tunnistus kestää tavoitteena enintään 10 s; pidempi aika hyväksytään, jos tarkkuus paranee merkittävästi. |
@@ -227,3 +227,4 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 3.12.2026 | A8: repositorion nimi `apps` → `pwa-apps`, osoite `https://viggum.github.io/pwa-apps/` (pienet kirjaimet, koska scope ja id erottavat kirjainkoon) | Käyttäjä |
 | 3.12.2026 | A5: koko ostoksen alennuksen jakoperuste bᵢ on rivin hinta tuotekohtaisen alennuksen jälkeen (= aᵢ) | Käyttäjä |
 | 3.12.2026 | A5: usean rivin yhteinen alennus (ryhmäalennus) jaetaan ryhmän riveille niiden summien suhteessa | Käyttäjä |
+| 3.12.2026 | A7: EV-01 ja EV-02 muutettu hyväksymisehdoista tavoitteiksi; paikallinen tunnistus tuottaa luonnoksen, jonka käyttäjä tarkistaa; pilvitunnistusta ei oteta käyttöön (päätös 0011) | Käyttäjä |

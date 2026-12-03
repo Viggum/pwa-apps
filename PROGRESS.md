@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V0–V7 valmiit; V8 käynnissä (testijoukko mitattu tietokoneella) |
-| **Seuraava vaihe** | **V8 Tulosraportti ja päätös** (käynnissä) |
+| Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
+| **Seuraava vaihe** | **Lopullisen kuittilaskurin toteutussuunnitelma** (laaditaan ja hyväksytetään ennen toteutusta) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -28,7 +28,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
 | V6 | Testisovellus iPhonella | ✅ | 3.12.2026 |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ✅ muistikoe tehty, M3 ei jatkoon | 3.12.2026 |
-| V8 | Tulosraportti ja päätös | 🔄 | – |
+| V8 | Tulosraportti ja päätös | ✅ | 3.12.2026 |
 
 ## Vaiheiden tarkistuslistat
 
@@ -321,10 +321,11 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
   - Loppusumma täsmää 1/5:ssä.
   - 14 ylimääräistä ja 5 puuttuvaa riviä.
   - Kehitysjoukossa tulos oli 26/30 riviä, joten jäsennin ei yleisty kehitysjoukon ulkopuolisiin kuitteihin.
-- [ ] Mittarit testijoukolla iPhonella
-- [ ] Vertailu B7:n kriteereihin
-- [ ] Suositus ja päätösdokumentti `docs/decisions/`
-- [ ] **Käyttäjän päätös:** paikallinen ratkaisu tai varasuunnitelma (B9)
+- [x] Mittarit testijoukolla iPhonella: **ei ajettu** (käyttäjän päätös 3.12.2026, koska tulos ei voinut muuttaa johtopäätöstä). Poikkeama kirjattu päätökseen 0011.
+- [x] Vertailu B7:n kriteereihin. Pakolliset ehdot kuitit 0–1 korjauksella (20 %) ja rivitarkkuus (45 %) eivät täyty. Laskenta, merkinnät (95 %), kaatumattomuus (kehitysjoukko 0/64) ja aika (4,1 s) täyttyvät. PDF-kuitit ovat oikein myös testijoukossa.
+- [x] Käyttäjän päätös 3.12.2026: pilvitunnistusta (B9) ei oteta käyttöön, joten A9:n kirjautumisvaatimusta ei tarvitse muuttaa.
+- [x] Suositus ja päätösdokumentti: `docs/decisions/0011` (ehdotus). Suositus A: kuittilaskuri paikallisella tunnistuksella niin, että tunnistus on luonnos ja käyttäjä tarkistaa merkityt rivit ja summien erotuksen. EV-01 ja EV-02 muuttuvat tavoitteiksi (vaatii luvan).
+- [x] **Käyttäjän päätös 3.12.2026: vaihtoehto A.** Kuittilaskuri tehdään paikallisella tunnistuksella, ja tunnistus on luonnos, jonka käyttäjä tarkistaa. EV-01 ja EV-02 ovat nyt tavoitteita (päätös 0011).
 
 ## Mittaustulokset
 
@@ -358,6 +359,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Päätös | Viite |
 | --- | --- | --- |
+| 3.12.2026 | Prototyypin tulos: kuittilaskuri paikallisella tunnistuksella, tunnistus luonnoksena; EV-01 ja EV-02 tavoitteiksi | docs/decisions/0011, REQUIREMENTS A7 |
+| 3.12.2026 | Pilvitunnistusta (B9) ei oteta käyttöön; V8:n testijoukkoa ei ajeta iPhonella | docs/decisions/0011 |
 | 2.12.2026 | Paikallinen tunnistus ensisijainen; pilvi (Workers AI + Gemma 4) vain varasuunnitelma | IMPLEMENTATION_PLAN B9 |
 | 2.12.2026 | Koko ostoksen alennus jaetaan rivien hintojen suhteessa pantteineen | REQUIREMENTS A5 |
 | 2.12.2026 | Aliagentit: ocr-specialist, test-engineer, code-reviewer; PWA-työ pääagentissa | CLAUDE.md |
@@ -383,6 +386,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V8 hyväksytty (vaihtoehto A), prototyyppi päättyi; EV-01 ja EV-02 muutettu tavoitteiksi |
+| 3.12.2026 | V8: iPhone-ajot jätetty pois ja pilvitunnistus hylätty (käyttäjän päätökset); raportti ja ehdotus päätöksenä 0011 |
 | 3.12.2026 | V8 aloitettu: V7:n koesivu poistettu ja pääsivulle lisätty sen jäänteiden siivous (0.5.0); testijoukko tietokoneella: 1/5 kuittia, 10/22 riviä, kattavuus 20/21 |
 | 3.12.2026 | V7 päätetty (käyttäjän päätös): M3 ei jatkoon, ei tarkkuusmittausta; päätös 0010 täydennetty |
 | 3.12.2026 | V7 muistikoe iPhonella: 4/5 onnistui, 1 kaatuminen (lopetusehto ≥ 2/5 ei täyttynyt), WASM 508 Mt, ajo 25–29 s |
