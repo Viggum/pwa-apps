@@ -11,7 +11,7 @@
  * (negative amounts) and deposits (pantti).
  */
 import type { DraftRow, GroupDiscount, ReceiptDraft } from '../types.ts';
-import { findPriceColumn, type PriceColumn, type TextLine } from '../layout/lines.ts';
+import { findPriceColumn, type LineToken, type PriceColumn, type TextLine } from '../layout/lines.ts';
 import type { RowFlag } from '../validate/flags.ts';
 import {
   DEFAULT_RULES,
@@ -107,8 +107,26 @@ export function trailingAmount(tokens: readonly AmountToken[], rules: Rules = DE
   return { start, priceIndex, cents: sign * magnitude, flags };
 }
 
+/**
+ * Image recognition sometimes reads a space after the decimal separator ("18, 71"). Such
+ * a pair (digits ending in a separator, then exactly two digits) is joined into one token.
+ */
+export function joinSplitDecimals(tokens: readonly LineToken[]): LineToken[] {
+  const out: LineToken[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i]!;
+    const next = tokens[i + 1];
+    if (next && /^[-−–]?€?\d{1,6}[,.]$/u.test(t.text) && /^\d{2}[-−–€]?$/u.test(next.text)) {
+      out.push({ text: t.text + next.text, left: t.left, right: next.right, box: t.box });
+      i++;
+    } else out.push(t);
+  }
+  return out;
+}
+
 /** Splits lines into labels and amounts; amounts outside the price column stay in the label. */
-export function readLines(lines: readonly TextLine[], rules: Rules = DEFAULT_RULES): LineInfo[] {
+export function readLines(textLines: readonly TextLine[], rules: Rules = DEFAULT_RULES): LineInfo[] {
+  const lines = textLines.map((l) => ({ ...l, tokens: joinSplitDecimals(l.tokens) }));
   const column: PriceColumn | null = findPriceColumn(lines, (l) => trailingAmount(l.tokens, rules)?.priceIndex ?? -1);
   return lines.map((line) => {
     const amount = trailingAmount(line.tokens, rules);
@@ -402,10 +420,44 @@ export interface ParseOptions {
   rules: Rules;
 }
 
+/**
+ * Pasted text (no positions) splits receipt lines more than positioned recognition does
+ * (seen with Live Text): a VAT code or currency printed after a price becomes a line of
+ * its own, and a quantity line can break in two ("2 KPL" / "1,23 €/KPL"). Lone VAT code
+ * and currency lines are dropped, and two lines that only together form a quantity line
+ * are joined.
+ */
+export function tidyPastedLines(lines: readonly TextLine[], rules: Rules = DEFAULT_RULES): TextLine[] {
+  const isTrailer = (t: string): boolean => (rules.trailingCodes.test(t) || rules.currencyTokens.test(t)) && !rules.unitTokens.test(t);
+  const kept = lines.filter((l) => !(l.tokens.length > 0 && l.tokens.every((t) => isTrailer(t.text))));
+  const out: TextLine[] = [];
+  for (let i = 0; i < kept.length; i++) {
+    const line = kept[i]!;
+    const next = kept[i + 1];
+    if (next && parseQuantity(line.text, rules) === null && parseQuantity(next.text, rules) === null) {
+      const text = `${line.text} ${next.text}`;
+      if (parseQuantity(text, rules) !== null) {
+        out.push({
+          ...line,
+          tokens: [...line.tokens, ...next.tokens],
+          text,
+          boxIndexes: [...line.boxIndexes, ...next.boxIndexes],
+          confidence: Math.min(line.confidence, next.confidence),
+        });
+        i++;
+        continue;
+      }
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 /** Parses text lines into a receipt draft (without validation flags; see validate/). */
-export function parseLines(lines: readonly TextLine[], options: Partial<ParseOptions> = {}): ReceiptDraft {
+export function parseLines(textLines: readonly TextLine[], options: Partial<ParseOptions> = {}): ReceiptDraft {
   const rules = options.rules ?? DEFAULT_RULES;
-  const positioned = lines.length > 0 && lines.every((l) => l.top !== null);
+  const positioned = textLines.length > 0 && textLines.every((l) => l.top !== null);
+  const lines = positioned ? textLines : tidyPastedLines(textLines, rules);
   let infos = readLines(lines, rules);
   if (!positioned) infos = pairDetachedAmounts(infos, rules);
 

@@ -386,3 +386,46 @@ YHTEENSÄ                  1,40`;
     expect(draftFromBoxes(printed(text))).toEqual(draftFromBoxes(printed(text)));
   });
 });
+
+describe('prices split after the decimal separator (image recognition)', () => {
+  it('joins "12, 34" into one price, also in the total line', () => {
+    const draft = draftFromBoxes(printed(['KAURAKEKSI     2, 45 B', 'PUUROHIUTALE   1,10 B', 'YHTEENSÄ       3, 55'].join('\n')));
+    expect(rows(draft).map((r) => [r.name, r.totalCents])).toEqual([
+      ['KAURAKEKSI', 245],
+      ['PUUROHIUTALE', 110],
+    ]);
+    expect(draft.printedTotalCents).toBe(355);
+    expect(draft.warnings).toEqual([]);
+  });
+
+  it('does not join other numbers', () => {
+    const draft = draftFromBoxes(printed(['MEHU 1 L 12     1,50', 'YHTEENSÄ        1,50'].join('\n')));
+    expect(rows(draft)[0]!.name).toBe('MEHU 1 L 12');
+  });
+});
+
+describe('pasted text split into more lines (Live Text)', () => {
+  it('drops lone VAT code and currency lines so the price column stays together', () => {
+    const d = draftFromBoxes(pasted(`Esimerkkikauppa 0,00 C
+Omenamehu
+Ruisleipä
+2,37
+B
+1,80
+EUR
+YHTEENSÄ 4,17`));
+    expect(rows(d)).toEqual([
+      item('Omenamehu', 237, { flags: ['reordered'] }),
+      item('Ruisleipä', 180, { flags: ['reordered'] }),
+    ]);
+    expect(d.printedTotalCents).toBe(417);
+  });
+
+  it('joins a quantity line broken in two', () => {
+    const d = draftFromBoxes(pasted(`Kahvisuodatin 2,40
+2 KPL
+1,20 €/KPL
+YHTEENSÄ 2,40`));
+    expect(rows(d)).toEqual([item('Kahvisuodatin', 240, { quantity: 2, unit: 'pcs', unitPriceCents: 120 })]);
+  });
+});

@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V3 hyväksytty, V4 seuraavana |
-| **Seuraava vaihe** | **V4 Kuvantunnistus tietokoneella (M1, M2)** |
+| Ohjelmointi | 🔄 V4 hyväksytty, V5 seuraavana |
+| **Seuraava vaihe** | **V5 Esikäsittelykokeet** |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -24,7 +24,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V1 | Laskentaydin | ✅ | 3.12.2026 |
 | V2 | Testiaineisto ja mittaustyökalu | ✅ | 3.12.2026 |
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ✅ | 3.12.2026 |
-| V4 | Kuvantunnistus tietokoneella (M1, M2) | ⏳ | – |
+| V4 | Kuvantunnistus tietokoneella (M1, M2) | ✅ | 3.12.2026 |
 | V5 | Esikäsittelykokeet | ⏳ | – |
 | V6 | Testisovellus iPhonella | ⏳ | – |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ⏳ | – |
@@ -146,12 +146,41 @@ Toteutuksen ja katselmoinnin havainnot:
 
 ### V4 Kuvantunnistus tietokoneella (M1, M2)
 
-- [ ] Live Text (M4) -mittaus oikeilla teksteillä (siirretty V3:sta)
-- [ ] PaddleOCR (M1) mittaustyökaluun
-- [ ] Tesseract.js (M2) mittaustyökaluun
-- [ ] **Hyväksymiskriteeri (T):** molempien mittarit raportissa, parempi valittu iPhone-testeihin
-- [ ] code-reviewer-katselmointi
-- [ ] Käyttäjän hyväksyntä
+- [x] Live Text (M4) -mittaus oikeilla teksteillä (siirretty V3:sta) — **T**: valokuvat 13/30, kuvakaappaukset 0/15; rivien järjestys ei ratkea ilman sijainteja, ei jatketa pääreittinä
+- [x] Riippuvuudet (käyttäjän lupa 3.12.2026): onnxruntime-web 1.31.1, tesseract.js 7.0.0, jpeg-js 0.4.4 (kehitys); `models/` versionhallinnan ulkopuolelle
+- [x] M1:n toteutustapa: oma ohut esi- ja jälkikäsittely onnxruntime-webin päälle, ei valmista PaddleOCR-kirjastoa eikä OpenCV:tä (käyttäjän päätös 3.12.2026)
+- [x] Alkuperäiset kuvat (13) ja Live Text -tekstit (13) käyttäjältä 3.12.2026; pääagentti tunnisti ja nimesi ne (kuvat vertaamalla WhatsApp-versioihin, tekstit sisällön ja tilarivin perusteella); vastaukset osoittavat alkuperäisiin kuviin
+- [x] M1 ja M2 mittaustyökaluun, mitattu WhatsApp-kuvilla (päätös 0006) — **T**
+- [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
+- [x] **Hyväksymiskriteeri (T):** M1:n ja M2:n mittarit raportissa (WhatsApp- ja alkuperäiset kuvat), parempi valittu iPhone-testeihin: **M1 PaddleOCR** (päätös 0006)
+- [x] tesseract.js siirretty kehitysriippuvuudeksi (vain vertailukohta)
+- [x] Käyttäjän hyväksyntä 3.12.2026
+
+Testit 3.12.2026 (**T**): `npm test` 332/332, `npm run typecheck` ja `npm run build` onnistuvat. M5 (PDF) edelleen 10/10.
+
+Mittaus 3.12.2026 (**T**, kehitysjoukko; valokuvia 7 / 30 riviä, kuvakaappauksia 2 / 15 riviä; pääagentti toisti ajot):
+
+| Ajo | Rivit valokuva | Rivit kaappaus | Kuitit 0–1 korj. valokuva | Merkintöjen kattavuus valokuva | Tunnistus/kuitti (mediaani) | Muistihuippu Node (alaraja) |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 WhatsApp-kuvat | 22/30 (56–86 %) | 15/15 | 4/7 | 5/9 | 3,1 s | 0,6 Gt |
+| M1 alkuperäiset, 2400 px | 19/30 (46–78 %) | 15/15 | 3/7 | 5/16 | 4,9 s | 1,2 Gt |
+| M2 WhatsApp-kuvat | 6/30 | 15/15 | 2/7 | 21/23 | 0,6 s | 0,3 Gt |
+| M2 alkuperäiset | 3/30 | 10/15 | 2/7 | 23/24 | 0,9 s | 0,6 Gt |
+| M4 Live Text | 13/30 | 0/15 | 1/7 | 36/36 | – | – |
+
+Havainnot: alkuperäisillä kuvilla M1 ei löydä alennusten miinusmerkkiä 2400 px:n koolla; pidemmän sivun vertailussa (1280–3200 px) erot 1–3 riviä ilman suuntaa. M1:n virheet ovat pääosin tunnistusvirheitä (miinusmerkki, l/1 nimissä, haalistunut hinta), jäsennysvirheitä yhdessä kuitissa. Merkintöjen kattavuus jää M1:llä heikoksi, koska merkkivirheillä on korkea luottamus. Tulokset alustavia (7 valokuvaa).
+
+Katselmoinnin havainnot ja käsittely (ei kriittisiä):
+
+- Tesseractin keskeytys jumittui → tunnistus kilpailee AbortSignalin kanssa. **Korjattu.**
+- PNG-purkupommi (rajaton inflate) → tarkka enimmäiskoko, Nodessa `maxOutputLength`; jpeg-js:n rajat. **Korjattu.**
+- Tekstialueiden enimmäismäärä pudotti alaosan hiljaa → lasketaan vain hyväksytyt, varoitus `too-many-text-regions`. **Korjattu.**
+- Mallien tarkistussumma vain latauksessa → myös jokaisella käyttökerralla (crypto.subtle). **Korjattu.**
+- Tesseractin `corePath`/`workerPath` olisivat voineet osoittaa CDN:ään → pakollisia. **Korjattu.** DPI asetettu (300). **Korjattu.**
+- Pystytekstisääntö → asetus, mitattu, oletus päällä. **Korjattu.**
+- tesseract.js `dependencies`-osiossa → siirretty kehitysriippuvuudeksi. **Korjattu.**
+- Muistihuippu on alaraja (näyte ei ehdi WebAssembly-ajon aikana). **Dokumentoitu.**
+- Avoinna V5/V6: muisti iPhonella (pikselikatto tai suikalointi), mallien tarjoilu selaimeen, CSP ja WebAssembly.
 
 ### V5 Esikäsittelykokeet
 
@@ -192,6 +221,10 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Vaihe | Menetelmä | Joukko | Kuitit 0–1 korj. | Rivitarkkuus | Merkintöjen kattavuus | Tunnistusaika iPhone | Kaatumiset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.12.2026 | V3 | M5 PDF | dev, PDF (2) | 2/2 | 10/10 | – (0/0) | – | – |
+| 3.12.2026 | V4 | M1 PaddleOCR, alkuperäiset | dev, kuvat (9) | 5/9 | 34/45 | 5/16 | – | – |
+| 3.12.2026 | V4 | M2 Tesseract, alkuperäiset | dev, kuvat (9) | 2/9 | 13/45 | 29/30 | – | – |
+| 3.12.2026 | V4 | M4 Live Text | dev, kuvat (9) | 1/9 | 13/45 | 53/53 | – | – |
 
 ## Avoimet kysymykset
 
@@ -214,6 +247,8 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
 | 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
 | 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | Kuvantunnistus: M1 PaddleOCR omalla putkella pääehdokkaaksi, M2 vertailukohta (hyväksytty V4:n mukana) | docs/decisions/0006 |
+| 3.12.2026 | V4-riippuvuudet onnxruntime-web, tesseract.js, jpeg-js; M1 ilman valmista PaddleOCR-kirjastoa | IMPLEMENTATION_PLAN B2, B4 |
 | 3.12.2026 | PDF-kuittien tekstikerros pdf.js:llä, moduuli parametrina (hyväksytty V3:n mukana) | docs/decisions/0005 |
 | 3.12.2026 | Uusi riippuvuus pdfjs-dist 6.5.438 (M5, käyttäjän lupa) | IMPLEMENTATION_PLAN B3 |
 | 3.12.2026 | Mittarien laskusäännöt (hyväksytty V2:n mukana) | docs/decisions/0004 |
@@ -224,6 +259,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V4 hyväksytty; päätös 0006 hyväksytty |
+| 3.12.2026 | V4 toteutettu: M1 PaddleOCR omalla putkella, M2 Tesseract, kuvan esikäsittelyn perusta, mallien lataus tarkistussummin; mitattu WhatsApp- ja alkuperäisillä kuvilla sekä Live Textillä; katselmointi käsitelty; päätös 0006 |
+| 3.12.2026 | V4 aloitettu: riippuvuudet lisätty, M1 omana ohuena toteutuksena, toteutus delegoitu ocr-specialistille |
 | 3.12.2026 | V3 hyväksytty; Live Text -mittaus siirretty V4:n alkuun; päätös 0005 ja päätöksen 0004 täydennys hyväksytty |
 | 3.12.2026 | V3 toteutettu: PDF-tekstikerros (M5), liitetyn tekstin sovitin (M4), rivien muodostus, yleinen jäsennin, tarkistukset, ajotyökalu; PDF-rivitarkkuus 10/10; katselmointi käsitelty; päätös 0005 |
 | 3.12.2026 | V3 aloitettu: pdfjs-dist lisätty, mittaustyökaluun `--tag`, jäsennin delegoitu ocr-specialistille |

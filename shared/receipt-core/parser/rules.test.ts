@@ -60,6 +60,12 @@ describe('parseQuantity', () => {
     expect(parseQuantity('1  KPL   0,20 €/KPL')).toMatchObject({ quantity: 1, unitPriceCents: 20 });
   });
 
+  it('accepts the multiplication sign and @ as separators (image recognition output)', () => {
+    expect(parseQuantity('3 × 1,10 EUR')).toMatchObject({ quantity: 3, unit: 'pcs', unitPriceCents: 110 });
+    expect(parseQuantity('2 @ 4.50')).toMatchObject({ quantity: 2, unit: 'pcs', unitPriceCents: 450 });
+    expect(parseQuantity('0,250 kg × 9,90 €/kg')).toMatchObject({ unit: 'kg', unitPriceCents: 990, quantityMilli: 250 });
+  });
+
   it('ignores lines that only mention pieces', () => {
     expect(parseQuantity('4 kpl 5 eurolla')).toBeNull();
     expect(parseQuantity('LEIPÄ 8KPL')).toBeNull();

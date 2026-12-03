@@ -3,7 +3,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { ReceiptDraft } from '../../shared/receipt-core/types.ts';
 import { extractPdfText } from '../../shared/receipt-core/engines/pdf-text.ts';
 import { draftFromPdfText } from '../../shared/receipt-core/parser/recognize.ts';
-import { errorDraft, recognizeEach, summaryLines, type RunItem } from './recognize-run.ts';
+import { errorDraft, recognizeEach, summaryLines, timingLine, timingReport, type RunItem } from './recognize-run.ts';
 
 const draft = (rows: number, flagged: number, warnings: string[] = []): ReceiptDraft => ({
   ...errorDraft(),
@@ -69,5 +69,28 @@ describe('summaryLines', () => {
     ]);
     const text = lines.join('\n');
     for (const leak of ['t1', 't2', 't3', '-7', 'unreadable']) expect(text).not.toContain(leak);
+  });
+});
+
+describe('timingReport', () => {
+  it('lists dev receipts and only aggregates the test set (decision 0004)', async () => {
+    const items: RunItem[] = [{ id: 'd1', set: 'dev' }, { id: 't1', set: 'test' }, { id: 't2', set: 'test' }, { id: 't3', set: 'test' }];
+    const out = await recognizeEach(items, async () => draft(1, 0), () => 0);
+    const times = new Map([
+      ['d1', { prepareMs: 5, recognizeMs: 100, parseMs: 1, boxes: 7 }],
+      ['t1', { prepareMs: 5, recognizeMs: 300, parseMs: 1, boxes: 9 }],
+      ['t2', { prepareMs: 5, recognizeMs: 500, parseMs: 1, boxes: 9 }],
+      ['t3', { prepareMs: 5, recognizeMs: 400, parseMs: 1, boxes: 9 }],
+    ]);
+    const report = timingReport('M1', 1234.4, 512e6, out, times);
+    expect(report).toEqual({
+      method: 'M1',
+      loadMs: 1234,
+      peakRssMb: 512,
+      dev: [{ id: 'd1', prepareMs: 5, recognizeMs: 100, parseMs: 1, boxes: 7 }],
+      test: { receipts: 3, medianRecognizeMs: 400, maxRecognizeMs: 500 },
+    });
+    expect(JSON.stringify(report)).not.toMatch(/t[123]/);
+    expect(timingLine(report)).toBe('Mallin lataus 1234 ms; tunnistus (kehitysjoukko) mediaani 100 ms, suurin 100 ms; muistin huippu 512 Mt');
   });
 });

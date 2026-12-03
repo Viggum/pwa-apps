@@ -81,3 +81,70 @@ export function summaryLines(outcomes: readonly RunOutcome[]): string[] {
   }
   return lines;
 }
+
+/** Per-receipt stage times of image methods (M1, M2). */
+export interface StageTimes {
+  /** Decoding, orientation and downscaling. */
+  prepareMs: number;
+  recognizeMs: number;
+  parseMs: number;
+  boxes: number;
+}
+
+export interface TimingReport {
+  method: string;
+  /** Model / language data load and session creation (EV-06). */
+  loadMs: number;
+  /**
+   * Highest resident set size of the Node process seen during the run, in MB. A lower
+   * bound: sampled with setInterval and after each step, so short peaks can be missed.
+   */
+  peakRssMb: number;
+  /** Dev receipts one by one. */
+  dev: ({ id: string } & StageTimes)[];
+  /** Test receipts only as aggregates (decision 0004). */
+  test: { receipts: number; medianRecognizeMs: number | null; maxRecognizeMs: number | null };
+}
+
+function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return s.length % 2 === 1 ? s[mid]! : Math.round((s[mid - 1]! + s[mid]!) / 2);
+}
+
+export function timingReport(
+  method: string,
+  loadMs: number,
+  peakRssBytes: number,
+  outcomes: readonly RunOutcome[],
+  times: ReadonlyMap<string, StageTimes>,
+): TimingReport {
+  const dev: TimingReport['dev'] = [];
+  const testTimes: number[] = [];
+  for (const o of outcomes) {
+    const t = times.get(o.id);
+    if (!t) continue;
+    if (o.set === 'dev') dev.push({ id: o.id, ...t });
+    else testTimes.push(t.recognizeMs);
+  }
+  return {
+    method,
+    loadMs: Math.round(loadMs),
+    peakRssMb: Math.round(peakRssBytes / 1e6),
+    dev,
+    test: {
+      receipts: outcomes.filter((o) => o.set === 'test').length,
+      medianRecognizeMs: median(testTimes),
+      maxRecognizeMs: testTimes.length > 0 ? Math.max(...testTimes) : null,
+    },
+  };
+}
+
+/** One console line with the times of an image run (no receipt content). */
+export function timingLine(report: TimingReport): string {
+  const all = [...report.dev.map((d) => d.recognizeMs)];
+  const med = median(all);
+  const max = all.length > 0 ? Math.max(...all) : null;
+  return `Mallin lataus ${report.loadMs} ms; tunnistus (kehitysjoukko) mediaani ${med ?? '–'} ms, suurin ${max ?? '–'} ms; muistin huippu ${report.peakRssMb} Mt`;
+}

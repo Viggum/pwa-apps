@@ -15,15 +15,19 @@
     "bench": "node tools/bench/cli.ts",
     "review": "node tools/bench/review-cli.ts",
     "recognize": "node tools/bench/recognize-cli.ts",
+    "models": "node tools/models/fetch-models.ts",
     "icons": "node tools/icons/generate-icons.mjs"
   },
   "devDependencies": {
     "fast-check": "4.11.0",
+    "jpeg-js": "0.4.4",
+    "tesseract.js": "7.0.0",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "onnxruntime-web": "1.31.1",
     "pdfjs-dist": "6.5.438"
   }
 }

@@ -44,6 +44,8 @@ export const WARNING_CODES = [
   'unattached-quantity',
   /** Recognition failed for this receipt (broken or protected file, input limits). */
   'recognition-error',
+  /** The text detector hit its box limit; text further down may be missing. */
+  'too-many-text-regions',
 ] as const;
 export type WarningCode = (typeof WARNING_CODES)[number];
 
