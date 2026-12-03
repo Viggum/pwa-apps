@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  appendLog, clearLog, LOG_KEY, markRunEnded, markRunHidden, markRunStarted, VLM_RUN_MARKER_KEY, MAX_LOG_ENTRIES, readLog, RUN_MARKER_KEY,
+  appendLog, clearLog, LOG_KEY, markRunEnded, markRunHidden, markRunStarted, MAX_LOG_ENTRIES, readLog, RUN_MARKER_KEY,
   takeInterruptedRun, type KeyValueStore,
 } from './log.ts';
 
@@ -62,14 +62,6 @@ describe('crash detection', () => {
     markRunStarted(store, 'r05', new Date('2026-12-03T10:00:00Z'));
     markRunHidden(store);
     expect(takeInterruptedRun(store)).toMatchObject({ receiptId: 'r05', hidden: true });
-  });
-
-  it("keeps the experiment page's runs apart from the main page's runs", () => {
-    const store = memoryStore();
-    markRunStarted(store, 'vlm-1', new Date('2026-12-03T10:00:00Z'), VLM_RUN_MARKER_KEY);
-    expect(takeInterruptedRun(store)).toBeNull();
-    markRunHidden(store, VLM_RUN_MARKER_KEY);
-    expect(takeInterruptedRun(store, VLM_RUN_MARKER_KEY)).toMatchObject({ receiptId: 'vlm-1', hidden: true });
   });
 
   it('reports nothing after a normal end', () => {

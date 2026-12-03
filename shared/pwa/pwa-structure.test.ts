@@ -46,35 +46,14 @@ describe.each(Object.entries(pages))('page %s', (_path, html) => {
 
 it('allows WebAssembly compilation only in receipt-lab', () => {
   for (const [path, html] of Object.entries(pages)) {
-    const allowed = path.startsWith('/receipt-lab/');
+    const allowed = path === '/receipt-lab/index.html';
     expect(cspOf(html).includes("'wasm-unsafe-eval'"), path).toBe(allowed);
   }
 });
 
-it('connects to another origin only from the V7 experiment page, and only to Hugging Face (decision 0010)', () => {
-  expect(Object.keys(pages)).toContain('/receipt-lab/vlm.html');
+it('connects to no other origin from any page (the V7 Hugging Face exception was removed in V8, decision 0010)', () => {
   for (const [path, html] of Object.entries(pages)) {
-    const connect = /connect-src ([^;]+)/.exec(cspOf(html))?.[1]?.trim();
-    const expected =
-      path === '/receipt-lab/vlm.html'
-        ? "'self' https://huggingface.co/onnx-community/Florence-2-base-ft/resolve/e88a44eaf3791a35eae0c5a47b3dbcd36e67eb6f/ https://*.hf.co"
-        : "'self'";
-    expect(connect, path).toBe(expected);
-  }
-});
-
-// Workers get no CSP from the page (decision 0008), so the V7 worker must not touch the network:
-// it only reads the model the page downloaded and checked (decision 0010).
-const vlmSources = import.meta.glob<string>(['/receipt-lab/src/vlm/*.ts', '!/receipt-lab/src/vlm/*.test.ts'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-it('the V7 worker code never downloads anything', () => {
-  expect(Object.keys(vlmSources).length).toBeGreaterThan(0);
-  for (const [path, source] of Object.entries(vlmSources)) {
-    expect(/\bfetch\s*\(|downloadSet|XMLHttpRequest|importScripts/.test(source), path).toBe(false);
+    expect(/connect-src ([^;]+)/.exec(cspOf(html))?.[1]?.trim(), path).toBe("'self'");
   }
 });
 

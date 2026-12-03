@@ -17,8 +17,7 @@
     "recognize": "node tools/bench/recognize-cli.ts",
     "models": "node tools/models/fetch-models.ts",
     "icons": "node tools/icons/generate-icons.mjs",
-    "import-lab": "node tools/bench/import-lab-cli.ts",
-    "vlm-probe": "node tools/bench/vlm-probe-cli.ts"
+    "import-lab": "node tools/bench/import-lab-cli.ts"
   },
   "devDependencies": {
     "fast-check": "4.11.0",

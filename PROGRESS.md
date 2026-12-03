@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V0–V7 valmiit; V7 päätetty muistikokeeseen (M3 ei jatkoon) |
-| **Seuraava vaihe** | **V8 Tulosraportti ja päätös** (alkaa käyttäjän luvalla) |
+| Ohjelmointi | 🔄 V0–V7 valmiit; V8 käynnissä (testijoukko mitattu tietokoneella) |
+| **Seuraava vaihe** | **V8 Tulosraportti ja päätös** (käynnissä) |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -28,7 +28,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | V5 | Esikäsittelykokeet | ✅ | 3.12.2026 |
 | V6 | Testisovellus iPhonella | ✅ | 3.12.2026 |
 | V7 | Selaimen kuva–kielimalli (M3), rajattu kokeilu | ✅ muistikoe tehty, M3 ei jatkoon | 3.12.2026 |
-| V8 | Tulosraportti ja päätös | ⏳ | – |
+| V8 | Tulosraportti ja päätös | 🔄 | – |
 
 ## Vaiheiden tarkistuslistat
 
@@ -313,9 +313,15 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 
 ### V8 Tulosraportti ja päätös
 
-- [ ] Alussa: V7:n koesivu (`receipt-lab/vlm.html`, `vlm.ts`, `src/vlm/`), sen CSP-poikkeus ja testi, `vlm-probe`-työkalu sekä mallijoukko poistetaan (päätös 0010). Käyttäjiä ohjeistetaan poistamaan ladattu malli ennen sivun poistoa.
-
-- [ ] Mittarit testijoukolla
+- [x] V7:n koesivu poistettu (versio 0.5.0, **T** testeillä ja koonnilla). Poistettiin koesivu, työsäie, `vlm-probe`-työkalu, Florence-2 mallilistalta ja CSP-poikkeus. Uusi testi varmistaa, ettei millään sivulla ole ulkoista `connect-src`:tä. Pääsivu poistaa käynnistyessään puhelimeen jääneen V7-mallin (noin 275 Mt) ja kokeen tallennetut ajot. Pääsivun tunnistuskoodi on palautettu iPhonella testattuun 0.3.0:n tilaan, joten testijoukko mitataan jo testatulla polulla. Katselmointi (code-reviewer): hyväksytty huomautuksin. Korjattu: välimuisti poistetaan ennen avaimia. Siivouskoodi (`legacy-cleanup.ts`) poistetaan, kun iPhone on ajanut 0.5.0:n ja tallennustilan näkymä on vahvistanut, että malli on poistettu.
+- [x] Mittarit testijoukolla tietokoneella (**T**, ajo `pc-v8-app`: valokuvat M1:llä ja PDF M5:llä, kuten sovelluksessa):
+  - Kuitit 0–1 korjauksella 1/5 (20 %).
+  - Rivitarkkuus 10/22 (45 %, 95 %:n luottamusväli 27–65 %).
+  - Merkintöjen kattavuus 20/21 (95 %).
+  - Loppusumma täsmää 1/5:ssä.
+  - 14 ylimääräistä ja 5 puuttuvaa riviä.
+  - Kehitysjoukossa tulos oli 26/30 riviä, joten jäsennin ei yleisty kehitysjoukon ulkopuolisiin kuitteihin.
+- [ ] Mittarit testijoukolla iPhonella
 - [ ] Vertailu B7:n kriteereihin
 - [ ] Suositus ja päätösdokumentti `docs/decisions/`
 - [ ] **Käyttäjän päätös:** paikallinen ratkaisu tai varasuunnitelma (B9)
@@ -326,6 +332,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Vaihe | Menetelmä | Joukko | Kuitit 0–1 korj. | Rivitarkkuus | Merkintöjen kattavuus | Tunnistusaika iPhone | Kaatumiset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.12.2026 | V8 | M1 valokuvat + M5 PDF tietokoneella (`pc-v8-app`), versio 0.5.0 | **test** (5) | 1/5 | 10/22 | 20/21 | – | – |
 | 3.12.2026 | V7 | M3 Florence-2-base int8, muistikoe iPhonella (WASM-huippu 508 Mt, ei tekstiä) | dev, 2 kuvaa | – | – | – | 24,6–28,7 s (enkooderit ja 64 tokenia) | **1/5** |
 | 3.12.2026 | V6+ | M1 iPhonella, versio 0.3.0 (päätös 0009) | dev, valokuvat (7) | 4/7 | 24/30 | 7/7 | mediaani 4,1 s, enintään 7,9 s | 0/16 |
 | 3.12.2026 | V6+ | M1 tietokoneella, versio 0.3.0 (`pc-v03`) | dev, valokuvat (7) | 6/7 | 26/30 | 4/4 | – | – |
@@ -376,6 +383,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | V8 aloitettu: V7:n koesivu poistettu ja pääsivulle lisätty sen jäänteiden siivous (0.5.0); testijoukko tietokoneella: 1/5 kuittia, 10/22 riviä, kattavuus 20/21 |
 | 3.12.2026 | V7 päätetty (käyttäjän päätös): M3 ei jatkoon, ei tarkkuusmittausta; päätös 0010 täydennetty |
 | 3.12.2026 | V7 muistikoe iPhonella: 4/5 onnistui, 1 kaatuminen (lopetusehto ≥ 2/5 ei täyttynyt), WASM 508 Mt, ajo 25–29 s |
 | 3.12.2026 | V7: selvitys, käyttäjän päätös (pelkkä muistikoe, malli Hugging Facesta), muistikoe toteutettu ja mitattu tietokoneella (WASM 508 Mt, 18–24 s); päätös 0010; versio 0.4.0 |

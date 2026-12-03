@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MODEL_FILES as MANIFEST_FILES } from '../../../tools/models/manifest.ts';
 import {
-  deleteModels, deleteSet, downloadModels, downloadSet, loadModels, loadSet, MODEL_CACHE, MODEL_FILES, MODEL_TOTAL_BYTES,
-  modelStatus, setStatus, type ModelSet, type ModelStoreEnv,
+  deleteModels, downloadModels, loadModels, MODEL_CACHE, MODEL_FILES, MODEL_TOTAL_BYTES, modelStatus,
+  type ModelStoreEnv,
 } from './model-store.ts';
 
 const BASE = 'https://example.github.io/pwa-apps/receipt-lab/models/pp-ocrv5-mobile/';
@@ -109,29 +109,5 @@ describe('model store', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(downloadModels({ signal: controller.signal }, env)).rejects.toThrow();
-  });
-});
-
-describe('other model sets', () => {
-  // An experiment set with absolute URLs (decision 0010) reuses a published file as its content.
-  const det = MODEL_FILES.find((f) => f.role === 'det')!;
-  const experiment: ModelSet = {
-    cachePrefix: 'receipt-lab-vlm-',
-    cacheName: 'receipt-lab-vlm-test@abc',
-    files: [{ ...det, role: 'vision', url: `${BASE}${det.name}` }],
-  };
-
-  it('stores a set with absolute URLs in its own cache, apart from the M1 models', async () => {
-    const { env, stores } = fakeEnv({ existing: ['receipt-lab-vlm-test@old'] });
-    await downloadSet(experiment, {}, env);
-    await downloadModels({}, env);
-    expect((await setStatus(experiment, env)).complete).toBe(true);
-    expect((await loadSet(experiment, env))!.get('vision')!.byteLength).toBe(det.bytes);
-    expect(stores.has('receipt-lab-vlm-test@old')).toBe(false); // older version of the same set removed
-
-    await deleteModels(env); // M1 delete leaves the experiment set alone
-    expect((await setStatus(experiment, env)).complete).toBe(true);
-    await deleteSet(experiment, env);
-    expect([...stores.keys()].filter((n) => n.startsWith('receipt-lab-'))).toEqual([]);
   });
 });

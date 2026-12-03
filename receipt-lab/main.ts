@@ -2,6 +2,7 @@ import './receipt-lab.css';
 import { setupServiceWorker } from '../shared/pwa/service-worker-client.ts';
 import { renderStorageDiagnostics } from '../shared/pwa/storage-diagnostics.ts';
 import { APP_VERSION } from './src/app-version.ts';
+import { removeLegacyData } from './src/diagnostics/legacy-cleanup.ts';
 import { appendLog, clearLog, markRunEnded, markRunHidden, markRunStarted, readLog, takeInterruptedRun } from './src/diagnostics/log.ts';
 import { buildExport, exportFileName, nextAttempt, shareOrDownload, type LabRun } from './src/diagnostics/results-export.ts';
 import { clearRuns, freshRuns, loadRuns, saveRuns } from './src/diagnostics/run-store.ts';
@@ -377,6 +378,14 @@ if (interrupted) {
 renderLog();
 renderRuns();
 void renderModelStatus();
+void removeLegacyData({ store, caches: 'caches' in globalThis ? caches : undefined })
+  .then((deleted) => {
+    if (deleted.length > 0) {
+      log('info', 'V7-kokeen malli poistettu laitteelta (koe päättyi).');
+      void renderStorageDiagnostics(APP_ID, ui.storage);
+    }
+  })
+  .catch((error: unknown) => log('warn', `V7-kokeen jäänteiden poisto epäonnistui: ${error instanceof Error ? error.message : String(error)}`));
 setupServiceWorker({
   appDir: `${APP_ID}/`,
   status: byId('sw-status'),

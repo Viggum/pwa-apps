@@ -1,2 +1,2 @@
 /** Version of the receipt-lab app, written into exports. Must equal VERSION in public/receipt-lab/sw.js (a test checks). */
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
