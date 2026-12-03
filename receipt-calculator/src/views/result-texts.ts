@@ -27,32 +27,6 @@ export function rowDetail(row: CalcRow): string {
   return parts.join(' · ');
 }
 
-export function rowsText(calc: Calculation, summary: CalculationSummary): string {
-  const rows = calc.rows.length === 1 ? '1 ostosrivi' : `${calc.rows.length} ostosriviä`;
-  const check =
-    summary.rowsWithIssues === 0
-      ? 'Tunnistus ei merkinnyt tarkistettavaa, mutta vertaa silti kuittiin.'
-      : summary.rowsWithIssues === 1
-        ? '1 rivi kannattaa tarkistaa.'
-        : `${summary.rowsWithIssues} riviä kannattaa tarkistaa.`;
-  return `${calc.chain === null ? '' : `${calc.chain}: `}${rows}. ${check}`;
-}
-
-/** The total and its difference to the printed total; amounts are never adjusted to match (A5). */
-export function totalText(summary: CalculationSummary): string {
-  const total = formatCents(summary.totalCents);
-  if (summary.printedTotalCents === null) return `Rivit yhteensä ${total} €. Kuitin loppusummaa ei löytynyt.`;
-  if (summary.differenceCents === 0) return `Yhteensä ${total} € – täsmää kuitin loppusummaan.`;
-  const difference = summary.differenceCents!;
-  return `Rivit yhteensä ${total} €, kuitin loppusumma ${formatCents(summary.printedTotalCents)} €. Erotus ${difference > 0 ? '+' : ''}${formatCents(difference)} €: jokin rivi puuttuu tai on luettu väärin.`;
-}
-
-export function extraLines(calc: Calculation): string[] {
-  const lines = calc.groupDiscounts.map((g) => `Ryhmäalennus ${formatCents(g.discountCents)} € (${g.rowIds.length} riviä)`);
-  if (calc.purchaseDiscountCents !== 0) lines.push(`Koko ostoksen alennus ${formatCents(calc.purchaseDiscountCents)} €`);
-  return lines;
-}
-
 /** "ke 12.34": the calculation is at most 24 h old, so the weekday is enough. */
 export function readTime(createdAt: string): string {
   return new Date(createdAt).toLocaleString('fi-FI', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
@@ -60,4 +34,47 @@ export function readTime(createdAt: string): string {
 
 export function resumeText(calc: Calculation, summary: CalculationSummary): string {
   return `Edellinen kuitti luettu ${readTime(calc.createdAt)}: ${calc.rows.length} riviä, yhteensä ${formatCents(summary.totalCents)} €. Se säilyy 24 tuntia lukemisesta.`;
+}
+
+/** The summary at the top of the review (VR-08): rows, printed total and their difference. */
+export interface SummaryView {
+  rows: string;
+  printed: string;
+  difference: string;
+  /** ok: matches; off: differs; unknown: no printed total. */
+  state: 'ok' | 'off' | 'unknown';
+  note: string;
+}
+
+export function summaryView(summary: CalculationSummary): SummaryView {
+  const rows = `${formatCents(summary.totalCents)} €`;
+  if (summary.printedTotalCents === null || summary.differenceCents === null) {
+    return { rows, printed: 'ei tiedossa', difference: '–', state: 'unknown', note: 'Loppusumma ei ole tiedossa. Lisää se kuitilta, niin näet, täsmäävätkö rivit.' };
+  }
+  const printed = `${formatCents(summary.printedTotalCents)} €`;
+  const d = summary.differenceCents;
+  if (d === 0) return { rows, printed, difference: '0,00 €', state: 'ok', note: 'Rivit täsmäävät kuitin loppusummaan.' };
+  return {
+    rows,
+    printed,
+    difference: `${d > 0 ? '+' : ''}${formatCents(d)} €`,
+    state: 'off',
+    note: d < 0 ? 'Riveiltä puuttuu rahaa: jokin rivi puuttuu tai on luettu liian pieneksi.' : 'Riveillä on liikaa rahaa: jokin rivi on ylimääräinen tai luettu liian suureksi.',
+  };
+}
+
+/** Why the row should be checked, for the editor's heading; '' when nothing. */
+export function issueText(row: CalcRow): string {
+  const issues = rowIssues(row);
+  return issues.length === 0 ? '' : `Tarkista: ${issues.map((i) => ISSUE_TEXTS[i]).join(', ')}.`;
+}
+
+/** The first row with an issue that has not been looked at in this pass. */
+export function nextIssueRow(calc: Calculation, seen: ReadonlySet<string>): CalcRow | null {
+  return calc.rows.find((row) => !seen.has(row.id) && rowIssues(row).length > 0) ?? null;
+}
+
+export function groupLine(calc: Calculation, rowIds: readonly string[]): string {
+  const names = rowIds.map((id) => calc.rows.find((r) => r.id === id)).filter((r) => r !== undefined).map(rowName);
+  return `koskee rivejä: ${names.join(', ')}`;
 }

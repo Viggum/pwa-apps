@@ -10,7 +10,7 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
 | Ohjelmointi | ✅ Prototyyppi V0–V8 valmis; päätös 0011: paikallinen tunnistus luonnoksena |
-| **Seuraava vaihe** | **S3 Tarkistusnäkymä** 🔄 käynnissä |
+| **Seuraava vaihe** | **S3 Tarkistus ja korjaus** 🟡 testattu tietokoneella, odottaa iPhone-tarkistusta ja hyväksyntää |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -37,7 +37,7 @@ Kuittilaskuri (`docs/APP_IMPLEMENTATION_PLAN.md`):
 | S0 | Pohja ja yhteinen tunnistus | ✅ | 3.12.2026 |
 | S1 | Laskelman tila ja tallennus | ✅ | 3.12.2026 |
 | S2 | Syöttö ja tunnistus | ✅ | 3.12.2026 |
-| S3 | Tarkistus ja korjaus | ⏳ | – |
+| S3 | Tarkistus ja korjaus | 🟡 | – |
 | S4 | Jako ja tulos | ⏳ | – |
 | S5 | Käsin rajaus | ⏳ | – |
 | S6 | Viimeistely ja hyväksyntä | ⏳ | – |
@@ -402,6 +402,29 @@ Katselmointi (code-reviewer, hyväksytty huomautuksin) ja käsittely:
 - [x] iPhone-tarkistus kotinäytön PWA:na 3.12.2026 (hyväksymisehto): päivitys 0.2.0:aan, kuva mallien latauksella, PDF, keskeytys ja uudelleenyritys sekä "Jatka edellistä" uudelleenavauksen jälkeen toimivat (käyttäjä: "Kaikki toimii"). — **i**
 - [x] Käyttäjän hyväksyntä 3.12.2026
 
+### S3 Tarkistus ja korjaus
+
+- [x] Tarkistusnäkymä (`src/views/review.ts`) korvaa S2:n väliaikaisen tuloslistan:
+  - Ylimpänä yhteenveto: yhteensä (rivit ja alennukset), kuitin loppusumma (muokattavissa, voi merkitä tuntemattomaksi) ja erotus selityksineen (VR-08). — **T**
+  - Merkityt rivit korostettuina syineen; "Tarkista seuraava (N)" käy ne läpi kuitin järjestyksessä, kukin kerran. — **T**
+  - Rivin muokkaus napauttamalla: tyyppi, nimi, määrä ja yksikkö, yksikköhinta, alennus, pantti, summa; poisto ja lisäys (VR-06, VR-07). Summaa ei lasketa itsestään; määrä × hinta -ristiriita ja hinta ilman alennusta ja panttia näytetään vihjeenä. — **T**
+  - Koko ostoksen alennuksen lisäys, muokkaus ja poisto; ryhmäalennuksen summan muokkaus ja poisto (VR-06). — **T**
+  - Kumoa-painike ja ilmoitus Kumoa-painikkeella poiston jälkeen; tallennus jokaisen muutoksen jälkeen (C5). — **T**
+  - "Syötä kuitti käsin" aloitusnäkymässä ja virhenäkymässä; tyhjä laskelma korvaa edellisen vasta ensimmäisestä rivistä. — **T**
+- [x] Euromäärät sentteinä merkkijonoaritmetiikalla (`input-parse.ts`); alennus ja pullonpalautus aina ≤ 0, pantti ≥ 0 kirjoitetusta etumerkistä riippumatta (iPhonen desimaalinäppäimistössä ei ole miinusta), ei −0:aa. Rajoitus: negatiivista tuoteriviä (hyvitys) ei voi kirjoittaa iPhonen näppäimistöllä. — **T**
+- [x] `extendedCents` vietiin ulos laskentaytimen tarkistuksista (vihjeen laskenta sama kuin merkinnässä).
+- [x] Testit: jäsennys (myös fast-check: sentit → teksti → sentit), lomake, etumerkit, vihjeet, yhteenveto ja tarkistuskierros. Yhteensä 601 testiä läpi, tyyppitarkistus ja koonti onnistuvat. Versio 0.3.0.
+- [x] Savutesti tietokoneella (headless Chrome, koonnin esikatselu, paikallinen PDF-kuitti), 28 kohtaa: muokkaus ja erotus, vihje, peruutus, kumoaminen, poisto ja kumoaminen ilmoituksesta, lisäys ja validointi, pullonpalautus, loppusumma, ostoksen alennus, säilyminen uudelleenlatauksessa, peruttu käsin syöttö ei korvaa laskelmaa, käsin syöttö, tarkistuskierros, HTML-nimi tekstinä. Löysi ja korjattiin: tyhjästä alennuksesta −0, ja dialogin myöhässä tuleva `close`-tapahtuma katkaisi tarkistuskierroksen. — **T**
+- [x] Katselmointi (code-reviewer): hyväksytty huomautuksin, ei kriittisiä. Korjattu:
+  - Käsin syöttö ei poista tallessa olevaa laskelmaa ennen ensimmäistä riviä.
+  - Summakentän nimi "Rivin summa € alennuksen ja pantin kanssa" ja vihje hinnasta ilman niitä (A5).
+  - Kumoa-painike vain ilmoituksissa, joihin liittyy kumottava toiminto; ilmoitus myös, kun ryhmäalennus poistetaan nollalla tai rivi poistuu ryhmästä.
+  - Ilmoitus kotipalkin yläpuolelle; otsikko "Yhteensä (rivit ja alennukset)"; käyttämätön tyyppi ja päällekkäinen sisennys poistettu.
+- [x] Käyttäjän päätös 3.12.2026: uuden ryhmäalennuksen lisäystä ei tarvita nyt; puuttuvan ryhmäalennuksen voi kirjata ryhmän tuoterivin alennukseksi. Harkitaan käytön perusteella.
+- [ ] Avoin (C4): tarkistus sekä jako ja tulos samassa näkymässä vai omina osioinaan; ratkaistaan iPhone-kokeilun perusteella ennen S4:ää.
+- [ ] iPhone-tarkistus kotinäytön PWA:na (hyväksymisehto): kehitysjoukon kuitti korjautuu sovelluksessa oikeaksi ja erotus nollautuu. Lisäksi dialogi ja näppäimistö (jäävätkö painikkeet näppäimistön alle), pilkku desimaalinäppäimistössä, ilmoituksen sijainti.
+- [ ] Käyttäjän hyväksyntä
+
 ## Mittaustulokset
 
 Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
@@ -463,6 +486,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 3.12.2026 | S3 toteutettu ja testattu tietokoneella (tarkistusnäkymä, muokkaus, alennukset, kumoaminen, käsin syöttö); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S2 testattu iPhonella ja hyväksytty; S3 aloitettu |
 | 3.12.2026 | S2 toteutettu ja testattu tietokoneella (syöttö, tunnistus, keskeytys, virheet, kaatumisen tunnistus, asetukset); odottaa iPhone-tarkistusta |
 | 3.12.2026 | S1 hyväksytty; 24 h lasketaan kuitin lukemisesta (käyttäjän päätös) |

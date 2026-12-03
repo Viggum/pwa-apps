@@ -5,30 +5,19 @@ import { appendLog, appStorage, clearLog, markRunEnded, markRunHidden, markRunSt
 import { browserModelEnv, deleteModels, downloadModels, loadModels, MODEL_TOTAL_BYTES, modelStatus } from '../shared/receipt-browser/models/model-store.ts';
 import { recognizeReceipt } from '../shared/receipt-browser/recognition/client.ts';
 import { isPdf, recognizePdf } from '../shared/receipt-browser/recognition/pdf.ts';
-import { formatBytes, formatCents } from '../shared/ui/format.ts';
+import { formatBytes } from '../shared/ui/format.ts';
 import { APP_VERSION } from './src/app-version.ts';
 import { canRetry, classifyReadError, failureText, progressView, type ReadFailure } from './src/recognition/read-messages.ts';
 import { readReceipt, type ReadDeps } from './src/recognition/read-receipt.ts';
-import { calculationFromDraft, type Calculation } from './src/state/calculation.ts';
-import { rowIssues, summarize } from './src/state/summary.ts';
-import { loadCalculation, saveCalculation } from './src/storage/calculation-store.ts';
-import { extraLines, resumeText, rowDetail, rowName, rowsText, totalText } from './src/views/result-texts.ts';
+import { calculationFromDraft, emptyCalculation, type Calculation } from './src/state/calculation.ts';
+import { summarize } from './src/state/summary.ts';
+import { loadCalculation } from './src/storage/calculation-store.ts';
+import { byId, element } from './src/views/dom.ts';
+import { resumeText } from './src/views/result-texts.ts';
+import { createReview } from './src/views/review.ts';
 
 /** Prefix for every cache name and storage key of this app (TS-04). Must match sw.js. */
 const APP_ID = 'receipt-calculator';
-
-function byId<T extends HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (!element) throw new Error(`Missing element #${id}`);
-  return element as T;
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = ''): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.textContent = text; // recognised text is untrusted (TS-02): text only, never HTML
-  if (className) node.className = className;
-  return node;
-}
 
 const errorText = (error: unknown): string => (error instanceof Error ? `${error.name}: ${error.message}` : String(error));
 
@@ -39,7 +28,7 @@ const ui = {
     start: byId('view-start'),
     reading: byId('view-reading'),
     error: byId('view-error'),
-    result: byId('view-result'),
+    review: byId('view-review'),
   },
   resume: byId('resume'),
   resumeText: byId('resume-text'),
@@ -51,12 +40,9 @@ const ui = {
   errorText: byId('error-text'),
   retry: byId<HTMLButtonElement>('retry'),
   errorBack: byId<HTMLButtonElement>('error-back'),
-  resultSummary: byId('result-summary'),
-  resultTotal: byId('result-total'),
-  resultSaved: byId('result-saved'),
-  resultRows: byId('result-rows'),
-  resultExtra: byId('result-extra'),
-  resultBack: byId<HTMLButtonElement>('result-back'),
+  errorManual: byId<HTMLButtonElement>('error-manual'),
+  manual: byId<HTMLButtonElement>('manual'),
+  reviewBack: byId<HTMLButtonElement>('review-back'),
   modelStatus: byId('model-status'),
   modelProgress: byId<HTMLProgressElement>('model-progress'),
   modelDownload: byId<HTMLButtonElement>('model-download'),
@@ -110,7 +96,7 @@ function setBusy(value: boolean): void {
   ui.file.disabled = value;
   ui.cancel.disabled = false;
   // The update button reloads the page, which crash detection would report as a crash.
-  for (const button of [ui.modelDownload, ui.modelDelete, ui.update, ui.resumeButton, ui.retry]) button.disabled = value;
+  for (const button of [ui.modelDownload, ui.modelDelete, ui.update, ui.resumeButton, ui.retry, ui.manual, ui.errorManual]) button.disabled = value;
 }
 
 // iOS may close a home-screen app in the background; such an interruption is not a crash.
@@ -127,8 +113,11 @@ function show(view: View): void {
   window.scrollTo(0, 0);
 }
 
+const review = createReview({ store, log });
+
 function showStart(): void {
   currentFile = null;
+  review.close();
   const calc = loadCalculation(store);
   ui.resume.hidden = calc === null;
   if (calc !== null) ui.resumeText.textContent = resumeText(calc, summarize(calc));
@@ -141,24 +130,9 @@ function showError(failure: ReadFailure): void {
   show('error');
 }
 
-function showResult(calc: Calculation, saved: boolean): void {
-  const summary = summarize(calc);
-  ui.resultSummary.textContent = rowsText(calc, summary);
-  ui.resultTotal.textContent = totalText(summary);
-  ui.resultSaved.textContent = saved
-    ? 'Laskelma säilyy tällä laitteella 24 tuntia kuitin lukemisesta. Kuvaa ei tallenneta.'
-    : 'Laskelmaa ei voitu tallentaa (tallennustila täynnä?). Se katoaa, jos sovellus suljetaan.';
-  ui.resultRows.replaceChildren(
-    ...calc.rows.map((row) => {
-      const detail = rowDetail(row);
-      const li = element('li', '', rowIssues(row).length > 0 ? 'issue' : '');
-      li.append(element('span', rowName(row), 'name'), element('span', `${formatCents(row.totalCents)} €`, 'amount'));
-      if (detail !== '') li.append(element('span', detail, 'detail'));
-      return li;
-    }),
-  );
-  ui.resultExtra.replaceChildren(...extraLines(calc).map((text) => element('li', text)));
-  show('result');
+function showReview(calc: Calculation, options: { addRow?: boolean; saveNow?: boolean } = {}): void {
+  show('review');
+  review.open(calc, options);
 }
 
 // ---- Reading a receipt ----
@@ -198,12 +172,9 @@ async function read(file: File): Promise<void> {
       return;
     }
     const calc = calculationFromDraft(result.draft, result.source, new Date());
-    const saved = saveCalculation(store, calc);
-    const summary = summarize(calc);
-    log('info', `Luku valmis: ${calc.rows.length} riviä, ${summary.rowsWithIssues} tarkistettavaa, ${seconds} s.`);
-    if (!saved) log('warn', 'Laskelman tallennus epäonnistui.');
+    log('info', `Luku valmis: ${calc.rows.length} riviä, ${summarize(calc).rowsWithIssues} tarkistettavaa, ${seconds} s.`);
     currentFile = null;
-    showResult(calc, saved);
+    showReview(calc); // saves it, replacing the previous receipt (VR-17)
   } catch (error) {
     const failure = classifyReadError(error, { aborted: signal.aborted, pdf });
     log(failure === 'cancelled' ? 'info' : 'error', failure === 'cancelled' ? 'Luku keskeytettiin.' : `Luku epäonnistui (${failure}): ${errorText(error)}`);
@@ -231,12 +202,21 @@ ui.retry.addEventListener('click', () => {
   if (currentFile !== null) void read(currentFile);
 });
 ui.errorBack.addEventListener('click', showStart);
-ui.resultBack.addEventListener('click', showStart);
+ui.reviewBack.addEventListener('click', showStart);
 ui.resumeButton.addEventListener('click', () => {
   const calc = loadCalculation(store);
   if (calc === null) showStart();
-  else showResult(calc, true);
+  else showReview(calc);
 });
+// Entering a receipt by hand (VR-07), e.g. when it cannot be read; replaces the previous one at its first row.
+const enterByHand = (): void => {
+  if (busy) return;
+  currentFile = null;
+  log('info', 'Kuitti syötetään käsin.');
+  showReview(emptyCalculation(), { addRow: true, saveNow: false });
+};
+ui.manual.addEventListener('click', enterByHand);
+ui.errorManual.addEventListener('click', enterByHand);
 
 // ---- Settings: models (VR-20), version, storage, log ----
 

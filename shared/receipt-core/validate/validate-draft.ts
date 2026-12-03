@@ -23,7 +23,7 @@ export interface ValidationOptions {
 export const DEFAULT_VALIDATION_OPTIONS: ValidationOptions = { minConfidence: 0.7, weightToleranceCents: 1 };
 
 /** Quantity × unit price in cents (half up), integers only; null when not printed. */
-function extendedCents(row: ReceiptRow): number | null {
+export function extendedCents(row: ReceiptRow): number | null {
   if (row.quantity === null || row.unitPriceCents === null) return null;
   const milli = Math.round(row.quantity * 1000);
   return Math.floor((milli * row.unitPriceCents + 500) / 1000);

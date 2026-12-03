@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculationFromDraft, markRowChecked } from '../state/calculation.ts';
 import { summarize } from '../state/summary.ts';
 import { draft, draftRow } from '../state/test-helpers.ts';
-import { extraLines, resumeText, rowDetail, rowName, rowsText, totalText } from './result-texts.ts';
+import { groupLine, issueText, nextIssueRow, resumeText, rowDetail, rowName, summaryView } from './result-texts.ts';
 
 function sample(printedTotalCents: number | null) {
   return calculationFromDraft(
@@ -33,21 +33,31 @@ describe('result texts', () => {
     expect(rowDetail(markRowChecked(calc, 'r1').rows[0]!)).toBe('0,456 kg × 1,99 €');
   });
 
-  it('counts rows and rows to check', () => {
-    const calc = sample(400);
-    expect(rowsText(calc, summarize(calc))).toBe('Testikauppa: 4 ostosriviä. 2 riviä kannattaa tarkistaa.');
-  });
-
-  it('shows the difference to the printed total without changing anything (A5)', () => {
+  it('shows the difference to the printed total without changing anything (A5, VR-08)', () => {
     // Rows 91 + 249 − 15 + 100 = 425, group −20, purchase −5 → 400.
-    expect(totalText(summarize(sample(400)))).toBe('Yhteensä 4,00 € – täsmää kuitin loppusummaan.');
-    expect(totalText(summarize(sample(450)))).toBe('Rivit yhteensä 4,00 €, kuitin loppusumma 4,50 €. Erotus -0,50 €: jokin rivi puuttuu tai on luettu väärin.');
-    expect(totalText(summarize(sample(390)))).toContain('Erotus +0,10 €');
-    expect(totalText(summarize(sample(null)))).toBe('Rivit yhteensä 4,00 €. Kuitin loppusummaa ei löytynyt.');
+    expect(summaryView(summarize(sample(400)))).toMatchObject({ rows: '4,00 €', printed: '4,00 €', difference: '0,00 €', state: 'ok' });
+    expect(summaryView(summarize(sample(450)))).toMatchObject({ difference: '-0,50 €', state: 'off', note: expect.stringContaining('puuttuu') });
+    expect(summaryView(summarize(sample(390)))).toMatchObject({ difference: '+0,10 €', state: 'off', note: expect.stringContaining('liikaa') });
+    expect(summaryView(summarize(sample(null)))).toMatchObject({ printed: 'ei tiedossa', state: 'unknown' });
+    expect(sample(450).rows.map((r) => r.totalCents)).toEqual([91, 249, -15, 100]);
   });
 
-  it('lists the discounts that are not on a row', () => {
-    expect(extraLines(sample(400))).toEqual(['Ryhmäalennus -0,20 € (2 riviä)', 'Koko ostoksen alennus -0,05 €']);
+  it('goes through the rows to check once each, in receipt order', () => {
+    const calc = sample(400);
+    const seen = new Set<string>();
+    const order: string[] = [];
+    for (let row = nextIssueRow(calc, seen); row !== null; row = nextIssueRow(calc, seen)) {
+      order.push(row.id);
+      seen.add(row.id);
+    }
+    expect(order).toEqual(['r1', 'r4']);
+    expect(issueText(calc.rows[0]!)).toBe('Tarkista: tunnistus epävarma.');
+    expect(issueText(calc.rows[1]!)).toBe('');
+  });
+
+  it('names the rows of a group discount', () => {
+    const calc = sample(400);
+    expect(groupLine(calc, calc.groupDiscounts[0]!.rowIds)).toBe('koskee rivejä: OMENA, MEHU');
   });
 
   it('offers to continue with the time it was read', () => {

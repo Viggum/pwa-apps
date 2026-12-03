@@ -32,6 +32,7 @@
         </p>
         <label class="button primary-action" for="file">Kuvaa tai valitse kuitti</label>
         <p class="muted">Sähköisen kuitin PDF luetaan tarkimmin. Valokuvasta luettu kuitti kannattaa tarkistaa.</p>
+        <button id="manual" type="button" class="link">Syötä kuitti käsin</button>
         <div id="resume" class="card stack" hidden>
           <p id="resume-text"></p>
           <button id="resume-button" type="button" class="secondary">Jatka edellistä</button>
@@ -50,27 +51,122 @@
         <div class="buttons">
           <button id="retry" type="button">Yritä uudelleen</button>
           <label class="button secondary" for="file">Vaihda kuva</label>
+          <button id="error-manual" type="button" class="secondary">Syötä käsin</button>
           <button id="error-back" type="button" class="secondary">Alkuun</button>
         </div>
       </section>
 
-      <section id="view-result" class="stack" hidden>
-        <div class="card stack">
-          <p id="result-summary"></p>
-          <p id="result-total"></p>
-          <p id="result-saved" class="muted"></p>
+      <section id="view-review" class="stack" hidden>
+        <div class="card summary">
+          <div class="summary-line"><span>Yhteensä (rivit ja alennukset)</span><span id="sum-rows" class="amount"></span></div>
+          <button id="sum-printed-button" type="button" class="summary-line summary-edit">
+            <span>Kuitin loppusumma</span><span id="sum-printed" class="amount"></span>
+          </button>
+          <div id="sum-difference-line" class="summary-line difference">
+            <span>Erotus</span><span id="sum-difference" class="amount"></span>
+          </div>
+          <p id="sum-note" class="muted"></p>
         </div>
-        <h2>Ostosrivit</h2>
+        <div class="buttons">
+          <button id="next-issue" type="button">Tarkista seuraava</button>
+          <button id="undo" type="button" class="secondary">Kumoa</button>
+        </div>
+
+        <h2 id="rows-heading">Ostosrivit</h2>
         <div class="card">
-          <ul id="result-rows" class="rows"></ul>
-          <ul id="result-extra" class="plain"></ul>
+          <ul id="review-rows" class="rows"></ul>
+          <button id="add-row" type="button" class="secondary wide">+ Lisää rivi</button>
         </div>
-        <p class="muted">Rivien korjaus ja jako kaverin kanssa tulevat seuraavissa versioissa.</p>
+
+        <h2>Alennukset</h2>
+        <div class="card">
+          <ul id="review-discounts" class="rows"></ul>
+          <button id="add-purchase-discount" type="button" class="secondary wide">+ Koko ostoksen alennus</button>
+        </div>
+
+        <p id="review-saved" class="muted"></p>
+        <p class="muted">Jako kaverin kanssa tulee seuraavassa versiossa.</p>
         <div class="buttons">
           <label class="button" for="file">Lue uusi kuitti</label>
-          <button id="result-back" type="button" class="secondary">Alkuun</button>
+          <button id="review-back" type="button" class="secondary">Alkuun</button>
         </div>
       </section>
+
+      <!-- Row editor (VR-06, VR-07). The form is never submitted anywhere (CSP form-action 'none'). -->
+      <dialog id="row-dialog" class="sheet" aria-labelledby="row-title">
+        <form id="row-form" class="stack" novalidate>
+          <h3 id="row-title">Muokkaa riviä</h3>
+          <p id="row-issue" class="issue-text"></p>
+          <label class="field">Tyyppi
+            <select id="row-type">
+              <option value="item">Tuote</option>
+              <option value="bottle-return">Pullonpalautus</option>
+            </select>
+          </label>
+          <label class="field">Nimi
+            <input id="row-name" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" />
+            <span class="field-error" data-error="name"></span>
+          </label>
+          <div class="field-row">
+            <label class="field">Määrä
+              <input id="row-quantity" type="text" inputmode="decimal" autocomplete="off" />
+              <span class="field-error" data-error="quantity"></span>
+            </label>
+            <label class="field">Yksikkö
+              <select id="row-unit">
+                <option value="pcs">kpl</option>
+                <option value="kg">kg</option>
+              </select>
+            </label>
+            <label class="field">Yksikköhinta €
+              <input id="row-unit-price" type="text" inputmode="decimal" autocomplete="off" />
+              <span class="field-error" data-error="unitPrice"></span>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">Alennus €
+              <input id="row-discount" type="text" inputmode="decimal" autocomplete="off" />
+              <span class="field-error" data-error="discount"></span>
+            </label>
+            <label class="field">Pantti €
+              <input id="row-deposit" type="text" inputmode="decimal" autocomplete="off" />
+              <span class="field-error" data-error="deposit"></span>
+            </label>
+          </div>
+          <label class="field">Rivin summa € alennuksen ja pantin kanssa
+            <input id="row-total" type="text" inputmode="decimal" autocomplete="off" class="total-input" />
+            <span class="field-error" data-error="total"></span>
+          </label>
+          <p id="row-hint" class="muted"></p>
+          <div class="buttons">
+            <button id="row-save" type="submit">Valmis</button>
+            <button id="row-cancel" type="button" class="secondary">Peruuta</button>
+            <button id="row-delete" type="button" class="danger">Poista rivi</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- One amount: the printed total, the purchase discount or a group discount (VR-06, VR-08). -->
+      <dialog id="amount-dialog" class="sheet" aria-labelledby="amount-title">
+        <form id="amount-form" class="stack" novalidate>
+          <h3 id="amount-title"></h3>
+          <p id="amount-info" class="muted"></p>
+          <label class="field"><span id="amount-label"></span>
+            <input id="amount-input" type="text" inputmode="decimal" autocomplete="off" class="total-input" />
+            <span id="amount-error" class="field-error"></span>
+          </label>
+          <div class="buttons">
+            <button id="amount-save" type="submit">Valmis</button>
+            <button id="amount-cancel" type="button" class="secondary">Peruuta</button>
+            <button id="amount-remove" type="button" class="danger"></button>
+          </div>
+        </form>
+      </dialog>
+
+      <div id="toast" class="toast" role="status" hidden>
+        <span id="toast-text"></span>
+        <button id="toast-undo" type="button" class="secondary">Kumoa</button>
+      </div>
 
       <details id="settings" class="settings">
         <summary>Asetukset ja tiedot</summary>
