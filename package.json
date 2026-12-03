@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench": "node tools/bench/cli.ts",
+    "review": "node tools/bench/review-cli.ts",
     "icons": "node tools/icons/generate-icons.mjs"
   },
   "devDependencies": {

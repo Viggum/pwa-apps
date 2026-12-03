@@ -110,7 +110,7 @@ pwa-apps/                     (repositorio, julkaistaan osoitteeseen /pwa-apps/)
 | --- | --- |
 | Tekstilaatikko (`TextBox`) | teksti, nelikulmio kuvassa, luottamusarvo 0–1, lähde (M1–M5) |
 | Tunnistusmoottori (`OcrEngine`) | lataa mallin (edistyminen, keskeytys), tunnistaa kuvan tekstilaatikoiksi, vapauttaa muistin |
-| Kuittiluonnos (`ReceiptDraft`) | ketju (jos tunnistettu), rivit, koko ostoksen alennus, loppusumma, varoitukset |
+| Kuittiluonnos (`ReceiptDraft`) | ketju (jos tunnistettu), rivit, usean rivin yhteiset alennukset (`GroupDiscount`), koko ostoksen alennus, loppusumma, varoitukset |
 | Rivi (`ReceiptRow`) | tyyppi, nimi, määrä ja yksikkö, yksikköhinta, rivin summa sentteinä, alennus, pantti, varmuus, liput, lähdelaatikot |
 
 Englanninkieliset nimet ovat ehdotuksia koodin nimeämiseen. Pilvivaihtoehto (B9) liitettäisiin samaan kohtaan toisella tasolla: se palauttaisi suoraan kuittiluonnoksen tekstilaatikoiden sijaan.
@@ -282,7 +282,8 @@ Seuraavat oletukset ovat voimassa, kunnes ne vahvistetaan tai testiaineisto osoi
 
 - Koko ostoksen alennus jaetaan tuoterivien hintojen suhteessa pantteineen (vahvistettu 2.12.2026); hinta on tuotekohtaisen alennuksen jälkeen (vahvistettu 3.12.2026); pullonpalautus ei saa osuutta alennuksesta.
 - Tuotteeseen liitetty pantti seuraa tuotteen jakovalintaa.
-- Mittauksissa tuotenimi on oikein, kun se vastaa kuittiin tulostettua nimeä kirjainkoosta ja välilyönneistä riippumatta.
+- Usean rivin yhteinen alennus (ryhmäalennus) jaetaan ryhmän riveille niiden summien suhteessa ja kirjataan kuitin tasolle, ei rivien summiin (vahvistettu 3.12.2026, A5).
+- Mittauksissa tuotenimi on oikein, kun se vastaa kuittiin tulostettua nimeä kirjainkoosta ja välilyönneistä riippumatta (toteutus: pienet kirjaimet, Unicode NFC, välilyönnit poistettu).
 - Merkintöjen kattavuuden raja 90 % on ehdotus.
 - Käsin rajaamisen näkymä tehdään vasta lopulliseen sovellukseen, ei prototyyppiin.
 

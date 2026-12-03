@@ -41,6 +41,16 @@ Laskenta ei arvaa, vaan heittää `RangeError`in, kun:
 
 Negatiiviset tuoterivit ovat sallittuja (esim. erillinen alennusrivi), kunhan B > 0 alennuksen kanssa. Käyttöliittymä (myöhemmin) näyttää virheen käyttäjälle korjattavaksi.
 
+## Täydennys 2026-12-03: ryhmäalennus (V2)
+
+Käyttäjä päätti, että usean rivin yhteinen alennus G jaetaan ryhmän riveille niiden summien suhteessa (A5). Osuudet gᵢ = G·aᵢ/A ovat murtolukuja, joten laskenta siirtyi yhteisestä nimittäjästä yleiseen tarkkaan murtolukuaritmetiikkaan (`calc/rational.ts`, BigInt, supistus gcd:llä):
+
+- eᵢ = aᵢ + gᵢ; koko ostoksen alennuksen jakoperuste on bᵢ = eᵢ ja B = Σ eᵢ alennuskelpoisilla riveillä
+- tuoteriville eᵢ + dᵢ = eᵢ·(B + D)/B; pullonpalautus ei saa alennuksia
+- F = Σ wᵢ·(arvo), wᵢ = 1, ½ tai 0; T = Σ aᵢ + Σ G + D; yksi pyöristys lopussa.
+
+Ryhmäalennus kirjataan kuitin tasolle (`GroupDiscount`: rivien indeksit ja summa) eikä rivien summiin. Lisävirhesäännöt: ryhmä on tyhjä, viittaa olemattomaan tai muuhun kuin tuoteriviin, sama rivi on kahdessa ryhmässä, G > 0, ryhmän rivien summa A ≤ 0 tai |G| > A.
+
 ## Seuraukset
 
 - Testit: `split.test.ts` (A5:n esimerkit, lisäsäännöt, virhesyötteet) ja `split.property.test.ts` (fast-check, kiinteä siemen, riippumaton BigInt-vertailulaskenta).

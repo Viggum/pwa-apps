@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, it } from 'vitest';
-import { splitReceipt, type Fraction, type Share, type SplitInput, type SplitRow } from './split';
+import { splitReceipt, type Fraction, type Share, type SplitInput, type SplitRow } from './split.ts';
 
 /** Fixed seed for reproducibility; fast-check also prints the seed and path on failure. */
 const SEED = 20261203;

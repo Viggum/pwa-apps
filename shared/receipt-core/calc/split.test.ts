@@ -4,7 +4,7 @@ import {
   type Fraction,
   type Share,
   type SplitRow,
-} from './split';
+} from './split.ts';
 
 const item = (amountCents: number, share: Share): SplitRow => ({ kind: 'item', amountCents, share });
 const bottle = (amountCents: number, share: Share): SplitRow => ({

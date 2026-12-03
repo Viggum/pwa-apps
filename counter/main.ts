@@ -1,6 +1,6 @@
 import './counter.css';
-import { setupServiceWorker } from '../shared/pwa/service-worker-client';
-import { renderStorageDiagnostics } from '../shared/pwa/storage-diagnostics';
+import { setupServiceWorker } from '../shared/pwa/service-worker-client.ts';
+import { renderStorageDiagnostics } from '../shared/pwa/storage-diagnostics.ts';
 
 /** Prefix for every cache name and storage key of this app (TS-04). Must match sw.js. */
 const APP_ID = 'counter';

@@ -86,6 +86,10 @@ Kaverin osuus lasketaan ensin tarkkana murtolukuna ja pyöristetään vasta lopu
 - Rivin jakovalinta *c* on Kokonaan = 1, Puoliksi = ½ tai Poista = 0.
 - Lahjakortti- ja bonusmaksut ovat maksutapoja eivätkä muuta jaettavaa summaa. ALV-erittely ohitetaan.
 
+### Usean rivin yhteinen alennus (ryhmäalennus)
+
+Alennus, joka koskee useaa tuoteriviä (esim. "5 kpl 10 eurolla" eri tuotteista), jaetaan ryhmän riveille niiden summien suhteessa: gᵢ = G × aᵢ / A, jossa G on ryhmän alennus (negatiivinen) ja A ryhmän rivien summa. Osuus gᵢ on rivin tuotekohtaista alennusta, joten se kuuluu rivin hintaan sekä koko ostoksen alennuksen jakoperusteeseen (bᵢ = aᵢ + gᵢ) ja kaverin osuuteen (aᵢ:n tilalla aᵢ + gᵢ). Osuudet pidetään tarkkoina murtolukuina; pyöristys tehdään vain kerran lopussa. Yhden rivin monikappalealennus (esim. "2 kpl / 3,40") on tavallinen tuotekohtainen alennus.
+
 ### Koko ostoksen alennus
 
 Koko ostosta koskeva alennus *D* (negatiivinen) jaetaan alennuskelpoisille riveille niiden hintojen suhteessa. Rivin osuus on dᵢ = D × bᵢ / B, jossa bᵢ on rivin hinta tuotekohtaisine alennuksineen ja pantteineen eli sama kuin rivin summa aᵢ (esim. 0,95 € + 0,15 € pantti = 1,10 €) ja B näiden summa kaikilla alennuskelpoisilla riveillä. Pullonpalautus ei ole alennuskelpoinen.
@@ -98,7 +102,7 @@ F = \sum_{c_i = 1} (a_i + d_i) + \frac{1}{2} \sum_{c_i = 1/2} (a_i + d_i), \qqua
 
 Tekstinä: F = Σ(Kokonaan-rivit: aᵢ + dᵢ) + ½ × Σ(Puoliksi-rivit: aᵢ + dᵢ); Kaveri = ⌊F⌋; Minä = T − ⌊F⌋.
 
-T on kuitin loppusumma eli kaikkien rivien summa plus D. Pyöristys ⌊ ⌋ tehdään kohti miinus ääretöntä, ei kohti nollaa. Negatiivinen kaverin osuus näytetään muodossa "Maksat kaverille X €".
+T on kuitin loppusumma eli kaikkien rivien summa plus ryhmäalennukset ja D. Pyöristys ⌊ ⌋ tehdään kohti miinus ääretöntä, ei kohti nollaa. Negatiivinen kaverin osuus näytetään muodossa "Maksat kaverille X €".
 
 Hyväksytty sääntö käyttäjän sanoin: puolitettavien tuotteiden hinnat lasketaan ensin yhteen ja summa puolitetaan vasta sen jälkeen; mahdollisen ylimääräisen sentin maksan minä, eli kaverin osuus pyöristetään alaspäin kokonaisiin sentteihin. Pullonpalautuksella on samat kolme jakovalintaa kuin tuotteilla.
 
@@ -222,3 +226,4 @@ Merkittävät teknologiapäätökset kirjataan lyhyinä päätösdokumentteina (
 | 2.12.2026 | A5: koko ostoksen alennuksen jakoperuste on rivin hinta pantteineen | Käyttäjä |
 | 3.12.2026 | A8: repositorion nimi `apps` → `pwa-apps`, osoite `https://viggum.github.io/pwa-apps/` (pienet kirjaimet, koska scope ja id erottavat kirjainkoon) | Käyttäjä |
 | 3.12.2026 | A5: koko ostoksen alennuksen jakoperuste bᵢ on rivin hinta tuotekohtaisen alennuksen jälkeen (= aᵢ) | Käyttäjä |
+| 3.12.2026 | A5: usean rivin yhteinen alennus (ryhmäalennus) jaetaan ryhmän riveille niiden summien suhteessa | Käyttäjä |

@@ -1,6 +1,6 @@
 # Projektin tilanne
 
-Päivitetty: 3.12.2026 · Päivittäjä: Claude Code (V0)
+Päivitetty: 3.12.2026 · Päivittäjä: Claude Code
 
 ## Yhteenveto
 
@@ -9,8 +9,8 @@ Päivitetty: 3.12.2026 · Päivittäjä: Claude Code (V0)
 | Vaatimusmäärittely (A1–A11) | ✅ Valmis ja hyväksytty |
 | Toteutussuunnitelma (B1–B10) | ✅ Valmis ja hyväksytty |
 | Aliagenttimäärittelyt | ✅ Valmis |
-| Ohjelmointi | 🔄 V1 hyväksytty, V2 odottaa testikuitteja |
-| **Seuraava vaihe** | **V2 Testiaineisto ja mittaustyökalu** – käyttäjä kerää kuitit kansioon `testdata/receipts/` |
+| Ohjelmointi | 🔄 V2 hyväksytty, V3 seuraavana |
+| **Seuraava vaihe** | **V3 Jäsennin puhtaalla tekstillä (M5, M4)** |
 
 Merkinnät: ✅ valmis ja hyväksytty · 🔄 käynnissä · 🟡 toteutettu, odottaa testausta tai hyväksyntää · ⏳ ei aloitettu · ❌ hylätty tai lopetettu
 
@@ -22,7 +22,7 @@ Testauksen tasot merkitään erikseen: **T** = testattu tietokoneella, **i** = t
 | --- | --- | --- | --- |
 | V0 | Pohja ja PWA-eristäminen | ✅ | 3.12.2026 |
 | V1 | Laskentaydin | ✅ | 3.12.2026 |
-| V2 | Testiaineisto ja mittaustyökalu | ⏳ | – |
+| V2 | Testiaineisto ja mittaustyökalu | ✅ | 3.12.2026 |
 | V3 | Jäsennin puhtaalla tekstillä (M5, M4) | ⏳ | – |
 | V4 | Kuvantunnistus tietokoneella (M1, M2) | ⏳ | – |
 | V5 | Esikäsittelykokeet | ⏳ | – |
@@ -93,13 +93,25 @@ Toteutuksen ja katselmoinnin havainnot:
 
 ### V2 Testiaineisto ja mittaustyökalu
 
-- [ ] Oikeiden vastausten JSON-muoto
-- [ ] 12–16 kuittia `testdata/`-kansiossa, kehitys- ja testijoukko eroteltu
-- [ ] Vastausluonnokset tehty, käyttäjä tarkistanut
-- [ ] Mittaustyökalu tuottaa B5:n mittarit (lukumäärät ja 95 %:n luottamusvälit)
-- [ ] **Hyväksymiskriteeri (T):** ≥ 12 tarkistettua kuittia ja raportti toimii
-- [ ] code-reviewer-katselmointi
-- [ ] Käyttäjän hyväksyntä
+- [x] Oikeiden vastausten JSON-muoto: `tools/bench/answer.ts`; yhteiset tietorakenteet `shared/receipt-core/types.ts` (B3)
+- [x] 16 kuittia `testdata/`-kansiossa (14 erillistä kuittia; 2 kuittia sekä kuvakaappauksena että valokuvana), kehitysjoukko 11 ja testijoukko 5
+- [x] Vastausluonnokset tehty (test-engineer, 16 kpl), käyttäjä tarkistanut 16/16 (3.12.2026); käyttäjän korjaukset: r06 loppusumma 3,99 (kortti, 4,00 oli käteispyöristys), r09 alennukset rivikohtaisia, r12 bonuskuponki maksutapa
+- [x] Mittaustyökalu tuottaa B5:n mittarit (lukumäärät ja 95 %:n luottamusvälit): `npm run bench`, tulkinnat päätöksessä 0004 — **T** (synteettiset testit ja truth-ajo: 0 korjausta, rivitarkkuus 77/77, loppusumman täsmäys 15/16)
+- [x] Vastausten tarkistussivut: `npm run review` → `testdata/review/`
+- [x] **Hyväksymiskriteeri (T):** ≥ 12 tarkistettua kuittia ja raportti toimii — 16 tarkistettua; `npm run bench -- --run truth --set all`: 0 korjausta, loppusumman täsmäys 16/16 (3.12.2026)
+- [x] code-reviewer-katselmointi tehty ja havainnot käsitelty (ks. alla)
+- [x] Käyttäjän hyväksyntä 3.12.2026
+
+Testit 3.12.2026 (**T**): `npm test` 185/185, `npm run typecheck` ja `npm run build` onnistuvat.
+
+Aineiston puutteet (B5): Prisma 1 ja K-Market 1 kuitti (tavoite 3–4 / ketju), lisäksi Lidl 4, K-Supermarket 3, K-Citymarket 2 ja 3 muuta kauppaa. Ei pullonpalautuksia eikä skannattuja PDF:iä; punnittava tuote vain yhdessä kuitissa. Kuvat ovat WhatsAppin pienentämiä (960 × 1280 – 1536 × 2048): alkuperäiset tarvitaan ennen kuvantunnistuksen mittauksia (V4).
+
+Toteutuksen ja katselmoinnin havainnot:
+
+- Käyttäjän päätökset: kaksoiskuvat (kuvakaappaus + valokuva) molemmat mukaan samaan joukkoon; usean rivin yhteinen alennus jaetaan ryhmän riveille (A5 täydennetty, laskenta laajennettu tarkoilla murtoluvuilla, päätös 0002).
+- Katselmointi: laskenta oikein (2 omaa käsin laskettua tapausta), TS-06 kunnossa (tuotenimiä ei versionhallintaan menevissä tiedostoissa). Korjattu: ryhmäkorjausten epäjohdonmukainen laskenta, tarkistussivujen Markdown-suojaus (TS-02), nimen vakiointi (NFC, välilyönnit), vastausten tarkistus laskentaytimellä, päällekkäinen koodi, `.ts`-tuonnit sovelluksiin, puuttuva `group-discount`-merkintä, dokumentit (B3, B10, päätös 0004).
+- Jätetty: `tools/bench/node-shim.d.ts` (Noden tyypit käsin, koska `@types/node` ei ole riippuvuus); globaali `process` näkyy myös selainkoodin tyyppitarkistukselle. Ratkaistaan, kun Noden rajapintoja tarvitaan enemmän (V3–V4).
+- Testijoukon suoja: ocr-specialist ei lue testijoukon vastauksia, tarkistussivuja eikä raporttien testijoukon osia (päätös 0004).
 
 ### V3 Jäsennin puhtaalla tekstillä (M5, M4)
 
@@ -177,6 +189,10 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | 3.12.2026 | Repositorio `Viggum/pwa-apps`, polku `/pwa-apps/` | REQUIREMENTS A8 |
 | 3.12.2026 | Repositorion rakenne, PWA-eristäminen, CSP ja julkaisu (hyväksytty V0:n mukana) | docs/decisions/0001 |
 | 3.12.2026 | Koko ostoksen alennuksen jakoperuste bᵢ = rivin hinta tuotealennuksen jälkeen (= aᵢ) | REQUIREMENTS A5 |
+| 3.12.2026 | Usean rivin yhteinen alennus jaetaan ryhmän riveille summien suhteessa | REQUIREMENTS A5, docs/decisions/0002 |
+| 3.12.2026 | Kaksoiskuvat (kuvakaappaus ja valokuva samasta kuitista) molemmat testiaineistoon samaan joukkoon | – |
+| 3.12.2026 | Mittarien laskusäännöt (hyväksytty V2:n mukana) | docs/decisions/0004 |
+| 3.12.2026 | Ydinkoodi ajetaan Nodessa suoraan: `.ts`-tuonnit, `erasableSyntaxOnly` (hyväksytty V2:n mukana) | docs/decisions/0003 |
 | 3.12.2026 | Laskentaytimen toteutus BigIntillä ja virhesyötteiden säännöt (hyväksytty V1:n mukana) | docs/decisions/0002 |
 
 ## Muutosloki
@@ -184,6 +200,9 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 | Päivä | Muutos |
 | --- | --- |
 | 2.12.2026 | Suunnittelu valmis: vaatimukset, toteutussuunnitelma, CLAUDE.md ja aliagentit luotu |
+| 3.12.2026 | V2 hyväksytty: 16 tarkistettua vastausta, mittaustyökalu ja tarkistussivut |
+| 3.12.2026 | V2 toteutettu: vastausmuoto, 16 vastausluonnosta, mittaustyökalu, tarkistussivut, ryhmäalennus laskentaan; katselmointi käsitelty |
+| 3.12.2026 | V2 aloitettu: 16 kuittia (3 PDF, 13 WhatsAppin kautta pienennettyä kuvaa), vastausmuoto, Node-ajo .ts-tuonneilla (päätös 0003) |
 | 3.12.2026 | V1 hyväksytty; paikallinen kansio `testdata/receipts/` luotu testikuiteille |
 | 3.12.2026 | V1 toteutettu ja testattu tietokoneella: laskentaydin, 52 laskentatestiä, päätös 0002, katselmointi käsitelty |
 | 3.12.2026 | V0 hyväksytty; V1 aloitettu |
