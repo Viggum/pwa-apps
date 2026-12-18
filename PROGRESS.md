@@ -532,6 +532,7 @@ Täytetään vaiheesta V3 alkaen. Vain koostetut luvut; ei kuittien sisältöä.
 
 | Päivä | Muutos |
 | --- | --- |
+| 18.12.2026 | Portaaliin linkki Reseptikirjaan (oma repositorio `Viggum/cookbook`, osoite `/cookbook/`); PWA-testit ja koonti läpi tietokoneella |
 | 4.12.2026 | README projektin esittelyksi; kehittäjän ohjeet `docs/DEVELOPMENT.md`:hen |
 | 3.12.2026 | ⋯-valikko ponnahduslistaksi ikoneilla (0.9.0); VR-10 ja VR-11: Palauta valinnat yhdistetty Kaikki kokonaan -toimintoon; testattu tietokoneella |
 | 3.12.2026 | S6:n jatkopalaute (0.8.0): ‹ yläkulmaan, Jako-osio ⋯-valikkoon, Erotus vain erotuksen kanssa; testattu tietokoneella |
