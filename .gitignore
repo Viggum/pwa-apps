@@ -1,12 +1,4 @@
-# Oikeat kuitit ja vastaukset: ei koskaan versionhallintaan (TS-06)
-testdata/
-
-# Riippuvuudet ja koontitulokset
-node_modules/
-dist/
-coverage/
-
-# Paikalliset asetukset ja salaisuudet (TS-05)
+# Paikalliset asetukset ja salaisuudet
 .env
 .env.*
 *.local
@@ -15,6 +7,3 @@ coverage/
 # Käyttöjärjestelmä ja editori
 .DS_Store
 Thumbs.db
-
-# Tunnistusmallit ja kielidata: ladataan paikallisesti, julkaisutapa päätetään V6:ssa
-/models/
